@@ -352,23 +352,21 @@ ${Q.why} · Râu ${(wick * 100).toFixed(0)}% · H4 ${tr4} · D1 ${trD}
   }
 }
 fs.writeFileSync(FILE, JSON.stringify(saved.slice(-300), null, 1));
-// ===== Báo cáo tuần: Chủ nhật 20h giờ VN =====
+// ===== Tổng kết tuần (Chủ nhật 20h VN) và tháng (ngày 1, 8h VN): bài học + đề xuất chỉnh =====
 {
-  const now = new Date(Date.now() + 7 * 3600e3), wk = now.toISOString().slice(0, 10);
-  if (now.getUTCDay() === 0 && now.getUTCHours() === 20 && !fs.existsSync('.report-' + wk)) {
-    const since = Date.now() / 1000 - 7 * 86400, real = saved.filter(t => !t.demo && t.kind);
-    const exp = { 'dow-H4': 0.16, 'trend-H4': 0.16, 'trend-H6': 0.14, 'trend-D1': 0.22, 'smc-H1': 0.12, 'smc-M30': 0.08, 'sweep-H4': 0 };
-    const rows = Object.keys(exp).map(k => {
-      const [kind, tf] = k.split('-'), all = real.filter(t => t.kind === kind && t.tf === tf && t.R != null), w = all.filter(t => (t.closeT || t.t) >= since);
-      const f = a => a.length ? `${a.length} lệnh, thắng ${Math.round(a.filter(t => t.R > 0).length / a.length * 100)}%, ${(a.reduce((x, t) => x + t.R, 0) / a.length).toFixed(2)}R/lệnh` : 'chưa có';
-      const avg = all.length ? all.reduce((x, t) => x + t.R, 0) / all.length : null;
-      const warn = all.length >= 15 && avg < exp[k] - 0.3 ? ' ⚠️ kém xa backtest' : '';
-      return `<b>${kind === 'trend' ? '🚀 Xu hướng' : kind === 'dow' ? '📐 Dow+S/D' : kind === 'sweep' ? '🪤 Quét mốc tuần/ngày' : '🎯 SMC'} ${tf}</b>\n  Tuần này: ${f(w)}\n  Từ đầu: ${f(all)} (backtest ${exp[k] >= 0 ? '+' : ''}${exp[k]}R)${warn}`;
-    });
-    const open = real.filter(t => !t.done).length, tot = real.filter(t => t.R != null).reduce((x, t) => x + t.R, 0);
-    await tg(`📊 <b>Báo cáo tuần Signal Desk</b>\n\n${rows.join('\n\n')}\n\nĐang mở: ${open} lệnh · Tổng từ đầu: <b>${tot >= 0 ? '+' : ''}${tot.toFixed(2)}R</b> ≈ ${(tot * CAP * RISK / 100).toFixed(2)}U\n<i>Cần ≥15 lệnh mỗi chiến lược mới đánh giá được.</i>`);
-    fs.writeFileSync('.report-' + wk, '1');
+  const { buildReview } = await import('./review.mjs');
+  const now = new Date(Date.now() + 7 * 3600e3), day = now.toISOString().slice(0, 10), H = now.getUTCHours();
+  const LEVr = +(process.env.LEV || 100), uPerR = MARGIN * LEVr * 0.012; // ~1.2% SL trung bình cho lệnh SL ngắn
+  const rv = fs.existsSync('reviews.json') ? JSON.parse(fs.readFileSync('reviews.json', 'utf8')) : [];
+  const jobs = [];
+  if (now.getUTCDay() === 0 && H >= 20 && !rv.some(r => r.key === 'W' + day)) jobs.push(['W' + day, `tuần ${new Date(Date.now() - 6 * 86400e3 + 7 * 3600e3).toISOString().slice(5, 10)} → ${day.slice(5)}`, Date.now() / 1000 - 7 * 86400]);
+  if (now.getUTCDate() === 1 && H >= 8 && !rv.some(r => r.key === 'M' + day)) { const pm = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)); jobs.push(['M' + day, `tháng ${pm.getUTCMonth() + 1}/${pm.getUTCFullYear()}`, pm.getTime() / 1000 - 7 * 3600]) }
+  for (const [key, label, since] of jobs) {
+    const text = buildReview(saved, since, label, uPerR);
+    await tg(text);
+    rv.push({ key, label, t: Date.now() / 1000, text: text.replace(/<[^>]+>/g, '') });
   }
+  if (jobs.length) fs.writeFileSync('reviews.json', JSON.stringify(rv.slice(-40), null, 1));
 }
 if (!fs.existsSync('.hello')) { await tg('✅ <b>Signal Desk đã kết nối Telegram.</b>\nBot quét BTC/ETH vài lần mỗi giờ: phá vỡ xu hướng H4 (🚀) và SMC quét thanh khoản + CHoCH H1 (🎯). Chỉ nhắn khi có tín hiệu hoặc cập nhật lệnh.'); fs.writeFileSync('.hello', new Date().toISOString()) }
 console.log(`Xong. Tín hiệu mới: ${added}`);

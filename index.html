@@ -109,6 +109,8 @@ button{cursor:pointer;background:var(--pn2);font-weight:600}button:hover{border-
     <div id="pnlSum" class="stat"></div>
     <div class="cal" id="cal"></div>
     <p class="mut" style="font-size:12px;margin:8px 0 0" id="pnlNote"></p>
+    <h3 style="font-size:14px;margin:14px 0 6px">Tổng kết tuần / tháng</h3>
+    <div id="rvList"><p class="mut" style="font-size:12px">Bot tự tổng kết vào 20h Chủ nhật (tuần) và 8h ngày 1 (tháng): bài học rút ra + cần chỉnh gì.</p></div>
   </div>
 <style>
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
@@ -117,6 +119,9 @@ button{cursor:pointer;background:var(--pn2);font-weight:600}button:hover{border-
 .cal .d:hover{border-color:var(--ln)}.cal .d.out{opacity:.25;cursor:default}.cal .d.today{border-color:var(--acc)}
 .cal .d .n{color:var(--mut)}.cal .d b{font-size:13px}.cal .d.pos{background:#22c58b1c}.cal .d.neg{background:#ff5a6a1c}
 .cal .d small{color:var(--mut)}
+.cal .d b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:560px){.cal .d small{display:none}.cal .d{min-height:46px;padding:3px}.cal .d b{font-size:10px}}
+#rvList details{background:#0d1016;border-radius:8px;padding:8px 10px;margin-bottom:6px}#rvList .log{font-size:12px}
 </style>
 </div>
 
@@ -326,6 +331,8 @@ function renderPnl(){if(!$('cal'))return;const man=LS.get('sd_pnl',{}),tr=pnlTra
 $('cal').addEventListener('click',e=>{const c=e.target.closest('.d[data-k]');if(!c)return;const k=c.dataset.k,man=LS.get('sd_pnl',{});
   const v=prompt(`Lãi/lỗ thật ngày ${k} (U, ví dụ -1.5 hoặc 2.3). Để trống để xoá số tự nhập:`,man[k]??'');if(v===null)return;
   if(v.trim()==='')delete man[k];else{const n=parseFloat(v.replace(',','.'));if(isNaN(n))return toast('Số không hợp lệ');man[k]=n}LS.set('sd_pnl',man);renderPnl()});
+async function loadReviews(){try{const r=await fetch('reviews.json',{cache:'no-store'});if(!r.ok)return;const a=await r.json();if(!a.length)return;$('rvList').innerHTML=a.slice().reverse().map((x,i)=>`<details ${i?'':'open'}><summary>${x.key[0]==='M'?'📆 Tháng':'🗓 Tuần'} · ${esc(x.label)}</summary><div class="log">${esc(x.text)}</div></details>`).join('')}catch{}}
+loadReviews();
 $('pnlPrev').onclick=()=>{pnlM=new Date(Date.UTC(pnlM.getUTCFullYear(),pnlM.getUTCMonth()-1,1));renderPnl()};
 $('pnlNext').onclick=()=>{pnlM=new Date(Date.UTC(pnlM.getUTCFullYear(),pnlM.getUTCMonth()+1,1));renderPnl()};
 $('pnlMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pnlMode=b.dataset.v;LS.set('sd_pnlmode',pnlMode);[...$('pnlMode').children].forEach(x=>x.classList.toggle('on',x===b));renderPnl()});
