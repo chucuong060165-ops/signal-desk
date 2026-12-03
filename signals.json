@@ -45,7 +45,8 @@
   "why": [],
   "oppose": false,
   "log": "Chiến lược xu hướng H4: nến H4 đóng dưới đáy 55 nến (1603.2) và dưới EMA200 (1886.2). SL 2×ATR. Chốt nửa 1R, gồng phần còn lại bằng trailing 3×ATR.",
-  "verdict": "VÀO ĐỦ"
+  "verdict": "VÀO ĐỦ",
+  "wide": 1
  },
  {
   "id": "BTCUSDT-trend-4h-1796270400",
@@ -69,6 +70,7 @@
   "why": [],
   "oppose": false,
   "log": "Chiến lược xu hướng H4: nến H4 đóng dưới đáy 55 nến (57300.4) và dưới EMA200 (66193.3). SL 2×ATR. Chốt nửa 1R, gồng phần còn lại bằng trailing 3×ATR.",
-  "verdict": "VÀO ĐỦ"
+  "verdict": "VÀO ĐỦ",
+  "wide": 1
  }
 ]
