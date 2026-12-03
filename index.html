@@ -137,7 +137,7 @@ details summary{cursor:pointer;color:var(--acc);font-size:13px;margin-top:6px}.l
   <div class="ph"><h2 style="font-size:16px">Cài đặt</h2><span class="sp"></span><button id="cfgX" class="ic" aria-label="Đóng">✕</button></div>
   <label>Khung giờ nóng (giờ VN)<input id="hot" value="6,9,14,17,20,21,22,23"></label>
   <div class="two"><label>Vốn (USDT)<input id="cap" value="20" inputmode="decimal"></label><label>Rủi ro mỗi lệnh (%)<input id="risk" value="2" inputmode="decimal"></label></div>
-  <label>Ký quỹ mỗi lệnh (USDT, để tính đòn bẩy cần dùng)<input id="mg" value="3" inputmode="decimal"></label>
+  <div class="two"><label>Ký quỹ mỗi lệnh (U, cross)<input id="mg" value="3" inputmode="decimal"></label><label>Đòn bẩy bạn dùng<input id="lev" value="100" inputmode="decimal"></label></div>
   <input id="minrr" value="1.5" type="hidden">
   <label>Lịch tin (mỗi dòng: YYYY-MM-DD HH:MM Tên)<textarea id="news" rows="4" placeholder="2026-12-10 20:30 CPI Mỹ"></textarea></label>
   <label>Telegram bot token<input id="tgt" placeholder="123456:ABC…" autocomplete="off"></label>
@@ -155,7 +155,7 @@ details summary{cursor:pointer;color:var(--acc);font-size:13px;margin-top:6px}.l
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const cfgKeys=['hot','cap','risk','mg','minrr','news','tgt','tgc'];
+const cfgKeys=['hot','cap','risk','mg','lev','minrr','news','tgt','tgc'];
 const cfg=LS.get('sd_cfg',{});cfgKeys.forEach(k=>{if(cfg[k]!=null)$(k).value=cfg[k]});if(cfg.snd!=null)$('snd').checked=cfg.snd;
 let tickets=LS.get('sd_tk',[]),tab='pending',sym='BTCUSDT',tfv='1h',nextScan=0;const D={};
 const API='https://data-api.binance.vision/api/v3/klines';
@@ -274,9 +274,9 @@ function card(t){const L=t.side==='LONG',px=D[t.s]?.h1?.at(-1)?.c;
   return `<div class="tk"><div class="hd"><span class="side ${L?'L':'S'}">${esc(t.s.replace('USDT',''))} ${t.side}</span><span class="tag">${t.tf}</span>${t.g?`<span class="tag ${t.g==='T'||t.g==='A'||t.g==='SMC'?'ok':'wr'}">${t.g==='DOW'?'Dow + S/D':t.g==='SMC'?'SMC sweep+CHoCH':t.g==='T'?'Xu hướng H4':t.g==='S/D'||t.g==='C'?'S/D tham khảo':'Hạng '+t.g}</span>`:''}<span class="stars" title="Điểm ${t.sc}/5">${'★'.repeat(t.sc)}<span class="mut">${'★'.repeat(5-t.sc)}</span></span><span class="sp" style="flex:1"></span><span class="mut" style="font-size:12px">${vnStr(t.t)}</span></div>
   <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${t.oppose?`<span class="tag wr">Watcher phản đối: ${esc((t.why||[]).join(', '))}</span>`:'<span class="tag ok">Cả 3 đồng ý</span>'}${t.res?`<span class="tag ${t.res==='SL'?'bad':'ok'}">${t.res==='SL'?'Chạm SL':'Chạm TP1'}</span>`:t.filled?'<span class="tag">Đã khớp entry</span>':''}${t.st==='ok'?'<span class="tag ok">Đã duyệt</span>':t.st==='skip'?'<span class="tag">Bỏ qua</span>':''}</div>
   <div class="lv num"><div><small>Entry</small>${fmt(t.entry)}</div><div><small>SL</small><span class="dn">${fmt(t.sl)}</span></div><div><small>TP1</small><span class="up">${fmt(t.tp1)}</span></div><div><small>TP2</small><span class="up">${fmt(t.tp2)}</span></div></div>
-  ${(()=>{const val=t.qty*t.entry,mg=+$('mg').value||3,lev=Math.ceil(val/mg),slp=Math.abs(t.entry-t.sl)/t.entry*100,liq=100/lev-0.5,loss=val*slp/100;
+  ${(()=>{const mg=+$('mg').value||3,LV=+($('lev')?.value)||100,cap=+$('cap').value||20,pv=mg*LV,slp=Math.abs(t.entry-t.sl)/t.entry*100,loss=pv*slp/100,liq=Math.max(0,(cap-pv*0.005)/pv*100),val=t.qty*t.entry,lev=Math.max(1,Math.ceil(val/mg));
    return `<div class="mut num" style="font-size:12px">R:R ${t.rr} · Khối lượng ≈ ${t.qty.toFixed(4)} ${esc(t.s.replace('USDT',''))} (≈ ${val.toFixed(0)} USDT) · SL cách ${slp.toFixed(2)}%</div>
-   <div class="num" style="font-size:12px;margin-top:4px">Ký quỹ ${mg}U → đòn bẩy cần ≈ <b>x${lev}</b> · Mất nếu chạm SL ≈ <b class="dn">${loss.toFixed(2)}U</b>${liq<=slp?` <span class="tag bad">Đòn bẩy này bị thanh lý trước SL</span>`:''}</div>`})()}${pos}
+   <div class="num" style="font-size:12px;margin-top:4px">Cross ${mg}U × x${LV}: chạm SL mất ≈ <b class="dn">${loss.toFixed(2)}U (${(loss/cap*100).toFixed(0)}%)</b>${liq<=slp?` <span class="tag bad">Bị thanh lý trước SL</span>`:''} · Muốn mất ${$('risk').value}%: dùng ≈ <b>x${lev}</b></div>`})()}${pos}
   <details><summary>Xem thảo luận</summary><div class="log">${esc(t.log)}</div></details>
   ${t.note?`<div class="mut" style="font-size:12px;margin-top:6px">Ghi chú: ${esc(t.note)}</div>`:''}
   ${t.st==='pending'?`<div class="act"><input data-n="${esc(t.id)}" placeholder="Ghi chú (không bắt buộc)"><button class="b-no" data-a="skip" data-id="${esc(t.id)}">Bỏ</button><button class="b-ok" data-a="ok" data-id="${esc(t.id)}">Duyệt</button></div>`:''}</div>`}

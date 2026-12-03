@@ -159,9 +159,12 @@ Vốn ${CAP}U, rủi ro ${RISK}% → lệnh ≈ ${val.toFixed(0)}U · ký quỹ 
 const escH = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const SLCAP = { BTCUSDT: +(process.env.SL_CAP_BTC || 800), ETHUSDT: +(process.env.SL_CAP_ETH || 30) };
 function capNote(s, entry, sl) {
-  const risk = Math.abs(entry - sl), pct = risk / entry, lev = Math.min(125, Math.floor(1 / (pct + 0.006))), loss = MARGIN * lev * pct;
-  const fit = risk <= SLCAP[s] ? `✅ SL ${fmt(risk)} giá, nằm trong giới hạn ${SLCAP[s]} của bạn` : `⚠️ SL ${fmt(risk)} giá, rộng hơn giới hạn ${SLCAP[s]} của bạn. Backtest 7 năm: ép SL nhỏ lại thì lỗ → nếu vào, giữ SL này và hạ đòn bẩy`;
-  return `\n${fit}\nKý quỹ ${MARGIN}U: đòn bẩy tối đa an toàn ≈ x${lev} (thanh lý xa hơn SL), mất ≈ ${loss.toFixed(2)}U nếu chạm SL`;
+  // Ký quỹ CHÉO (cross): cả tài khoản đứng sau lệnh. Cách bạn đánh: MARGIN × LEV.
+  const LEV = +(process.env.LEV || 100), risk = Math.abs(entry - sl), pct = risk / entry, val = MARGIN * LEV, loss = val * pct + val * 0.001;
+  const liqPct = Math.max(0, (CAP - val * 0.005) / val) * 100;
+  const fit = risk <= SLCAP[s] ? `✅ SL ${fmt(risk)} giá, trong giới hạn ${SLCAP[s]} của bạn` : `⚠️ SL ${fmt(risk)} giá, rộng hơn giới hạn ${SLCAP[s]} của bạn (đừng ép SL nhỏ lại, backtest cho thấy lỗ)`;
+  const want = CAP * RISK / 100, levOk = Math.max(1, Math.floor(want / (MARGIN * (pct + 0.001))));
+  return `\n${fit}\nCross ${MARGIN}U × x${LEV} = ${val}U: chạm SL mất ≈ <b>${loss.toFixed(2)}U (${(loss / CAP * 100).toFixed(0)}% tài khoản ${CAP}U)</b>${liqPct <= pct * 100 ? ' ⚠️ bị thanh lý trước SL!' : `, thanh lý khi giá ngược ≈ ${liqPct.toFixed(1)}%`}\nMuốn chỉ mất ${RISK}% (${want.toFixed(2)}U): dùng ${MARGIN}U × x${levOk}`;
 }
 async function tgChart(c, o, text) {
   const why = saved.at(-1)?.log ? `\n\n📌 <b>Lý do:</b> ${escH(saved.at(-1).log)}` : '';

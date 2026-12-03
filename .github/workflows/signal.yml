@@ -35,6 +35,7 @@ jobs:
           RISK_PCT: ${{ vars.RISK_PCT || '2' }}
           MARGIN: ${{ vars.MARGIN || '3' }}
           TP1_R: ${{ vars.TP1_R || '1' }}
+          LEV: ${{ vars.LEV || '100' }}
         run: |
           node bot/demo.mjs
           node bot/demo2.mjs || true
