@@ -1,0 +1,48 @@
+name: Watcher 24-7
+
+# Một lượt chạy liên tục ~5h50' (quét mỗi 30 giây), cuối lượt tự gọi lượt kế tiếp.
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ['bot/**', '.github/workflows/watch.yml']
+  schedule:
+    - cron: '17 */2 * * *'   # dự phòng nếu chuỗi bị đứt
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: watcher
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund --silent || true
+      - name: Chạy liên tục
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT: ${{ secrets.TG_CHAT }}
+          CAPITAL: ${{ vars.CAPITAL || '20' }}
+          RISK_PCT: ${{ vars.RISK_PCT || '2' }}
+          MARGIN: ${{ vars.MARGIN || '3' }}
+          TP1_R: ${{ vars.TP1_R || '1' }}
+          LEV: ${{ vars.LEV || '100' }}
+          LOOP_MIN: '345'
+        run: |
+          git config user.name "signal-bot"
+          git config user.email "signal-bot@users.noreply.github.com"
+          node bot/news.mjs
+      - name: Gọi lượt kế tiếp
+        if: always() && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run watch.yml --ref main || true

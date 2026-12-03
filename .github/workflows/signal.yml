@@ -1,13 +1,8 @@
 name: Signal bot
 
 on:
-  schedule:
-    # Quét vài lần sau mỗi lần đóng nến H1 (GitHub có thể chạy trễ vài phút)
-    - cron: '2,12,32,42 * * * *'
+  # Chạy tay khi cần; việc quét định kỳ do Watcher 24-7 đảm nhận
   workflow_dispatch: {}
-  push:
-    branches: [main]
-    paths: ['bot/**', '.github/workflows/**']
 
 permissions:
   contents: write
@@ -40,7 +35,6 @@ jobs:
           node bot/demo.mjs
           node bot/demo2.mjs || true
           node bot/signal.mjs
-          [ -f probe.json ] || node bot/probe.mjs || true
       - name: Lưu tín hiệu
         run: |
           if [ -n "$(git status --porcelain signals.json .hello .demo2 .report-* probe.json)" ]; then
