@@ -1,0 +1,17 @@
+{
+ "binance_spot": "200 456ms len=356 :: [[1796280600000,\"56926.01000000\",\"57091.59000000\",\"56916.99000000\",\"57008.14000000\",\"301.13807000\",1796280899999,\"17161328.28430060\",53158,\"190.30575000\",\"10844",
+ "binance_fapi_oi": "451 35ms len=224 :: { \"code\": 0, \"msg\": \"Service unavailable from a restricted location according to 'b. Eligibility' in https://www.binance.com/en/terms. Please contact custom",
+ "bybit_oi": "403 49ms len=96 :: { error:The Amazon CloudFront distribution is configured to block access from your country }",
+ "okx_oi": "200 136ms len=189 :: {\"code\":\"0\",\"data\":[{\"instId\":\"BTC-USDT-SWAP\",\"instType\":\"SWAP\",\"oi\":\"3560735.36000002047\",\"oiCcy\":\"35607.3536000002047\",\"oiUsd\":\"2028280318.70465166020328\",\"ts",
+ "okx_taker": "200 121ms len=3566 :: {\"code\":\"0\",\"data\":[[\"1796280900000\",\"28062446.656\",\"44307411.0979\"],[\"1796280600000\",\"68180936.471\",\"54157717.4337\"],[\"1796280300000\",\"61363662.5186\",\"46562563",
+ "okx_liq": "200 179ms len=12738 :: {\"code\":\"0\",\"data\":[{\"details\":[{\"bkLoss\":\"0\",\"bkPx\":\"56867.6\",\"ccy\":\"\",\"posSide\":\"long\",\"side\":\"sell\",\"sz\":\"0.06\",\"time\":1796280585917,\"ts\":\"1796280585917\"},{\"",
+ "hyperliquid": "200 228ms len=72817 :: [{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":56},{\"szDecimals\":4,\"name\":\"ETH\",\"maxLeverage\":25,\"marginTableId\":55},{\"szDecimals\":",
+ "tg_coffee": "200 672ms len=110210 posts=19 last=2026-12-03T05:43:59+00:00 :: <!DOCTYPE html> <html> <head> <meta charset=\"utf-8\"> <title>Coffee Crypto News – Telegram</title> <meta name=\"viewport\" content=\"width=device-widt",
+ "tg_watcherguru": "200 246ms len=100862 posts=16 last=2026-12-03T06:20:41+00:00 :: <!DOCTYPE html> <html> <head> <meta charset=\"utf-8\"> <title>Watcher Guru – Telegram</title> <meta name=\"viewport\" content=\"width=device-width, ini",
+ "tg_tree": "200 222ms len=101393 posts=20 last=2026-11-24T13:09:19+00:00 :: <!DOCTYPE html> <html> <head> <meta charset=\"utf-8\"> <title>Tree News – Telegram</title> <meta name=\"viewport\" content=\"width=device-width, initia",
+ "tg_wublockchain": "200 250ms len=104054 posts=20 last=2026-12-03T05:40:08+00:00 :: <!DOCTYPE html> <html> <head> <meta charset=\"utf-8\"> <title>Wu Blockchain News – Telegram</title> <meta name=\"viewport\" content=\"width=device-widt",
+ "tg_db": "200 258ms len=83313 posts=11 last=2022-05-19T06:44:41+00:00 :: <!DOCTYPE html> <html> <head> <meta charset=\"utf-8\"> <title>Debre -birhan news – Telegram</title> <meta name=\"viewport\" content=\"width=device-widt",
+ "ff_calendar": "200 42ms len=14573 :: [{\"title\":\"OPEC-JMMC Meetings\",\"country\":\"All\",\"date\":\"2026-11-29T05:15:00-05:00\",\"impact\":\"Medium\",\"forecast\":\"\",\"previous\":\"\"},{\"title\":\"OPEC Meetings\",\"count",
+ "rss_cointelegraph": "200 55ms len=53206 :: <?xml version=\"1.0\" encoding=\"UTF-8\"?> <rss version=\"2.0\" xmlns:content=\"http://purl.org/rss/1.0/modules/content/\" xmlns:media=\"http://search.yahoo.com/mrss/\" x",
+ "rss_coindesk": "200 62ms len=30294 :: <?xml version=\"1.0\" encoding=\"UTF-8\"?> <rss xmlns:content=\"http://purl.org/rss/1.0/modules/content/\" xmlns:wfw=\"http://wellformedweb.org/CommentAPI/\" xmlns:dc=\""
+}
