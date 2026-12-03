@@ -38,10 +38,10 @@ jobs:
           node bot/signal.mjs
       - name: Lưu tín hiệu
         run: |
-          if [ -n "$(git status --porcelain signals.json .hello)" ]; then
+          if [ -n "$(git status --porcelain signals.json .hello .report-*)" ]; then
             git config user.name "signal-bot"
             git config user.email "signal-bot@users.noreply.github.com"
-            git add signals.json .hello
+            git add -A signals.json .hello .report-* 2>/dev/null || git add signals.json .hello
             git commit -m "Tín hiệu mới"
             git pull --rebase
             git push

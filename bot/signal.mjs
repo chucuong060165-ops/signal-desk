@@ -81,7 +81,7 @@ async function trend55(s, raw, tf, ok = () => true) {
     const L = t.side === 'LONG';
     for (const y of c) {
       if (y.t <= t.lastT) continue;
-      if (L ? y.l <= t.stop : y.h >= t.stop) { t.done = 1; await tg(`⏹ <b>${s.replace('USDT', '')} ${t.side}</b> (xu hướng ${N}) chạm SL/trailing ${fmt(t.stop)}. ${t.half ? 'Đã chốt nửa ở 1R trước đó.' : ''}`); break }
+      if (L ? y.l <= t.stop : y.h >= t.stop) { t.done = 1; t.closeT = y.t; const u = (t.stop - t.entry) * (L ? 1 : -1) / t.risk; t.R = +(t.half ? 0.5 * Math.abs(t.tp1 - t.entry) / t.risk + 0.5 * u : u).toFixed(2); await tg(`⏹ <b>${s.replace('USDT', '')} ${t.side}</b> (xu hướng ${N}) · <b>${t.R >= 0 ? '+' : ''}${t.R}R</b> chạm SL/trailing ${fmt(t.stop)}. ${t.half ? 'Đã chốt nửa ở 1R trước đó.' : ''}`); break }
       if (!t.half && (L ? y.h >= t.tp1 : y.l <= t.tp1)) { t.half = 1; t.stop = L ? Math.max(t.stop, t.entry) : Math.min(t.stop, t.entry); await tg(`✅ <b>${s.replace('USDT', '')} ${t.side}</b> chạm mốc chốt ${fmt(t.tp1)}: chốt 50%, dời SL về entry ${fmt(t.entry)}, phần còn lại gồng theo trailing.`) }
       t.best = L ? Math.max(t.best, y.h) : Math.min(t.best, y.l);
       const k = c.indexOf(y), ns = t.best - (L ? 1 : -1) * 3 * A[k], old = t.stop;
@@ -120,9 +120,9 @@ async function smc(s, raw, tf, ok = () => true, grade = () => '') {
     const L = t.side === 'LONG';
     for (const y of c) {
       if (y.t <= t.lastT) continue; t.lastT = y.t;
-      if (L ? y.l <= t.stop : y.h >= t.stop) { t.done = 1; await tg(`⏹ <b>${s.replace('USDT', '')} ${t.side}</b> (SMC) ${t.half ? 'về entry sau khi đã chốt 50%' : 'chạm SL ' + fmt(t.stop)}`); break }
+      if (L ? y.l <= t.stop : y.h >= t.stop) { t.done = 1; t.closeT = y.t; t.R = t.half ? 0.5 : -1; await tg(`⏹ <b>${s.replace('USDT', '')} ${t.side}</b> (SMC ${N}) · <b>${t.R > 0 ? '+' : ''}${t.R}R</b> ${t.half ? 'về entry sau khi đã chốt 50%' : 'chạm SL ' + fmt(t.stop)}`); break }
       if (!t.half && (L ? y.h >= t.tp1 : y.l <= t.tp1)) { t.half = 1; t.stop = t.entry; await tg(`✅ <b>${s.replace('USDT', '')} ${t.side}</b> (SMC) chạm 1R ${fmt(t.tp1)}: chốt 50%, dời SL về entry ${fmt(t.entry)}. Phần còn lại giữ tối đa tới ${vn(t.t + 72 * 3600)}.`) }
-      if (y.t + sec - t.t >= 72 * 3600) { t.done = 1; await tg(`⌛ <b>${s.replace('USDT', '')} ${t.side}</b> (SMC) hết 72 giờ: đóng phần còn lại ở khoảng ${fmt(y.c)}.`); break }
+      if (y.t + sec - t.t >= 72 * 3600) { t.done = 1; t.closeT = y.t; const rk = Math.abs(t.entry - t.sl), u = (y.c - t.entry) * (L ? 1 : -1) / rk; t.R = +(t.half ? 0.5 + 0.5 * Math.max(0, u) : u).toFixed(2); await tg(`⌛ <b>${s.replace('USDT', '')} ${t.side}</b> (SMC) hết 72 giờ: đóng phần còn lại ở khoảng ${fmt(y.c)}.`); break }
     }
   }
   if (saved.some(t => t.s === s && t.kind === 'smc' && (t.tf || 'H1') === N && !t.done)) return;
@@ -208,5 +208,23 @@ ${Q.why} · Râu ${(wick * 100).toFixed(0)}% · H4 ${tr4} · D1 ${trD}
   }
 }
 fs.writeFileSync(FILE, JSON.stringify(saved.slice(-300), null, 1));
+// ===== Báo cáo tuần: Chủ nhật 20h giờ VN =====
+{
+  const now = new Date(Date.now() + 7 * 3600e3), wk = now.toISOString().slice(0, 10);
+  if (now.getUTCDay() === 0 && now.getUTCHours() === 20 && !fs.existsSync('.report-' + wk)) {
+    const since = Date.now() / 1000 - 7 * 86400, real = saved.filter(t => !t.demo && t.kind);
+    const exp = { 'trend-H4': 0.16, 'trend-H6': 0.14, 'trend-D1': 0.22, 'smc-H1': 0.12, 'smc-M30': 0.08 };
+    const rows = Object.keys(exp).map(k => {
+      const [kind, tf] = k.split('-'), all = real.filter(t => t.kind === kind && t.tf === tf && t.R != null), w = all.filter(t => (t.closeT || t.t) >= since);
+      const f = a => a.length ? `${a.length} lệnh, thắng ${Math.round(a.filter(t => t.R > 0).length / a.length * 100)}%, ${(a.reduce((x, t) => x + t.R, 0) / a.length).toFixed(2)}R/lệnh` : 'chưa có';
+      const avg = all.length ? all.reduce((x, t) => x + t.R, 0) / all.length : null;
+      const warn = all.length >= 15 && avg < exp[k] - 0.3 ? ' ⚠️ kém xa backtest' : '';
+      return `<b>${kind === 'trend' ? '🚀 Xu hướng' : '🎯 SMC'} ${tf}</b>\n  Tuần này: ${f(w)}\n  Từ đầu: ${f(all)} (backtest ${exp[k] >= 0 ? '+' : ''}${exp[k]}R)${warn}`;
+    });
+    const open = real.filter(t => !t.done).length, tot = real.filter(t => t.R != null).reduce((x, t) => x + t.R, 0);
+    await tg(`📊 <b>Báo cáo tuần Signal Desk</b>\n\n${rows.join('\n\n')}\n\nĐang mở: ${open} lệnh · Tổng từ đầu: <b>${tot >= 0 ? '+' : ''}${tot.toFixed(2)}R</b> ≈ ${(tot * CAP * RISK / 100).toFixed(2)}U\n<i>Cần ≥15 lệnh mỗi chiến lược mới đánh giá được.</i>`);
+    fs.writeFileSync('.report-' + wk, '1');
+  }
+}
 if (!fs.existsSync('.hello')) { await tg('✅ <b>Signal Desk đã kết nối Telegram.</b>\nBot quét BTC/ETH vài lần mỗi giờ: phá vỡ xu hướng H4 (🚀) và SMC quét thanh khoản + CHoCH H1 (🎯). Chỉ nhắn khi có tín hiệu hoặc cập nhật lệnh.'); fs.writeFileSync('.hello', new Date().toISOString()) }
 console.log(`Xong. Tín hiệu mới: ${added}`);
