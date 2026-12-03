@@ -124,7 +124,10 @@
   "why": [],
   "oppose": false,
   "log": "Chiến lược xu hướng H6: nến H6 đóng dưới đáy 55 nến (1538.0) và dưới EMA200 (1989.1). SL 2×ATR. Chốt nửa 1R, gồng phần còn lại bằng trailing 3×ATR.",
-  "wide": 1
+  "wide": 1,
+  "done": 1,
+  "closeT": 1796299200,
+  "R": -1
  },
  {
   "id": "BTCUSDT-trend-6h-1796277600",
@@ -141,9 +144,9 @@
   "sc": 4,
   "qty": 0.00012168133607165903,
   "t": 1796299200,
-  "lastT": 1796277600,
+  "lastT": 1796299200,
   "stop": 55798.034884658045,
-  "best": 52510.76,
+  "best": 50855,
   "risk": 3287.274884658047,
   "why": [],
   "oppose": false,
