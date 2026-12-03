@@ -5,6 +5,9 @@ on:
     # Quét vài lần sau mỗi lần đóng nến H1 (GitHub có thể chạy trễ vài phút)
     - cron: '2,12,25,40 * * * *'
   workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ['bot/**', '.github/workflows/**']
 
 permissions:
   contents: write
