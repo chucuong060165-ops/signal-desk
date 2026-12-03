@@ -3,7 +3,7 @@ name: Signal bot
 on:
   schedule:
     # Quét vài lần sau mỗi lần đóng nến H1 (GitHub có thể chạy trễ vài phút)
-    - cron: '2,12,25,40 * * * *'
+    - cron: '2,12,32,42 * * * *'
   workflow_dispatch: {}
   push:
     branches: [main]
