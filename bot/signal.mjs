@@ -5,9 +5,10 @@ import fs from 'node:fs';
 const API = 'https://data-api.binance.vision/api/v3/klines';
 // ETH hạng A (đã backtest): vùng H4 + nến từ chối, hoặc vùng H1 + nến từ chối + thuận D1 → chốt 1.5R, gồng 3R khi BOS.
 // BTC chưa đạt chuẩn ở 1–1.5R nên mặc định không gửi (đặt biến SEND_BTC=1 để nhận tín hiệu hạng C).
-const SEND_BTC = process.env.SEND_BTC === '1';
+const SEND_BTC = process.env.SEND_BTC === '1', SEND_SD = process.env.SEND_SD === '1';
 function qualify(s, tf, dem, wick, dirOk, tr4, trD) {
   const dir = dem ? 'tăng' : 'giảm', opp = dem ? 'giảm' : 'tăng';
+  if (!SEND_SD) return null;
   if (s === 'ETHUSDT') { if (!(wick >= 0.5 && dirOk)) return null; if (tf === 'H4') return { g: 'A', tp: 1.5, ext: 3, why: 'vùng H4 + nến từ chối' }; if (trD === dir) return { g: 'A', tp: 1.5, ext: 3, why: 'vùng H1 + nến từ chối + thuận D1' }; return null }
   if (!SEND_BTC || !(wick >= 0.6 && dirOk) || tr4 === opp) return null; return { g: 'C', tp: 3, ext: 4, why: 'BTC hạng C, chỉ hợp gồng 3R' };
 }
@@ -52,7 +53,7 @@ async function tg(text) {
 
 // Theo dõi lệnh đang chạy: báo BOS, chạm TP, chạm SL (mỗi sự kiện báo 1 lần)
 async function track(s, h1) {
-  for (const x of saved.filter(x => x.s === s && !x.done)) {
+  for (const x of saved.filter(x => x.s === s && !x.done && x.kind !== 'trend')) {
     const L = x.side === 'LONG';
     for (const y of h1.slice(0, -1)) {
       if (y.t < x.t) continue;
@@ -65,6 +66,45 @@ async function track(s, h1) {
     if (!x.done && Date.now() / 1000 - x.t > 72 * 3600) x.done = 'hết hạn';
   }
 }
+// ===== Chiến lược chính: PHÁ VỠ XU HƯỚNG H4 (đã backtest 10 coin, 2 năm, có phí) =====
+// LONG: nến H4 đóng trên đỉnh 55 nến trước và trên EMA200. SHORT ngược lại.
+// SL = 2×ATR(14) H4. Chốt nửa ở 1R, dời SL về entry, phần còn lại gồng bằng trailing 3×ATR.
+function ema(v, n) { const k = 2 / (n + 1), r = []; let e = v[0]; v.forEach(x => { e = x * k + e * (1 - k); r.push(e) }); return r }
+async function trend55(s, h4) {
+  const c = h4.slice(0, -1), i = c.length - 1, x = c[i], A = atr(c), e200 = ema(c.map(y => y.c), 200);
+  // quản lý lệnh xu hướng đang mở: dời trailing stop sau mỗi nến H4
+  for (const t of saved.filter(t => t.s === s && t.kind === 'trend' && !t.done)) {
+    const L = t.side === 'LONG';
+    for (const y of c) {
+      if (y.t <= t.lastT) continue;
+      if (L ? y.l <= t.stop : y.h >= t.stop) { t.done = 1; await tg(`⏹ <b>${s.replace('USDT', '')} ${t.side}</b> (xu hướng) chạm SL/trailing ${fmt(t.stop)}. ${t.half ? 'Đã chốt nửa ở 1R trước đó.' : ''}`); break }
+      if (!t.half && (L ? y.h >= t.tp1 : y.l <= t.tp1)) { t.half = 1; t.stop = L ? Math.max(t.stop, t.entry) : Math.min(t.stop, t.entry); await tg(`✅ <b>${s.replace('USDT', '')} ${t.side}</b> chạm 1R ${fmt(t.tp1)}: chốt 50%, dời SL về entry ${fmt(t.entry)}, phần còn lại gồng theo trailing.`) }
+      t.best = L ? Math.max(t.best, y.h) : Math.min(t.best, y.l);
+      const k = c.indexOf(y), ns = t.best - (L ? 1 : -1) * 3 * A[k], old = t.stop;
+      t.stop = L ? Math.max(t.stop, ns) : Math.min(t.stop, ns); t.lastT = y.t;
+      if (t.half && Math.abs(t.stop - old) / t.entry > 0.002) await tg(`🔼 <b>${s.replace('USDT', '')} ${t.side}</b>: dời trailing stop lên <code>${fmt(t.stop)}</code> (đã khoá ${((t.stop - t.entry) * (L ? 1 : -1) / t.risk).toFixed(1)}R)`);
+    }
+  }
+  if (saved.some(t => t.s === s && t.kind === 'trend' && !t.done)) return;
+  if (saved.some(t => t.s === s && t.kind === 'trend' && x.t - t.t < 6 * 4 * 3600)) return;
+  let hi = -1e18, lo = 1e18; for (let q = i - 55; q < i; q++) { hi = Math.max(hi, c[q].h); lo = Math.min(lo, c[q].l) }
+  const d = x.c > hi && x.c > e200[i] ? 1 : x.c < lo && x.c < e200[i] ? -1 : 0; if (!d) return;
+  const entry = x.c, risk = 2 * A[i], sl = entry - d * risk, tp1 = entry + d * risk;
+  const qty = (CAP * RISK / 100) / risk, val = qty * entry, lev = Math.max(1, Math.ceil(val / MARGIN));
+  const id = `${s}-trend-${x.t}`;
+  saved.push({ id, kind: 'trend', g: 'T', s, side: d > 0 ? 'LONG' : 'SHORT', tf: 'H4', entry, sl, tp1, tp2: entry + d * 3 * risk, rr: 1, sc: 4, qty, t: x.t + 14400, lastT: x.t, stop: sl, best: entry, risk, why: [], oppose: false,
+    log: `Chiến lược xu hướng: H4 đóng ${d > 0 ? 'trên đỉnh' : 'dưới đáy'} 55 nến (${fmt(d > 0 ? hi : lo)}) và ${d > 0 ? 'trên' : 'dưới'} EMA200 (${fmt(e200[i])}). SL 2×ATR. Chốt nửa 1R, gồng phần còn lại bằng trailing 3×ATR.` });
+  await tg(`🚀 <b>${s.replace('USDT', '')} ${d > 0 ? 'LONG' : 'SHORT'}</b> · Phá vỡ xu hướng H4
+Nến H4 đóng ${vn(x.t + 14400)} (giờ VN)
+
+Entry: <code>${fmt(entry)}</code>
+SL: <code>${fmt(sl)}</code> (${(risk / entry * 100).toFixed(2)}%)
+Chốt 50%: <code>${fmt(tp1)}</code> (1R) rồi dời SL về entry
+Phần còn lại: gồng, bot nhắn mỗi lần dời trailing stop
+
+Vốn ${CAP}U, rủi ro ${RISK}% → lệnh ≈ ${val.toFixed(0)}U · ký quỹ ${MARGIN}U → đòn bẩy ≈ x${lev}
+<i>Backtest 2 năm BTC+ETH: ~2 lệnh/tuần, thắng ~47%, TB +0.10R/lệnh. Tham khảo, bạn tự quyết.</i>`);
+}
 const saved = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : [];
 const eb = await kl('ETHBTC', '4h', 300).catch(() => null), ethbtc = eb ? trend(eb) : '';
 let added = 0;
@@ -73,6 +113,7 @@ for (const s of ['ETHUSDT', 'BTCUSDT']) {
   const [h1, h4, d1] = await Promise.all([kl(s, '1h'), kl(s, '4h'), kl(s, '1d', 200)]);
   const A1 = atr(h1), tr4 = trend(h4), trD = trend(d1, 2), last = h1.at(-2), a = A1.at(-2);
   await track(s, h1);
+  await trend55(s, h4);
   // tests đếm tới trước nến vừa đóng
   const zs = [...zones(h4.slice(0, -1), 'H4'), ...zones(h1.slice(0, -1), 'H1')].filter(z => z.tests <= 2);
   const av = h1.slice(-22, -2).reduce((x, y) => x + y.v, 0) / 20, vr = last.v / av;

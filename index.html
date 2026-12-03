@@ -92,11 +92,11 @@ button{cursor:pointer;background:var(--pn2);font-weight:600}button:hover{border-
     <div class="ph"><h2>Hồ sơ chiến lược (backtest 12/2024 – 12/2026, có phí)</h2></div>
     <table style="width:100%;border-collapse:collapse;font-size:13px" class="num">
       <tr class="mut"><td>Cặp</td><td>Luật</td><td>Số lệnh</td><td>Thắng</td><td>TB/lệnh</td><td>Sụt tối đa</td></tr>
-      <tr><td>ETH A</td><td>Vùng H4 + nến từ chối, TP 1.5R</td><td>34</td><td class="up">74%</td><td class="up">+0.55R</td><td>2.1R</td></tr>
-      <tr><td>ETH A</td><td>Vùng H1 + nến từ chối + thuận D1, chốt 1R / gồng khi BOS</td><td>25</td><td class="up">72%</td><td class="up">+0.47R</td><td>1.1R</td></tr>
-      <tr><td>BTC C</td><td>Râu ≥60%, không ngược H4, chỉ hợp TP 3R</td><td>49</td><td>35%</td><td>+0.19R</td><td>8.7R</td></tr>
+      <tr><td><b>Chính</b></td><td>Phá vỡ 55 nến H4 + EMA200, SL 2 ATR, chốt 50% ở 1R, gồng trailing 3 ATR (BTC+ETH)</td><td>210</td><td>47%</td><td class="up">+0.10R</td><td>có lời cả 2 năm</td></tr>
+      <tr><td>Biến thể</td><td>Như trên nhưng gồng toàn bộ (không chốt 1R)</td><td>210</td><td>32%</td><td class="up">+0.22R</td><td>7/10 coin có lời</td></tr>
+      <tr><td>S/D</td><td>Vùng S/D + nến từ chối: chỉ ETH đẹp, 9 coin khác ≈ 0 → chỉ để tham khảo</td><td>–</td><td>–</td><td>≈ 0R</td><td>–</td></tr>
     </table>
-    <p class="mut" style="font-size:12px;margin:8px 0 0">Số lệnh hạng A còn ít (59 lệnh/2 năm), thực tế thường thấp hơn backtest. BTC.D, funding, giá mở cửa ngày, quét đỉnh/đáy hôm qua đã thử nhưng không cải thiện nên chỉ để tham khảo. Kết quả quá khứ không bảo đảm tương lai.</p>
+    <p class="mut" style="font-size:12px;margin:8px 0 0">Chiến lược xu hướng thắng ít nhưng lệnh thắng lớn hơn lệnh thua; có lời ở cả 2 năm và 7/10 coin. Vào lệnh M15 và chốt cứng 1–1.5R đều lỗ trong backtest. BTC.D, funding, giá mở cửa ngày, quét đỉnh/đáy hôm qua đã thử nhưng không cải thiện nên chỉ để tham khảo. Kết quả quá khứ không bảo đảm tương lai.</p>
   </div>
 </div>
 
@@ -159,7 +159,7 @@ const API='https://data-api.binance.vision/api/v3/klines';
 // ETH hạng A: vùng H4 + nến từ chối, hoặc vùng H1 + nến từ chối + thuận xu hướng D1 → chốt 1.5R, gồng 3R khi BOS.
 // BTC: chưa có luật đạt chuẩn ở 1–1.5R → chỉ hạng C (tham khảo, gồng 3R), không báo Telegram.
 function qualify(s,tf,dem,wick,dirOk,tr4,trD){const dir=dem?'tăng':'giảm',opp=dem?'giảm':'tăng';
-  if(s==='ETHUSDT'){if(!(wick>=.5&&dirOk))return null;if(tf==='H4')return{g:'A',tp:1.5,ext:3,why:'vùng H4 + nến từ chối'};if(trD===dir)return{g:'A',tp:1.5,ext:3,why:'vùng H1 + nến từ chối + thuận D1'};return null}
+  if(s==='ETHUSDT'){if(!(wick>=.5&&dirOk))return null;if(tf==='H4')return{g:'S/D',tp:1.5,ext:3,why:'vùng H4 + nến từ chối (chưa kiểm chứng trên nhiều coin)'};if(trD===dir)return{g:'S/D',tp:1.5,ext:3,why:'vùng H1 + nến từ chối + thuận D1 (chưa kiểm chứng trên nhiều coin)'};return null}
   if(!(wick>=.6&&dirOk)||tr4===opp)return null;return{g:'C',tp:3,ext:4,why:'BTC chưa đạt chuẩn ở 1–1.5R, chỉ hợp gồng 3R'}}
 let ethbtc='';
 async function kl(s,i,n=500){const r=await fetch(`${API}?symbol=${s}&interval=${i}&limit=${n}`);if(!r.ok)throw new Error('HTTP '+r.status);
@@ -228,7 +228,7 @@ async function scan(){
       const entry=last.c,sl=dem?Math.min(last.l,z.bot)-0.2*a:Math.max(last.h,z.top)+0.2*a,risk=Math.abs(entry-sl);if(risk<0.15*a)continue;
       const tp1=dem?entry+Q.tp*risk:entry-Q.tp*risk,tp2=dem?entry+Q.ext*risk:entry-Q.ext*risk;
       const rr=Q.tp;
-      let sc=Q.g==='A'?5-(nw.length?1:0):2;
+      let sc=2;
       const why=[];if(Q.g==='C')why.push(Q.why);if(nw.length)why.push('sát giờ tin');if(ethbtc&&s==='ETHUSDT'&&((dem&&ethbtc==='giảm')||(!dem&&ethbtc==='tăng')))why.push('ETH/BTC đi ngược (BTC.D mạnh)');
       const oppose=why.length>0,qty=(+$('cap').value*(+$('risk').value)/100)/Math.abs(entry-sl);
       const log=`Analyst: Giá chạm vùng ${dem?'demand':'supply'} ${z.tf} (${fmt(z.bot)} – ${fmt(z.top)}, đã test ${z.tests} lần). Nến H1 từ chối: râu ${(wick*100).toFixed(0)}% cây nến, thân đóng ${dem?'tăng':'giảm'}. H4 ${tr4}. Hạng ${Q.g} (${Q.why}). Đề xuất ${dem?'LONG':'SHORT'}: chốt ${Q.tp}R, chỉ gồng ${Q.ext}R khi H1 phá cấu trúc (BOS) và dời SL về entry.
@@ -237,10 +237,23 @@ Watcher: ${oppose?'PHẢN ĐỐI – '+why.join(', '):'Đồng ý.'}
 Analyst: ${oppose?(nw.length?'Chờ tin ra hoặc vào nửa khối lượng.':'Chấp nhận, hạ điểm.'):'Giữ nguyên kế hoạch.'}
 Thư ký: Chốt ${oppose?'ticket tham khảo':'ticket'} ${sc}/5. Vô hiệu nếu H1 đóng ${dem?'dưới':'trên'} ${fmt(sl)}.`;
       const tk={id,s,g:Q.g,side:dem?'LONG':'SHORT',tf:z.tf,entry,sl,tp1,tp2,rr,sc,qty,oppose,why,log,t:last.t+3600,hr,st:'pending',res:'',note:'',filled:1};
-      tickets.push(tk);made++;if(Q.g!=='A')continue;
+      tickets.push(tk);made++;continue;
       tg(`[${s}] ${tk.side} ${tk.tf} · ${sc}/5${oppose?' (Watcher phản đối: '+why.join(', ')+')':''}\nEntry ${fmt(entry)} | SL ${fmt(sl)}\nTP ${fmt(tp1)} (${rr}R) | Gồng khi BOS ${fmt(tp2)}`);
       toast(`<b class="${dem?'up':'dn'}">${s.replace('USDT','')} ${tk.side}</b> · ${tk.tf} · ${sc}/5<br><span class="mut num">Entry ${fmt(entry)} · TP ${rr}R</span>`);
     }
+    // ===== Chiến lược chính: phá vỡ xu hướng H4 55 nến + EMA200 =====
+    {const c=h4.slice(0,-1),i=c.length-1,x=c[i],A4=atr(c);let e=c[0].c;const k2=2/201;const e200=c.map(y=>e=y.c*k2+e*(1-k2));
+     let hi=-1e18,lo=1e18;for(let q=i-55;q<i;q++){hi=Math.max(hi,c[q].h);lo=Math.min(lo,c[q].l)}
+     const d=x.c>hi&&x.c>e200[i]?1:x.c<lo&&x.c<e200[i]?-1:0,id=`${s}-trend-${x.t}`;
+     $('wA').innerHTML+=li([`Xu hướng H4 55 nến: đỉnh ${fmt(hi)} · đáy ${fmt(lo)} · EMA200 ${fmt(e200[i])}`]);
+     if(d&&!tickets.some(t=>t.id===id)){const entry=x.c,risk=2*A4[i],sl=entry-d*risk,tp1=entry+d*risk,tp2=entry+d*3*risk;
+      const qty=(+$('cap').value*(+$('risk').value)/100)/risk;
+      tickets.push({id,s,g:'T',side:d>0?'LONG':'SHORT',tf:'H4',entry,sl,tp1,tp2,rr:1,sc:4,qty,oppose:false,why:[],t:x.t+14400,hr:vnHour(x.t+14400),st:'pending',res:'',note:'',filled:1,
+       log:`Chiến lược xu hướng: H4 đóng ${d>0?'trên đỉnh':'dưới đáy'} 55 nến và ${d>0?'trên':'dưới'} EMA200. SL 2×ATR H4. Chốt 50% ở 1R, dời SL về entry, phần còn lại gồng bằng trailing 3×ATR.`});
+      made++;tg(`[${s}] ${d>0?'LONG':'SHORT'} phá vỡ xu hướng H4
+Entry ${fmt(entry)} | SL ${fmt(sl)}
+Chốt 50% ${fmt(tp1)} (1R), gồng phần còn lại`);
+      toast(`<b class="${d>0?'up':'dn'}">${s.replace('USDT','')} ${d>0?'LONG':'SHORT'}</b> · Phá vỡ xu hướng H4`)}}
     if(made){beep();document.title=`(${made}) Signal Desk`}
     grade(s,h1);save();render();
     $('wS').innerHTML=li(made?[`<b class="up">Vừa chốt ${made} ticket mới</b>`,'Xem ở cột Ticket']:[`Nến H1 đóng ${vnStr(last.t+3600)}: chưa có setup`,watch?`${watch} lần chạm vùng nhưng chưa có nến từ chối, nên chỉ theo dõi`:'Chờ giá vào vùng S/D','Chỉ chốt ticket khi có nến từ chối (luật đã backtest)']);
@@ -254,7 +267,7 @@ function grade(s,h1){tickets.filter(t=>t.s===s&&!t.res&&t.st!=='skip').forEach(t
 
 function card(t){const L=t.side==='LONG',px=D[t.s]?.h1?.at(-1)?.c;
   let pos='';if(px){const lo=Math.min(t.sl,t.tp1),hi=Math.max(t.sl,t.tp1);let p=(px-lo)/(hi-lo);if(!L)p=1-p;pos=`<div class="rng" title="Giá hiện tại giữa SL và TP1"><i style="left:${Math.max(0,Math.min(1,p))*100}%"></i></div><div class="mut num" style="font-size:11px;display:flex;justify-content:space-between"><span>SL</span><span>Giá ${fmt(px)}</span><span>TP1</span></div>`}
-  return `<div class="tk"><div class="hd"><span class="side ${L?'L':'S'}">${esc(t.s.replace('USDT',''))} ${t.side}</span><span class="tag">${t.tf}</span>${t.g?`<span class="tag ${t.g==='A'?'ok':'wr'}">Hạng ${t.g}</span>`:''}<span class="stars" title="Điểm ${t.sc}/5">${'★'.repeat(t.sc)}<span class="mut">${'★'.repeat(5-t.sc)}</span></span><span class="sp" style="flex:1"></span><span class="mut" style="font-size:12px">${vnStr(t.t)}</span></div>
+  return `<div class="tk"><div class="hd"><span class="side ${L?'L':'S'}">${esc(t.s.replace('USDT',''))} ${t.side}</span><span class="tag">${t.tf}</span>${t.g?`<span class="tag ${t.g==='T'||t.g==='A'?'ok':'wr'}">${t.g==='T'?'Xu hướng H4':t.g==='S/D'||t.g==='C'?'S/D tham khảo':'Hạng '+t.g}</span>`:''}<span class="stars" title="Điểm ${t.sc}/5">${'★'.repeat(t.sc)}<span class="mut">${'★'.repeat(5-t.sc)}</span></span><span class="sp" style="flex:1"></span><span class="mut" style="font-size:12px">${vnStr(t.t)}</span></div>
   <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${t.oppose?`<span class="tag wr">Watcher phản đối: ${esc((t.why||[]).join(', '))}</span>`:'<span class="tag ok">Cả 3 đồng ý</span>'}${t.res?`<span class="tag ${t.res==='SL'?'bad':'ok'}">${t.res==='SL'?'Chạm SL':'Chạm TP1'}</span>`:t.filled?'<span class="tag">Đã khớp entry</span>':''}${t.st==='ok'?'<span class="tag ok">Đã duyệt</span>':t.st==='skip'?'<span class="tag">Bỏ qua</span>':''}</div>
   <div class="lv num"><div><small>Entry</small>${fmt(t.entry)}</div><div><small>SL</small><span class="dn">${fmt(t.sl)}</span></div><div><small>TP1</small><span class="up">${fmt(t.tp1)}</span></div><div><small>TP2</small><span class="up">${fmt(t.tp2)}</span></div></div>
   ${(()=>{const val=t.qty*t.entry,mg=+$('mg').value||3,lev=Math.ceil(val/mg),slp=Math.abs(t.entry-t.sl)/t.entry*100,liq=100/lev-0.5,loss=val*slp/100;
