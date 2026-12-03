@@ -329,7 +329,7 @@ function draw(){const d=D[sym];if(!d)return;d.x=d.x||{};
 }
 // ===== Hộp vị thế kiểu TradingView: vùng đỏ = SL, vùng xanh = TP =====
 const ov=document.createElement('canvas');ov.id='ov';$('chart').appendChild(ov);let CUR=null;
-function boxes(){const c=CUR;if(!c)return;const R=$('chart').getBoundingClientRect(),W=Math.round(R.width),H=Math.round(R.height),dpr=devicePixelRatio||1;if(ov.width!==W*dpr||ov.height!==H*dpr){ov.width=W*dpr;ov.height=H*dpr}g.setTransform(1,0,0,1,0,0);const g=ov.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,ov.width,ov.height);g.scale(dpr,dpr);
+function boxes(){const c=CUR;if(!c)return;const R=$('chart').getBoundingClientRect(),W=Math.round(R.width),H=Math.round(R.height),dpr=devicePixelRatio||1;if(ov.width!==W*dpr||ov.height!==H*dpr){ov.width=W*dpr;ov.height=H*dpr}const g=ov.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,ov.width,ov.height);g.scale(dpr,dpr);
   const tf=TFS[tfv],ts=ch.timeScale(),idxOf=t=>{let lo=0,hi=c.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(c[m].t<=t)lo=m;else hi=m-1}return lo};
   for(const t of tickets.filter(t=>t.s===sym&&t.st!=='skip').slice(-25)){const sec=NSEC[t.tf]||3600,et=t.t-sec;if(et<c[0].t)continue;
     const i0=idxOf(et),bars=Math.max(8,Math.round((t.closeT?t.closeT-et:72*3600)/tf));const x1=ts.logicalToCoordinate(i0),x2=ts.logicalToCoordinate(i0+bars);if(x1==null||x2==null)continue;
