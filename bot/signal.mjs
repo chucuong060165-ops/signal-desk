@@ -107,7 +107,6 @@ SL: <code>${fmt(sl)}</code> (${(risk / entry * 100).toFixed(2)}%)
 Chốt 50%: <code>${fmt(tp1)}</code> (${TP1R}R) rồi dời SL về entry
 Phần còn lại: gồng, bot nhắn mỗi lần dời trailing stop
 
-Vốn ${CAP}U, rủi ro ${RISK}% → lệnh ≈ ${val.toFixed(0)}U · ký quỹ ${MARGIN}U → đòn bẩy ≈ x${lev}
 <i>Backtest 2 năm BTC+ETH khung ${N}: ${TSTAT[tf]}/lệnh. Tham khảo, bạn tự quyết.</i>`);
 }
 // ===== Chiến lược SMC: QUÉT THANH KHOẢN + CHoCH trên H1 (đã backtest 10 coin, 2 năm, có phí) =====
@@ -150,7 +149,6 @@ SL: <code>${fmt(sl)}</code> (${(risk / entry * 100).toFixed(2)}%) — dưới đ
 Chốt 50%: <code>${fmt(tp1)}</code> (1R), dời SL về entry
 Phần còn lại: giữ tối đa 72 giờ
 
-Vốn ${CAP}U, rủi ro ${RISK}% → lệnh ≈ ${val.toFixed(0)}U · ký quỹ ${MARGIN}U → đòn bẩy ≈ x${lev}
 <i>Backtest 2 năm BTC+ETH: ${tf === '30m' ? 'M30 thuận H4 ~1.6 lệnh/tuần, thắng ~52%, TB +0.08R' : gq === 'A' ? 'H1 thuận H4+D1: thắng ~60%, TB +0.32R' : 'H1: ~1.7 lệnh/tuần, thắng ~54%, TB +0.12R'}/lệnh. Tham khảo, bạn tự quyết.</i>`);
     break;
   }
@@ -159,12 +157,11 @@ Vốn ${CAP}U, rủi ro ${RISK}% → lệnh ≈ ${val.toFixed(0)}U · ký quỹ 
 const escH = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const SLCAP = { BTCUSDT: +(process.env.SL_CAP_BTC || 800), ETHUSDT: +(process.env.SL_CAP_ETH || 30) };
 function capNote(s, entry, sl) {
-  // Ký quỹ CHÉO (cross): cả tài khoản đứng sau lệnh. Cách bạn đánh: MARGIN × LEV.
-  const LEV = +(process.env.LEV || 100), risk = Math.abs(entry - sl), pct = risk / entry, val = MARGIN * LEV, loss = val * pct + val * 0.001;
-  const liqPct = Math.max(0, (CAP - val * 0.005) / val) * 100;
-  const fit = risk <= SLCAP[s] ? `✅ SL ${fmt(risk)} giá, trong giới hạn ${SLCAP[s]} của bạn` : `⚠️ SL ${fmt(risk)} giá, rộng hơn giới hạn ${SLCAP[s]} của bạn (đừng ép SL nhỏ lại, backtest cho thấy lỗ)`;
-  const want = CAP * RISK / 100, levOk = Math.max(1, Math.floor(want / (MARGIN * (pct + 0.001))));
-  return `\n${fit}\nCross ${MARGIN}U × x${LEV} = ${val}U: chạm SL mất ≈ <b>${loss.toFixed(2)}U (${(loss / CAP * 100).toFixed(0)}% tài khoản ${CAP}U)</b>${liqPct <= pct * 100 ? ' ⚠️ bị thanh lý trước SL!' : `, thanh lý khi giá ngược ≈ ${liqPct.toFixed(1)}%`}\nMuốn chỉ mất ${RISK}% (${want.toFixed(2)}U): dùng ${MARGIN}U × x${levOk}`;
+  // Cách đánh cố định của bạn: 2–3U × x100, ký quỹ chéo. Chỉ báo số U mất khi chạm SL, không gợi ý đổi.
+  const LEV = +(process.env.LEV || 100), risk = Math.abs(entry - sl), pct = risk / entry;
+  const fit = risk <= SLCAP[s] ? `✅ SL ${fmt(risk)} giá (giới hạn ${SLCAP[s]})` : `⚠️ SL ${fmt(risk)} giá, rộng hơn giới hạn ${SLCAP[s]}`;
+  const loss = m => (m * LEV * (pct + 0.001)).toFixed(1);
+  return `\n${fit}\nChạm SL mất ≈ <b>${loss(2)}U</b> (2U × x${LEV}) · <b>${loss(3)}U</b> (3U × x${LEV})`;
 }
 // ===== Thẩm định rủi ro mỗi lệnh: VÀO ĐỦ / VÀO ½ / BỎ =====
 // Dựa trên các kiểm định: thuận D1+H4 tốt hơn hẳn (SMC 60% vs 54%, Jos: thuận 8/14 vs ngược 3/11);
@@ -183,9 +180,6 @@ function assess(o, newT) {
   if (o.grade === 'C' && verdict === 'VÀO ĐỦ') { verdict = 'VÀO ½'; icon = '🟡'; why.push('setup hạng C (kỳ vọng ≈ hòa)') }
   if (same.length) { verdict = 'BỎ'; icon = '⛔'; why.push(`đã có lệnh ${d > 0 ? 'LONG' : 'SHORT'} ${o.sym.replace('USDT', '')} đang chạy (${same.map(t => t.kind + ' ' + (t.tf || '')).join(', ')}) — không dồn rủi ro`) }
   if (news.length) { verdict = 'BỎ'; icon = '⛔'; why.push(`tin đỏ ${news.map(e => e.title + ' ' + vn(e.ms / 1000).slice(6)).join(', ')} trong vòng 60 phút`) }
-  // SL rộng hơn giới hạn của bạn: vẫn đúng hệ thống, nhưng BẮT BUỘC hạ đòn bẩy để số U mất vẫn = rủi ro %
-  const LEVu = +(process.env.LEV || 100), pct = Math.abs(o.entry - o.sl) / o.entry, levOk = Math.max(1, Math.floor((CAP * RISK / 100) / (MARGIN * (pct + 0.001))));
-  if (verdict !== 'BỎ' && Math.abs(o.entry - o.sl) > SLCAP[o.sym] && levOk < LEVu) { verdict += ` — CHỈ với ${MARGIN}U × x${levOk}, KHÔNG dùng x${LEVu}`; why.push(`SL rộng do thị trường đang biến động mạnh`) }
   if (newT) newT.verdict = verdict;
   return `\n\n🧭 Xu hướng: W1 ${arrow(b.W1)} · D1 ${arrow(b.D1)} · H4 ${arrow(b.H4)}\n${icon} <b>Thẩm định: ${verdict}</b>${why.length ? ' — ' + why.join('; ') : ' — thuận D1 + H4, không trùng lệnh, không có tin đỏ'}`;
 }
@@ -250,7 +244,6 @@ SL: <code>${fmt(sl)}</code> (${(risk / entry * 100).toFixed(2)}%)
 TP: <code>${fmt(tp1)}</code> (3R)
 Vùng ${d > 0 ? 'demand' : 'supply'}: ${fmt(zbot)} – ${fmt(ztop)} · hết hạn sau 5 ngày nếu không khớp
 
-Vốn ${CAP}U, rủi ro ${RISK}% → lệnh ≈ ${val.toFixed(0)}U · ký quỹ ${MARGIN}U → đòn bẩy ≈ x${lev}
 <i>Backtest 7 năm BTC+ETH: ~0.4 lệnh/tuần, thắng ~38%, TB +0.16R/lệnh, có lời 7/8 năm. Tham khảo, bạn tự quyết.</i>`);
   }
 }
