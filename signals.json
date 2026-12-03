@@ -1,1 +1,26 @@
-[]
+[
+ {
+  "id": "DEMO-BTC-trend-20261110",
+  "demo": 1,
+  "kind": "trend",
+  "g": "T",
+  "s": "BTCUSDT",
+  "side": "SHORT",
+  "tf": "H4",
+  "entry": 73180,
+  "sl": 75076.95,
+  "tp1": 71283.05,
+  "tp2": 67489.15000000001,
+  "rr": 1,
+  "sc": 4,
+  "qty": 0.00021086480929913843,
+  "t": 1794340800,
+  "done": 1,
+  "res": "+4.06R",
+  "why": [
+   "DEMO"
+  ],
+  "oppose": false,
+  "log": "DEMO lấy từ lệnh cũ: H4 đóng dưới đáy 55 nến và dưới EMA200. Chốt 50% ở 1R, gồng phần còn lại bằng trailing 3×ATR, đóng 21/11 ở 59,675.5 → +4.06R."
+ }
+]
