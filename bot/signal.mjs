@@ -1,6 +1,7 @@
 // Signal Desk bot: chạy bởi GitHub Actions, quét BTC/ETH sau mỗi nến H1 và gửi Telegram.
 // Luật giống hệt trang web (đã backtest 12/2024 – 12/2026).
 import fs from 'node:fs';
+let chartPNG = null; try { ({ chartPNG } = await import('./chart.mjs')) } catch (e) { console.log('Không tải được thư viện vẽ ảnh:', e.message) }
 
 const API = 'https://data-api.binance.vision/api/v3/klines';
 // ETH hạng A (đã backtest): vùng H4 + nến từ chối, hoặc vùng H1 + nến từ chối + thuận D1 → chốt 1.5R, gồng 3R khi BOS.
@@ -98,7 +99,7 @@ async function trend55(s, raw, tf, ok = () => true) {
   const id = `${s}-trend-${tf}-${x.t}`; if (saved.some(t => t.id === id)) return;
   saved.push({ id, kind: 'trend', g: 'T', s, side: d > 0 ? 'LONG' : 'SHORT', tf: N, entry, sl, tp1, tp2: entry + d * 3 * risk, rr: 1, sc: 4, qty, t: x.t + sec, lastT: x.t, stop: sl, best: entry, risk, why: [], oppose: false,
     log: `Chiến lược xu hướng ${N}: nến ${N} đóng ${d > 0 ? 'trên đỉnh' : 'dưới đáy'} 55 nến (${fmt(d > 0 ? hi : lo)}) và ${d > 0 ? 'trên' : 'dưới'} EMA200 (${fmt(e200[i])}). SL 2×ATR. Chốt nửa 1R, gồng phần còn lại bằng trailing 3×ATR.` });
-  await tg(`🚀 <b>${s.replace('USDT', '')} ${d > 0 ? 'LONG' : 'SHORT'}</b> · Phá vỡ xu hướng ${N}
+  await tgChart(c, { entry, sl, tp1, tp2: entry + d * 3 * risk, d, zone: [d > 0 ? hi : lo, d > 0 ? hi : lo], title: `${s} · ${N} · ${d > 0 ? 'LONG' : 'SHORT'}`, sub: 'Phá vỡ xu hướng 55 nến + EMA200' }, `🚀 <b>${s.replace('USDT', '')} ${d > 0 ? 'LONG' : 'SHORT'}</b> · Phá vỡ xu hướng ${N}
 Nến ${N} đóng ${vn(x.t + sec)} (giờ VN)
 
 Entry: <code>${fmt(entry)}</code>
@@ -141,7 +142,7 @@ async function smc(s, raw, tf, ok = () => true, grade = () => '') {
     const tp1 = entry + d * risk, qty = (CAP * RISK / 100) / risk, val = qty * entry, lev = Math.max(1, Math.ceil(val / MARGIN));
     saved.push({ id, kind: 'smc', g: 'SMC', s, side: d > 0 ? 'LONG' : 'SHORT', tf: N, entry, sl, tp1, tp2: entry + d * 2 * risk, rr: 1, sc: gq === 'A' ? 5 : 4, qty, t: x.t + sec, why: gq === 'A' ? ['Thuận cả H4 và D1'] : [], lastT: x.t, stop: sl, oppose: false,
       log: `SMC ${N}: giá quét ${d > 0 ? 'đáy' : 'đỉnh'} swing ${fmt(last.p)} (xuống tới ${fmt(ext)}), rồi ${N} đóng ${d > 0 ? 'vượt đỉnh' : 'thủng đáy'} swing ${fmt(lh.p)} = CHoCH. SL ngoài điểm quét. Chốt 50% ở 1R, SL về entry, giữ phần còn lại tối đa 72h.` });
-    await tg(`🎯 <b>${s.replace('USDT', '')} ${d > 0 ? 'LONG' : 'SHORT'}</b> · SMC quét thanh khoản + CHoCH (${N})${gq === 'A' ? ' · ⭐ thuận H4 + D1' : ''}
+    await tgChart(c, { entry, sl, tp1, tp2: entry + d * 2 * risk, d, zone: [ext, last.p], title: `${s} · ${N} · ${d > 0 ? 'LONG' : 'SHORT'}`, sub: 'SMC: quét thanh khoản + CHoCH' + (gq === 'A' ? ' · thuận H4 + D1' : '') }, `🎯 <b>${s.replace('USDT', '')} ${d > 0 ? 'LONG' : 'SHORT'}</b> · SMC quét thanh khoản + CHoCH (${N})${gq === 'A' ? ' · ⭐ thuận H4 + D1' : ''}
 Nến ${N} đóng ${vn(x.t + sec)} (giờ VN)
 
 Entry: <code>${fmt(entry)}</code>
@@ -153,6 +154,22 @@ Vốn ${CAP}U, rủi ro ${RISK}% → lệnh ≈ ${val.toFixed(0)}U · ký quỹ 
 <i>Backtest 2 năm BTC+ETH: ${tf === '30m' ? 'M30 thuận H4 ~1.6 lệnh/tuần, thắng ~52%, TB +0.08R' : gq === 'A' ? 'H1 thuận H4+D1: thắng ~60%, TB +0.32R' : 'H1: ~1.7 lệnh/tuần, thắng ~54%, TB +0.12R'}/lệnh. Tham khảo, bạn tự quyết.</i>`);
     break;
   }
+}
+// Gửi lệnh kèm ảnh chart (hộp SL/TP) + lý do; lỗi ảnh thì gửi chữ
+const escH = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+async function tgChart(c, o, text) {
+  const why = saved.at(-1)?.log ? `\n\n📌 <b>Lý do:</b> ${escH(saved.at(-1).log)}` : '';
+  const full = text + why;
+  if (!chartPNG || !TG_TOKEN || !TG_CHAT) return tg(full);
+  try {
+    const png = chartPNG(c, o), fd = new FormData();
+    fd.append('chat_id', TG_CHAT); fd.append('parse_mode', 'HTML');
+    fd.append('caption', full.length <= 1000 ? full : text.slice(0, 1000));
+    fd.append('photo', new Blob([png], { type: 'image/png' }), 'lenh.png');
+    const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendPhoto`, { method: 'POST', body: fd });
+    if (!r.ok) throw new Error(await r.text());
+    if (full.length > 1000) await tg(why.trim());
+  } catch (e) { console.log('Gửi ảnh lỗi, gửi chữ:', e.message); await tg(full) }
 }
 const saved = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : [];
 const eb = await kl('ETHBTC', '4h', 300).catch(() => null), ethbtc = eb ? trend(eb) : '';

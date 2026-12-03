@@ -24,7 +24,7 @@ button{cursor:pointer;background:var(--pn2);font-weight:600}button:hover{border-
 </style>
 <header class="top">
   <div class="logo"><i id="dot"></i>Signal Desk</div>
-  <div class="seg" id="symSeg"><button data-v="BTCUSDT" class="on">BTC</button><button data-v="ETHUSDT">ETH</button></div>
+  <div class="seg" id="symSeg"><button data-v="BTCUSDT" class="on">BTC</button><button data-v="ETHUSDT">ETH</button><button data-v="BTCDOMUSDT">BTC.D</button></div>
   <div><span class="px num" id="px">…</span> <span class="chg num" id="chg"></span></div>
   <span class="sp"></span>
   <span class="mut" id="st">Đang tải…</span>
@@ -52,13 +52,13 @@ button{cursor:pointer;background:var(--pn2);font-weight:600}button:hover{border-
 @media(max-width:1000px){.grid{grid-template-columns:1fr}}
 .pn{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px}
 .ph{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ph h2{font-size:14px;margin:0;font-weight:600}
-#chart{height:min(520px,60vh)}
+#chart{height:min(520px,60vh);position:relative}#ov{position:absolute;inset:0;pointer-events:none;z-index:3}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut)}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 </style>
 <main class="grid">
 <div>
   <div class="pn">
-    <div class="ph"><h2>Biểu đồ</h2><div class="seg" id="tfSeg"><button data-v="1h" class="on">H1</button><button data-v="4h">H4</button></div><span class="sp"></span>
+    <div class="ph"><h2>Biểu đồ</h2><div class="seg scroll" id="tfSeg" style="max-width:100%"><button data-v="15m">M15</button><button data-v="30m">M30</button><button data-v="1h" class="on">H1</button><button data-v="2h">H2</button><button data-v="4h">H4</button><button data-v="6h">H6</button><button data-v="12h">H12</button><button data-v="1d">D1</button><button data-v="1w">W1</button></div><span class="sp"></span>
       <div class="legend"><span><i style="background:var(--up)"></i>Demand</span><span><i style="background:var(--dn)"></i>Supply</span><span><i style="background:var(--acc)"></i>S/R</span><span><i style="background:var(--warn)"></i>Entry plan</span><span>▲▼ lịch sử lệnh</span></div></div>
     <div id="chart"></div>
   </div>
@@ -165,7 +165,7 @@ function qualify(s,tf,dem,wick,dirOk,tr4,trD){const dir=dem?'tăng':'giảm',opp
   if(s==='ETHUSDT'){if(!(wick>=.5&&dirOk))return null;if(tf==='H4')return{g:'S/D',tp:1.5,ext:3,why:'vùng H4 + nến từ chối (chưa kiểm chứng trên nhiều coin)'};if(trD===dir)return{g:'S/D',tp:1.5,ext:3,why:'vùng H1 + nến từ chối + thuận D1 (chưa kiểm chứng trên nhiều coin)'};return null}
   if(!(wick>=.6&&dirOk)||tr4===opp)return null;return{g:'C',tp:3,ext:4,why:'BTC chưa đạt chuẩn ở 1–1.5R, chỉ hợp gồng 3R'}}
 let ethbtc='';
-async function kl(s,i,n=500){const r=await fetch(`${API}?symbol=${s}&interval=${i}&limit=${n}`);if(!r.ok)throw new Error('HTTP '+r.status);
+async function kl(s,i,n=500){const r=await fetch(`${s==='BTCDOMUSDT'?'https://fapi.binance.com/fapi/v1/klines':API}?symbol=${s}&interval=${i}&limit=${n}`);if(!r.ok)throw new Error('HTTP '+r.status);
   return (await r.json()).map(a=>({t:a[0]/1000,o:+a[1],h:+a[2],l:+a[3],c:+a[4],v:+a[5]}))}
 const fmt=x=>x>=1000?x.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1}):x.toFixed(2);
 const vnHour=t=>new Date(t*1000+7*3600e3).getUTCHours();
@@ -220,7 +220,7 @@ async function scan(){
     $('wA').innerHTML=li([`<b>Bias hôm nay:</b> D1 <b class="${trCls(trD)}">${trD}</b>, giá ${px>=dOpen?'<span class="up">trên</span>':'<span class="dn">dưới</span>'} giá mở cửa ngày (${fmt(dOpen)})`,`Xu hướng H4 <b class="${trCls(tr4)}">${tr4}</b>, H1 <b class="${trCls(tr1)}">${tr1}</b>`,`Hỗ trợ: <span class="num">${sup}</span>`,`Kháng cự: <span class="num">${res}</span>`,`${near.length} vùng S/D gần giá`,tr4==='tăng'?'Ưu tiên LONG tại demand':tr4==='giảm'?'Ưu tiên SHORT tại supply':'Đánh 2 đầu, giảm khối lượng']);
     $('wW').innerHTML=li([hot?`<b class="wr">Đang trong khung nóng ${hr}h</b>`:`Ngoài khung nóng, khung tiếp: ${nextHot()}`,`Volume nến H1 vừa đóng: <b class="num">x${vr.toFixed(2)}</b>`,ethbtc?`ETH/BTC H4: <b class="${trCls(ethbtc)}">${ethbtc}</b> ${ethbtc==='giảm'?'(BTC.D mạnh, ETH yếu)':ethbtc==='tăng'?'(ETH mạnh hơn BTC)':''}`:'',nw.length?`<b class="wr">Tin: ${nw.map(x=>esc(x.n)+(x.d>=0?' (còn '+x.d+'p)':' (đã ra)')).join(', ')}</b>`:'Không có tin lớn trong 3 giờ tới']);
     let made=0,watch=0;
-    for(const z of zs){const dem=z.type==='D';
+    for(const z of (s==='BTCDOMUSDT'?[]:zs)){const dem=z.type==='D';
       const touch=dem?(last.l<=z.top&&last.c>=z.bot):(last.h>=z.bot&&last.c<=z.top);if(!touch)continue;
       const id=`${s}-${z.tf}-${z.t}-${last.t}`;if(tickets.some(t=>t.id===id))continue;
       const rg=(last.h-last.l)||1e-9,wick=dem?(Math.min(last.o,last.c)-last.l)/rg:(last.h-Math.max(last.o,last.c))/rg,dirOk=dem?last.c>last.o:last.c<last.o;
@@ -245,7 +245,7 @@ Thư ký: Chốt ${oppose?'ticket tham khảo':'ticket'} ${sc}/5. Vô hiệu n�
       toast(`<b class="${dem?'up':'dn'}">${s.replace('USDT','')} ${tk.side}</b> · ${tk.tf} · ${sc}/5<br><span class="mut num">Entry ${fmt(entry)} · TP ${rr}R</span>`);
     }
     // ===== Chiến lược chính: phá vỡ xu hướng H4 55 nến + EMA200 =====
-    {const c=h4.slice(0,-1),i=c.length-1,x=c[i],A4=atr(c);let e=c[0].c;const k2=2/201;const e200=c.map(y=>e=y.c*k2+e*(1-k2));
+    if(s!=='BTCDOMUSDT'){const c=h4.slice(0,-1),i=c.length-1,x=c[i],A4=atr(c);let e=c[0].c;const k2=2/201;const e200=c.map(y=>e=y.c*k2+e*(1-k2));
      let hi=-1e18,lo=1e18;for(let q=i-55;q<i;q++){hi=Math.max(hi,c[q].h);lo=Math.min(lo,c[q].l)}
      const d=x.c>hi&&x.c>e200[i]?1:x.c<lo&&x.c<e200[i]?-1:0,id=`${s}-trend-${x.t}`;
      $('wA').innerHTML+=li([`Xu hướng H4 55 nến: đỉnh ${fmt(hi)} · đáy ${fmt(lo)} · EMA200 ${fmt(e200[i])}`]);
@@ -305,14 +305,17 @@ const ch=LightweightCharts.createChart($('chart'),{layout:{background:{color:'#1
 const cs=ch.addCandlestickSeries({upColor:'#f2f2f5',downColor:'#9b6dff',borderVisible:false,wickUpColor:'#f2f2f5',wickDownColor:'#9b6dff'});
 const vs=ch.addHistogramSeries({priceScaleId:'v',priceFormat:{type:'volume'}});ch.priceScale('v').applyOptions({scaleMargins:{top:.85,bottom:0}});
 let lines=[],lastKey='';
-function draw(){const d=D[sym];if(!d)return;const c=tfv==='4h'?d.h4:d.h1;
+const TFS={'15m':900,'30m':1800,'1h':3600,'2h':7200,'4h':14400,'6h':21600,'12h':43200,'1d':86400,'1w':604800},NSEC={M30:1800,H1:3600,H4:14400,H6:21600,D1:86400};
+function draw(){const d=D[sym];if(!d)return;d.x=d.x||{};
+  const c=tfv==='1h'?d.h1:tfv==='4h'?d.h4:d.x[tfv];
+  if(!c){kl(sym,tfv).then(r=>{d.x[tfv]=r;draw()}).catch(()=>{});return}
   cs.setData(c.map(x=>({time:x.t,open:x.o,high:x.h,low:x.l,close:x.c})));vs.setData(c.map(x=>({time:x.t,value:x.v,color:x.c>=x.o?'#f2f2f544':'#9b6dff55'})));
   if(lastKey!==sym+tfv){ch.timeScale().setVisibleLogicalRange({from:c.length-120,to:c.length+5});lastKey=sym+tfv}
   lines.forEach(l=>cs.removePriceLine(l));lines=[];
   (d.near||[]).forEach(z=>{const col=z.type==='D'?'#22c58b':'#ff5a6a';[z.top,z.bot].forEach((p,i)=>lines.push(cs.createPriceLine({price:p,color:col,lineWidth:i?1:2,lineStyle:2,axisLabelVisible:!i,title:i?'':`${z.type==='D'?'Demand':'Supply'} ${z.tf}`})))});
   const px=c[c.length-1].c;(d.lv||[]).filter(x=>Math.abs(x.p-px)/px<0.05).forEach(x=>lines.push(cs.createPriceLine({price:x.p,color:'#7aa7ff99',lineWidth:1,lineStyle:0,axisLabelVisible:false,title:'S/R'})));
   // ===== Vẽ plan: lệnh đang mở (Entry/SL/TP) + dấu lịch sử mọi lệnh đã qua kèm kết quả =====
-  const tf=tfv==='4h'?14400:3600,t0=c[0].t,mine=tickets.filter(t=>t.s===sym&&t.st!=='skip');
+  const tf=TFS[tfv],t0=c[0].t,mine=tickets.filter(t=>t.s===sym&&t.st!=='skip');
   mine.filter(t=>!t.res).slice(-3).forEach(t=>{const L=t.side==='LONG',nm=t.g==='T'?'XH':t.g==='SMC'?'SMC':'S/D';
     lines.push(cs.createPriceLine({price:t.entry,color:'#f5b942',lineWidth:2,lineStyle:0,title:`${nm} ${t.side} entry`}));
     lines.push(cs.createPriceLine({price:t.sl,color:'#ff5a6a',lineWidth:1,lineStyle:1,title:'SL'}));
@@ -322,7 +325,22 @@ function draw(){const d=D[sym];if(!d)return;const c=tfv==='4h'?d.h4:d.h1;
     const txt=`${t.g==='T'?'XH':t.g==='SMC'?'SMC':'S/D'} ${L?'L':'S'}${r?(r==='SL'?' ✗ SL':' ✓ '+r):' …'}`;
     return{time:tm,position:L?'belowBar':'aboveBar',shape:L?'arrowUp':'arrowDown',color:r==='SL'?'#ff5a6a':r?'#22c58b':'#f5b942',text:txt}}).sort((a,b)=>a.time-b.time);
   try{cs.setMarkers(mk)}catch{}
+  CUR=c;boxes();
 }
+// ===== Hộp vị thế kiểu TradingView: vùng đỏ = SL, vùng xanh = TP =====
+const ov=document.createElement('canvas');ov.id='ov';$('chart').appendChild(ov);let CUR=null;
+function boxes(){const c=CUR;if(!c)return;const W=ov.clientWidth,H=ov.clientHeight,dpr=devicePixelRatio||1;ov.width=W*dpr;ov.height=H*dpr;const g=ov.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,W,H);
+  const tf=TFS[tfv],ts=ch.timeScale(),idxOf=t=>{let lo=0,hi=c.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(c[m].t<=t)lo=m;else hi=m-1}return lo};
+  for(const t of tickets.filter(t=>t.s===sym&&t.st!=='skip').slice(-25)){const sec=NSEC[t.tf]||3600,et=t.t-sec;if(et<c[0].t)continue;
+    const i0=idxOf(et),bars=Math.max(8,Math.round((t.closeT?t.closeT-et:72*3600)/tf));const x1=ts.logicalToCoordinate(i0),x2=ts.logicalToCoordinate(i0+bars);if(x1==null||x2==null)continue;
+    const y=p=>cs.priceToCoordinate(p),ye=y(t.entry),ys=y(t.sl),yt=y(t.tp2),y1=y(t.tp1);if(ye==null||ys==null||yt==null)continue;
+    const live=!t.res,a=live?1:.45;g.globalAlpha=a;
+    g.fillStyle='rgba(255,90,106,.22)';g.fillRect(x1,Math.min(ye,ys),x2-x1,Math.abs(ys-ye));
+    g.fillStyle='rgba(34,197,139,.20)';g.fillRect(x1,Math.min(ye,yt),x2-x1,Math.abs(yt-ye));
+    g.strokeStyle='#f5b942';g.lineWidth=1.5;g.beginPath();g.moveTo(x1,ye);g.lineTo(x2,ye);g.stroke();
+    if(y1!=null){g.setLineDash([4,3]);g.strokeStyle='#22c58b';g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y1);g.stroke();g.setLineDash([])}
+    g.font='11px Inter,sans-serif';g.fillStyle='#e8eaf0';g.fillText(`${t.g==='T'?'XH':t.g==='SMC'?'SMC':'S/D'} ${t.tf||''} ${t.side}${t.res?' · '+t.res:''}`,x1+4,Math.min(ye,ys,yt)-4);g.globalAlpha=1}}
+ch.timeScale().subscribeVisibleLogicalRangeChange(()=>requestAnimationFrame(boxes));new ResizeObserver(()=>requestAnimationFrame(boxes)).observe($('chart'));setInterval(boxes,1000);
 
 // ===== Giá realtime =====
 let ws,open={};function live(){try{ws&&ws.close();ws=new WebSocket('wss://data-stream.binance.vision/stream?streams=btcusdt@miniTicker/ethusdt@miniTicker');

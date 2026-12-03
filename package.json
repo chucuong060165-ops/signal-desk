@@ -1,0 +1,1 @@
+{ "name": "signal-desk", "private": true, "type": "module", "dependencies": { "@resvg/resvg-js": "2.6.2" } }

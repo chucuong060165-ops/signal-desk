@@ -25,6 +25,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Cài thư viện vẽ ảnh
+        run: npm install --no-audit --no-fund --silent || true
       - name: Quét tín hiệu
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
@@ -35,13 +37,14 @@ jobs:
           TP1_R: ${{ vars.TP1_R || '1' }}
         run: |
           node bot/demo.mjs
+          node bot/demo2.mjs || true
           node bot/signal.mjs
       - name: Lưu tín hiệu
         run: |
-          if [ -n "$(git status --porcelain signals.json .hello .report-*)" ]; then
+          if [ -n "$(git status --porcelain signals.json .hello .demo2 .report-*)" ]; then
             git config user.name "signal-bot"
             git config user.email "signal-bot@users.noreply.github.com"
-            git add -A signals.json .hello .report-* 2>/dev/null || git add signals.json .hello
+            git add -A signals.json .hello .demo2 .report-* 2>/dev/null || git add signals.json .hello .demo2
             git commit -m "Tín hiệu mới"
             git pull --rebase
             git push
