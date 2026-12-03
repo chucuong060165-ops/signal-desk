@@ -195,4 +195,5 @@ ${Q.why} · Râu ${(wick * 100).toFixed(0)}% · H4 ${tr4} · D1 ${trD}
   }
 }
 fs.writeFileSync(FILE, JSON.stringify(saved.slice(-300), null, 1));
+if (!fs.existsSync('.hello')) { await tg('✅ <b>Signal Desk đã kết nối Telegram.</b>\nBot quét BTC/ETH vài lần mỗi giờ: phá vỡ xu hướng H4 (🚀) và SMC quét thanh khoản + CHoCH H1 (🎯). Chỉ nhắn khi có tín hiệu hoặc cập nhật lệnh.'); fs.writeFileSync('.hello', new Date().toISOString()) }
 console.log(`Xong. Tín hiệu mới: ${added}`);

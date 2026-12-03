@@ -59,7 +59,7 @@ button{cursor:pointer;background:var(--pn2);font-weight:600}button:hover{border-
 <div>
   <div class="pn">
     <div class="ph"><h2>Biểu đồ</h2><div class="seg" id="tfSeg"><button data-v="1h" class="on">H1</button><button data-v="4h">H4</button></div><span class="sp"></span>
-      <div class="legend"><span><i style="background:var(--up)"></i>Demand</span><span><i style="background:var(--dn)"></i>Supply</span><span><i style="background:var(--acc)"></i>S/R</span></div></div>
+      <div class="legend"><span><i style="background:var(--up)"></i>Demand</span><span><i style="background:var(--dn)"></i>Supply</span><span><i style="background:var(--acc)"></i>S/R</span><span><i style="background:var(--warn)"></i>Entry plan</span><span>▲▼ lịch sử lệnh</span></div></div>
     <div id="chart"></div>
   </div>
 
@@ -300,15 +300,26 @@ $('scan').onclick=scan;
 
 // ===== Chart =====
 const ch=LightweightCharts.createChart($('chart'),{layout:{background:{color:'#13161d'},textColor:'#8b93a7',fontFamily:'Inter'},grid:{vertLines:{color:'#1a1e27'},horzLines:{color:'#1a1e27'}},rightPriceScale:{borderColor:'#232836'},timeScale:{timeVisible:true,borderColor:'#232836'},crosshair:{mode:0},autoSize:true,localization:{timeFormatter:t=>vnStr(t)}});
-const cs=ch.addCandlestickSeries({upColor:'#22c58b',downColor:'#ff5a6a',borderVisible:false,wickUpColor:'#22c58b',wickDownColor:'#ff5a6a'});
+const cs=ch.addCandlestickSeries({upColor:'#f2f2f5',downColor:'#9b6dff',borderVisible:false,wickUpColor:'#f2f2f5',wickDownColor:'#9b6dff'});
 const vs=ch.addHistogramSeries({priceScaleId:'v',priceFormat:{type:'volume'}});ch.priceScale('v').applyOptions({scaleMargins:{top:.85,bottom:0}});
 let lines=[],lastKey='';
 function draw(){const d=D[sym];if(!d)return;const c=tfv==='4h'?d.h4:d.h1;
-  cs.setData(c.map(x=>({time:x.t,open:x.o,high:x.h,low:x.l,close:x.c})));vs.setData(c.map(x=>({time:x.t,value:x.v,color:x.c>=x.o?'#22c58b44':'#ff5a6a44'})));
+  cs.setData(c.map(x=>({time:x.t,open:x.o,high:x.h,low:x.l,close:x.c})));vs.setData(c.map(x=>({time:x.t,value:x.v,color:x.c>=x.o?'#f2f2f544':'#9b6dff55'})));
   if(lastKey!==sym+tfv){ch.timeScale().setVisibleLogicalRange({from:c.length-120,to:c.length+5});lastKey=sym+tfv}
   lines.forEach(l=>cs.removePriceLine(l));lines=[];
   (d.near||[]).forEach(z=>{const col=z.type==='D'?'#22c58b':'#ff5a6a';[z.top,z.bot].forEach((p,i)=>lines.push(cs.createPriceLine({price:p,color:col,lineWidth:i?1:2,lineStyle:2,axisLabelVisible:!i,title:i?'':`${z.type==='D'?'Demand':'Supply'} ${z.tf}`})))});
   const px=c[c.length-1].c;(d.lv||[]).filter(x=>Math.abs(x.p-px)/px<0.05).forEach(x=>lines.push(cs.createPriceLine({price:x.p,color:'#7aa7ff99',lineWidth:1,lineStyle:0,axisLabelVisible:false,title:'S/R'})));
+  // ===== Vẽ plan: lệnh đang mở (Entry/SL/TP) + dấu lịch sử mọi lệnh đã qua kèm kết quả =====
+  const tf=tfv==='4h'?14400:3600,t0=c[0].t,mine=tickets.filter(t=>t.s===sym&&t.st!=='skip');
+  mine.filter(t=>!t.res).slice(-3).forEach(t=>{const L=t.side==='LONG',nm=t.g==='T'?'XH':t.g==='SMC'?'SMC':'S/D';
+    lines.push(cs.createPriceLine({price:t.entry,color:'#f5b942',lineWidth:2,lineStyle:0,title:`${nm} ${t.side} entry`}));
+    lines.push(cs.createPriceLine({price:t.sl,color:'#ff5a6a',lineWidth:1,lineStyle:1,title:'SL'}));
+    lines.push(cs.createPriceLine({price:t.tp1,color:'#22c58b',lineWidth:1,lineStyle:1,title:'TP chốt 50%'}));
+    lines.push(cs.createPriceLine({price:t.tp2,color:'#22c58b88',lineWidth:1,lineStyle:3,title:'TP gồng'}))});
+  const mk=mine.filter(t=>t.t-3600>=t0).map(t=>{const L=t.side==='LONG',tm=Math.floor((t.t-3600)/tf)*tf,r=t.res;
+    const txt=`${t.g==='T'?'XH':t.g==='SMC'?'SMC':'S/D'} ${L?'L':'S'}${r?(r==='SL'?' ✗ SL':' ✓ '+r):' …'}`;
+    return{time:tm,position:L?'belowBar':'aboveBar',shape:L?'arrowUp':'arrowDown',color:r==='SL'?'#ff5a6a':r?'#22c58b':'#f5b942',text:txt}}).sort((a,b)=>a.time-b.time);
+  try{cs.setMarkers(mk)}catch{}
 }
 
 // ===== Giá realtime =====
