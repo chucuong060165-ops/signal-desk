@@ -52,13 +52,13 @@ button{cursor:pointer;background:var(--pn2);font-weight:600}button:hover{border-
 @media(max-width:1000px){.grid{grid-template-columns:1fr}}
 .pn{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px}
 .ph{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ph h2{font-size:14px;margin:0;font-weight:600}
-#chart{height:min(520px,60vh);position:relative}#ov{position:absolute;inset:0;pointer-events:none;z-index:3}
+#chart{height:min(520px,60vh);position:relative}#ov{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:3}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut)}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 </style>
 <main class="grid">
 <div>
   <div class="pn">
-    <div class="ph"><h2>Biểu đồ</h2><div class="seg scroll" id="tfSeg" style="max-width:100%"><button data-v="15m">M15</button><button data-v="30m">M30</button><button data-v="1h" class="on">H1</button><button data-v="2h">H2</button><button data-v="4h">H4</button><button data-v="6h">H6</button><button data-v="12h">H12</button><button data-v="1d">D1</button><button data-v="1w">W1</button></div><span class="sp"></span>
+    <div class="ph"><h2>Biểu đồ</h2><div class="seg" id="tfSeg" style="overflow-x:auto;max-width:100%;flex:1 1 auto"><button data-v="15m">M15</button><button data-v="30m">M30</button><button data-v="1h" class="on">H1</button><button data-v="2h">H2</button><button data-v="4h">H4</button><button data-v="6h">H6</button><button data-v="12h">H12</button><button data-v="1d">D1</button><button data-v="1w">W1</button></div><span class="sp"></span>
       <div class="legend"><span><i style="background:var(--up)"></i>Demand</span><span><i style="background:var(--dn)"></i>Supply</span><span><i style="background:var(--acc)"></i>S/R</span><span><i style="background:var(--warn)"></i>Entry plan</span><span>▲▼ lịch sử lệnh</span></div></div>
     <div id="chart"></div>
   </div>
@@ -211,7 +211,7 @@ async function scan(){
     const last=h1[h1.length-2],live=h1[h1.length-1],px=live.c,minrr=+$('minrr').value||1.5;
     const av=h1.slice(-22,-2).reduce((a,y)=>a+y.v,0)/20,vr=last.v/av,hr=vnHour(Date.now()/1000),hot=hotSet().has(hr),nw=newsNear(Date.now()/1000);
     const near=zs.filter(z=>Math.abs((z.top+z.bot)/2-px)/px<0.04).sort((a,b)=>Math.abs(a.top-px)-Math.abs(b.top-px)).slice(0,6);
-    D[s].near=near;D[s].lv=lv;draw();
+    D[s].near=near;D[s].lv=lv;draw();if(s==='BTCDOMUSDT'){$('px').textContent=fmt(px);const o24=h1[h1.length-25]?.c||px,c24=(px/o24-1)*100;$('chg').textContent=(c24>=0?'+':'')+c24.toFixed(2)+'% 24h';$('chg').className='chg num '+(c24>=0?'up':'dn')}
     $('kT4').innerHTML=`<span class="${trCls(tr4)}">${tr4}</span>`;$('kT1').innerHTML=`<span class="${trCls(tr1)}">${tr1}</span>`;
     $('kV').innerHTML=`<span class="${vr>=1.5?'up':''}">x${vr.toFixed(2)}</span>`;$('kVb').style.width=Math.min(100,vr/3*100)+'%';
     $('kH').innerHTML=hot?`<span class="wr">● Nóng ${hr}h</span>`:`<span class="mut">Tiếp: ${nextHot()}</span>`;
@@ -329,7 +329,7 @@ function draw(){const d=D[sym];if(!d)return;d.x=d.x||{};
 }
 // ===== Hộp vị thế kiểu TradingView: vùng đỏ = SL, vùng xanh = TP =====
 const ov=document.createElement('canvas');ov.id='ov';$('chart').appendChild(ov);let CUR=null;
-function boxes(){const c=CUR;if(!c)return;const W=ov.clientWidth,H=ov.clientHeight,dpr=devicePixelRatio||1;ov.width=W*dpr;ov.height=H*dpr;const g=ov.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,W,H);
+function boxes(){const c=CUR;if(!c)return;const R=$('chart').getBoundingClientRect(),W=Math.round(R.width),H=Math.round(R.height),dpr=devicePixelRatio||1;if(ov.width!==W*dpr||ov.height!==H*dpr){ov.width=W*dpr;ov.height=H*dpr}g.setTransform(1,0,0,1,0,0);const g=ov.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,ov.width,ov.height);g.scale(dpr,dpr);
   const tf=TFS[tfv],ts=ch.timeScale(),idxOf=t=>{let lo=0,hi=c.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(c[m].t<=t)lo=m;else hi=m-1}return lo};
   for(const t of tickets.filter(t=>t.s===sym&&t.st!=='skip').slice(-25)){const sec=NSEC[t.tf]||3600,et=t.t-sec;if(et<c[0].t)continue;
     const i0=idxOf(et),bars=Math.max(8,Math.round((t.closeT?t.closeT-et:72*3600)/tf));const x1=ts.logicalToCoordinate(i0),x2=ts.logicalToCoordinate(i0+bars);if(x1==null||x2==null)continue;
