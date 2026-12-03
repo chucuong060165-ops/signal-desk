@@ -33,7 +33,9 @@ jobs:
           RISK_PCT: ${{ vars.RISK_PCT || '2' }}
           MARGIN: ${{ vars.MARGIN || '3' }}
           TP1_R: ${{ vars.TP1_R || '1' }}
-        run: node bot/signal.mjs
+        run: |
+          node bot/demo.mjs
+          node bot/signal.mjs
       - name: Lưu tín hiệu
         run: |
           if [ -n "$(git status --porcelain signals.json .hello)" ]; then
