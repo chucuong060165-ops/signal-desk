@@ -224,7 +224,7 @@ function save(){LS.set('sd_tk',tickets.slice(-300))}
 const li=a=>a.filter(Boolean).map(x=>`<li>${x}</li>`).join('');
 
 async function loadBot(){try{const r=await fetch('signals.json',{cache:'no-store'});if(!r.ok)return;const arr=await r.json();let n=0;
-  for(const x of arr){const ex=tickets.find(t=>t.id===x.id);if(ex){let ch=0;for(const k of['done','R','filled','verdict','stop','half','closeT']){if(x[k]!==undefined&&JSON.stringify(ex[k])!==JSON.stringify(x[k])){ex[k]=x[k];ch=1}}if(ch)n++;continue}tickets.push({...x,hr:vnHour(x.t),st:x.demo?'ok':'pending',res:x.res||'',note:x.demo?'Lệnh DEMO lấy từ lịch sử':'',filled:1,bot:1});n++}
+  for(const x of arr){const ex=tickets.find(t=>t.id===x.id);if(ex){let ch=0;for(const k of['done','R','filled','verdict','stop','half','closeT','wide']){if(x[k]!==undefined&&JSON.stringify(ex[k])!==JSON.stringify(x[k])){ex[k]=x[k];ch=1}}if(ex.wide&&ex.st==='pending'){ex.st='skip';ex.note=ex.note||'SL rộng hơn giới hạn – tự bỏ qua';ch=1}if(ch)n++;continue}tickets.push({...x,hr:vnHour(x.t),st:x.demo?'ok':x.wide?'skip':'pending',res:x.res||'',note:x.demo?'Lệnh DEMO lấy từ lịch sử':'',filled:1,bot:1});n++}
   if(n){save();render()}}catch{}}
 async function scan(){
   const s=sym;$('st').textContent='Đang quét…';loadBot();

@@ -294,6 +294,8 @@ Chốt 50%: <code>${fmt(tp1)}</code> (1R), SL về entry · Phần còn lại: <
   }
 }
 const saved = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : [];
+// lệnh có SL rộng hơn giới hạn (kể cả lệnh cũ) không tính vào thống kê "lệnh nên vào"
+for (const t of saved) if (t.kind && !t.demo && !t.wide && Math.abs(t.entry - t.sl) > SLCAP[t.s]) t.wide = 1;
 const eb = await kl('ETHBTC', '4h', 300).catch(() => null), ethbtc = eb ? trend(eb) : '';
 let added = 0;
 try { const j = await (await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json', { signal: AbortSignal.timeout(8000) })).json(); REDNEWS = j.filter(e => e.country === 'USD' && e.impact === 'High').map(e => ({ title: e.title, ms: Date.parse(e.date) })) } catch { }
