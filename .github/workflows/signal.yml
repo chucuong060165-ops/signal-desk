@@ -29,6 +29,7 @@ jobs:
           CAPITAL: ${{ vars.CAPITAL || '20' }}
           RISK_PCT: ${{ vars.RISK_PCT || '2' }}
           MARGIN: ${{ vars.MARGIN || '3' }}
+          TP1_R: ${{ vars.TP1_R || '1' }}
         run: node bot/signal.mjs
       - name: Lưu tín hiệu
         run: |

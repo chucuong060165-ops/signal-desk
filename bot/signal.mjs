@@ -78,7 +78,7 @@ async function trend55(s, h4) {
     for (const y of c) {
       if (y.t <= t.lastT) continue;
       if (L ? y.l <= t.stop : y.h >= t.stop) { t.done = 1; await tg(`⏹ <b>${s.replace('USDT', '')} ${t.side}</b> (xu hướng) chạm SL/trailing ${fmt(t.stop)}. ${t.half ? 'Đã chốt nửa ở 1R trước đó.' : ''}`); break }
-      if (!t.half && (L ? y.h >= t.tp1 : y.l <= t.tp1)) { t.half = 1; t.stop = L ? Math.max(t.stop, t.entry) : Math.min(t.stop, t.entry); await tg(`✅ <b>${s.replace('USDT', '')} ${t.side}</b> chạm 1R ${fmt(t.tp1)}: chốt 50%, dời SL về entry ${fmt(t.entry)}, phần còn lại gồng theo trailing.`) }
+      if (!t.half && (L ? y.h >= t.tp1 : y.l <= t.tp1)) { t.half = 1; t.stop = L ? Math.max(t.stop, t.entry) : Math.min(t.stop, t.entry); await tg(`✅ <b>${s.replace('USDT', '')} ${t.side}</b> chạm mốc chốt ${fmt(t.tp1)}: chốt 50%, dời SL về entry ${fmt(t.entry)}, phần còn lại gồng theo trailing.`) }
       t.best = L ? Math.max(t.best, y.h) : Math.min(t.best, y.l);
       const k = c.indexOf(y), ns = t.best - (L ? 1 : -1) * 3 * A[k], old = t.stop;
       t.stop = L ? Math.max(t.stop, ns) : Math.min(t.stop, ns); t.lastT = y.t;
@@ -89,7 +89,7 @@ async function trend55(s, h4) {
   if (saved.some(t => t.s === s && t.kind === 'trend' && x.t - t.t < 6 * 4 * 3600)) return;
   let hi = -1e18, lo = 1e18; for (let q = i - 55; q < i; q++) { hi = Math.max(hi, c[q].h); lo = Math.min(lo, c[q].l) }
   const d = x.c > hi && x.c > e200[i] ? 1 : x.c < lo && x.c < e200[i] ? -1 : 0; if (!d) return;
-  const entry = x.c, risk = 2 * A[i], sl = entry - d * risk, tp1 = entry + d * risk;
+  const TP1R = +(process.env.TP1_R || 1), entry = x.c, risk = 2 * A[i], sl = entry - d * risk, tp1 = entry + d * TP1R * risk;
   const qty = (CAP * RISK / 100) / risk, val = qty * entry, lev = Math.max(1, Math.ceil(val / MARGIN));
   const id = `${s}-trend-${x.t}`;
   saved.push({ id, kind: 'trend', g: 'T', s, side: d > 0 ? 'LONG' : 'SHORT', tf: 'H4', entry, sl, tp1, tp2: entry + d * 3 * risk, rr: 1, sc: 4, qty, t: x.t + 14400, lastT: x.t, stop: sl, best: entry, risk, why: [], oppose: false,
@@ -99,7 +99,7 @@ Nến H4 đóng ${vn(x.t + 14400)} (giờ VN)
 
 Entry: <code>${fmt(entry)}</code>
 SL: <code>${fmt(sl)}</code> (${(risk / entry * 100).toFixed(2)}%)
-Chốt 50%: <code>${fmt(tp1)}</code> (1R) rồi dời SL về entry
+Chốt 50%: <code>${fmt(tp1)}</code> (${TP1R}R) rồi dời SL về entry
 Phần còn lại: gồng, bot nhắn mỗi lần dời trailing stop
 
 Vốn ${CAP}U, rủi ro ${RISK}% → lệnh ≈ ${val.toFixed(0)}U · ký quỹ ${MARGIN}U → đòn bẩy ≈ x${lev}
