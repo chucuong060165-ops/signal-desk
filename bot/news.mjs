@@ -44,6 +44,9 @@ const CHANNELS = [
 // Tin "có thể làm giá chạy mạnh" — chỉ những tin này mới gửi (kênh tiếng Anh)
 const HOT = /\b(fed|fomc|powell|rate cut|rate hike|interest rate|cpi|ppi|inflation|nonfarm|non-farm|payrolls|jobless|unemployment|gdp|sec\b|etf|blackrock|tariff|trump|war|iran|israel|russia|china|strike|attack|sanction|hack|hacked|exploit|drain|stolen|liquidat|bankrupt|insolven|halt|suspend|delist|tether|usdt|stablecoin|reserve|strategy|saylor|microstrategy|mt\.? ?gox|government|treasury|whale|binance|coinbase|crash|plunge|dump|surge|soar|all-time high|ath)\b/i;
 const IMPORTANT = /^(BREAKING|JUST IN|⚡|🚨)/i;
+// Tin đỏ: thứ thật sự làm BTC/ETH chạy mạnh (vĩ mô Mỹ, Fed, chiến tranh, hack lớn, ETF, quỹ lớn bán/mua)
+const RED = /(fed\b|fomc|powell|rate cut|rate hike|interest rate|cpi\b|ppi\b|nonfarm|non-farm|payrolls|unemployment rate|lãi suất|cắt giảm|tăng lãi|lạm phát|việc làm|bảng lương|fomc|cpi|pce|tariff|thuế quan|war\b|chiến tranh|missile|tên lửa|invade|tấn công|hack|exploit|bị hack|sec\b|etf\b|blackrock|strategy|saylor|treasury|bộ tài chính|tether|usdt|liquidat|thanh lý|bankrupt|phá sản|halt|suspend|tạm dừng|emergency|khẩn cấp|ban\b|cấm)/i;
+const NOISE = /(giveaway|airdrop|meme|nft|price prediction|dự đoán giá|warren buffett|celebrity|follow us|join)/i;
 const news = []; // {ms, src, text}
 
 function parseChannel(html, ch) {
@@ -73,9 +76,11 @@ async function pollNews(first) {
       if (first && !st.started) continue;
       if (!fresh) continue;
       const hot = HOT.test(p.text), imp = IMPORTANT.test(p.text);
-      if (!(ch.all || (hot && imp) || (hot && /btc|bitcoin|eth|ether|crypto|fed|cpi|trump|tariff|war|hack/i.test(p.text)))) continue;
+      // chỉ tin đỏ: Coffee (tiếng Việt) lọc theo từ khóa đỏ; kênh tiếng Anh phải là BREAKING/JUST IN + từ khóa đỏ
+      const red = RED.test(p.text) && !NOISE.test(p.text);
+      if (!(ch.all ? red : (imp && red))) continue;
       const short = p.text.length > 600 ? p.text.slice(0, 600) + '…' : p.text;
-      await tg(`📰 <b>${ch.name}</b> · ${vnTime(p.ms)}\n${esc(short)}`);
+      await tg(`🔴 <b>${ch.name}</b> · ${vnTime(p.ms)}\n${esc(short)}`);
     }
     st.seen[ch.id] = st.seen[ch.id].slice(-200);
   }
@@ -97,13 +102,18 @@ async function pollCalendar() {
     const isMon = new Date(now + 7 * 3600e3).getUTCDay() === 1;
     const list = cal.filter(e => isMon ? e.ms > now - 3600e3 : vnDate(e.ms) === today);
     const lines = list.map(e => `• ${isMon ? vnDate(e.ms).slice(5) + ' ' : ''}${vnTime(e.ms)} — ${esc(e.title)}${e.forecast ? ` (dự báo ${esc(e.forecast)}, trước ${esc(e.previous)})` : ''}`);
-    await tg(`🗓 <b>Lịch tin Mỹ mạnh ${isMon ? 'tuần này' : 'hôm nay'}</b> (giờ VN)\n${lines.length ? lines.join('\n') : 'Không có tin mạnh — thị trường chạy theo kỹ thuật/dòng tiền.'}\n\nQuy tắc: 30 phút trước tin không mở lệnh mới; lệnh đang chạy thì dời SL về entry hoặc giảm khối lượng.`);
+    if (lines.length) await tg(`🗓 <b>Lịch tin đỏ ${isMon ? 'tuần này' : 'hôm nay'}</b> (giờ VN)\n${lines.join('\n')}\n\nQuy tắc: 30 phút trước tin không mở lệnh mới; lệnh đang chạy thì dời SL về entry hoặc giảm khối lượng.`);
   }
   for (const e of cal) {
-    const key = e.title + e.ms, dt = e.ms - now;
-    if (dt > 0 && dt <= 31 * 60e3 && !st.cal[key]) {
-      st.cal[key] = 1;
-      await tg(`⏰ <b>Còn ${Math.round(dt / 60e3)} phút ra tin: ${esc(e.title)}</b> (${vnTime(e.ms)} VN)\nDự báo: ${esc(e.forecast || '—')} · Kỳ trước: ${esc(e.previous || '—')}\n👉 Không vào lệnh mới tới khi nến M15 sau tin đóng cửa. Râu tin thường quét 2 phía rồi mới chọn hướng.`);
+    const dt = e.ms - now;
+    for (const [lead, label] of [[120, '2 tiếng'], [30, '30 phút']]) {
+      const key = e.title + '|' + lead + '|' + e.ms;
+      if (dt > 0 && dt <= lead * 60e3 + 30e3 && dt > (lead === 120 ? 35 : 0) * 60e3 && !st.cal[key]) {
+        st.cal[key] = 1;
+        await tg(lead === 120
+          ? `⏰ <b>Còn ~2 tiếng ra tin đỏ: ${esc(e.title)}</b> (${vnTime(e.ms)} VN)\nDự báo: ${esc(e.forecast || '—')} · Kỳ trước: ${esc(e.previous || '—')}\n👉 Lệnh đang chạy: cân nhắc chốt bớt / dời SL về entry trước giờ tin. Lệnh chờ gần giá: cân nhắc hủy.`
+          : `⏰ <b>30 phút nữa: ${esc(e.title)}</b> — không vào lệnh mới tới khi nến M15 sau tin đóng cửa.`);
+      }
     }
   }
   for (const k of Object.keys(st.cal)) if (+k.match(/\d{12,}$/)?.[0] < now - 7 * 86400e3) delete st.cal[k];
