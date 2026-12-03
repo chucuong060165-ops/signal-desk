@@ -183,6 +183,9 @@ function assess(o, newT) {
   if (o.grade === 'C' && verdict === 'VÀO ĐỦ') { verdict = 'VÀO ½'; icon = '🟡'; why.push('setup hạng C (kỳ vọng ≈ hòa)') }
   if (same.length) { verdict = 'BỎ'; icon = '⛔'; why.push(`đã có lệnh ${d > 0 ? 'LONG' : 'SHORT'} ${o.sym.replace('USDT', '')} đang chạy (${same.map(t => t.kind + ' ' + (t.tf || '')).join(', ')}) — không dồn rủi ro`) }
   if (news.length) { verdict = 'BỎ'; icon = '⛔'; why.push(`tin đỏ ${news.map(e => e.title + ' ' + vn(e.ms / 1000).slice(6)).join(', ')} trong vòng 60 phút`) }
+  // SL rộng hơn giới hạn của bạn: vẫn đúng hệ thống, nhưng BẮT BUỘC hạ đòn bẩy để số U mất vẫn = rủi ro %
+  const LEVu = +(process.env.LEV || 100), pct = Math.abs(o.entry - o.sl) / o.entry, levOk = Math.max(1, Math.floor((CAP * RISK / 100) / (MARGIN * (pct + 0.001))));
+  if (verdict !== 'BỎ' && Math.abs(o.entry - o.sl) > SLCAP[o.sym] && levOk < LEVu) { verdict += ` — CHỈ với ${MARGIN}U × x${levOk}, KHÔNG dùng x${LEVu}`; why.push(`SL rộng do thị trường đang biến động mạnh`) }
   if (newT) newT.verdict = verdict;
   return `\n\n🧭 Xu hướng: W1 ${arrow(b.W1)} · D1 ${arrow(b.D1)} · H4 ${arrow(b.H4)}\n${icon} <b>Thẩm định: ${verdict}</b>${why.length ? ' — ' + why.join('; ') : ' — thuận D1 + H4, không trùng lệnh, không có tin đỏ'}`;
 }
