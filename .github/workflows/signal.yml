@@ -46,7 +46,7 @@ jobs:
           if [ -n "$(git status --porcelain signals.json .hello .demo2 .report-* probe.json)" ]; then
             git config user.name "signal-bot"
             git config user.email "signal-bot@users.noreply.github.com"
-            git add -A signals.json .hello .demo2 .report-* probe.json 2>/dev/null || git add signals.json .hello .demo2
+            git add -A
             git commit -m "Tín hiệu mới"
             git pull --rebase
             git push
