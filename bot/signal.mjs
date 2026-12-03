@@ -190,6 +190,11 @@ function assess(o, newT) {
   return `\n\n🧭 Xu hướng: W1 ${arrow(b.W1)} · D1 ${arrow(b.D1)} · H4 ${arrow(b.H4)}\n${icon} <b>Thẩm định: ${verdict}</b>${why.length ? ' — ' + why.join('; ') : ' — thuận D1 + H4, không trùng lệnh, không có tin đỏ'}`;
 }
 async function tgChart(c, o, text) {
+  // Kiểu đánh SL ngắn: lệnh có SL rộng hơn giới hạn chỉ báo 1 dòng (vẫn lưu lên web)
+  if (process.env.SL_FILTER !== '0' && Math.abs(o.entry - o.sl) > SLCAP[o.sym]) {
+    const t = saved.at(-1); if (t) t.wide = 1;
+    return tg(`⚪ <b>${o.sym.replace('USDT', '')} ${o.d > 0 ? 'LONG' : 'SHORT'}</b> · ${escH(o.sub || '')}: SL ${fmt(Math.abs(o.entry - o.sl))} giá > giới hạn ${SLCAP[o.sym]} → không hợp kiểu SL ngắn, chỉ lưu trên web.`);
+  }
   const why = saved.at(-1)?.log ? `\n\n📌 <b>Lý do:</b> ${escH(saved.at(-1).log)}` : '';
   const full = text + assess(o, saved.at(-1)) + capNote(o.sym, o.entry, o.sl) + why;
   if (!chartPNG || !TG_TOKEN || !TG_CHAT) return tg(full);
