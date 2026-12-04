@@ -203,5 +203,29 @@
   "oppose": false,
   "log": "Giá quét thủng đáy TUẦN 1505.7 (râu tới 1480.0) rồi nến H4 đóng lại trên mốc = quét thanh khoản. Không đặt chờ mù ở mốc (7 năm: thắng 38%), chỉ vào sau khi H4 xác nhận. SL ngoài râu 0.2 ATR ngày. Chốt 50% ở 1R, SL về entry, phần còn lại 3R.",
   "wide": 1
+ },
+ {
+  "id": "ETHUSDT-sweep-1795219200-1",
+  "kind": "sweep",
+  "g": "C",
+  "s": "ETHUSDT",
+  "side": "LONG",
+  "tf": "H4",
+  "entry": 1547.51,
+  "sl": 1459.7960102688105,
+  "tp1": 1635.2239897311895,
+  "tp2": 1810.6519691935684,
+  "rr": 1,
+  "sc": 2,
+  "qty": 0.002280137987257507,
+  "t": 1796371200,
+  "lastT": 1796356800,
+  "stop": 1459.7960102688105,
+  "risk": 87.71398973118949,
+  "lvlName": "đáy ngày 1538.0",
+  "why": [],
+  "oppose": false,
+  "log": "Giá quét thủng đáy NGÀY 1538.0 (râu tới 1480.0) rồi nến H4 đóng lại trên mốc = quét thanh khoản. Không đặt chờ mù ở mốc (7 năm: thắng 38%), chỉ vào sau khi H4 xác nhận. SL ngoài râu 0.2 ATR ngày. Chốt 50% ở 1R, SL về entry, phần còn lại 3R.",
+  "wide": 1
  }
 ]
