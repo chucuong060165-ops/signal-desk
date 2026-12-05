@@ -147,9 +147,9 @@
   "sc": 4,
   "qty": 0.00012168133607165903,
   "t": 1796299200,
-  "lastT": 1796450400,
-  "stop": 49493.72706266391,
-  "best": 42000,
+  "lastT": 1796472000,
+  "stop": 48934.59192662996,
+  "best": 40832.87,
   "risk": 3287.274884658047,
   "why": [],
   "oppose": false,
@@ -301,11 +301,14 @@
   "qty": 0.007887911819596532,
   "t": 1796472000,
   "why": [],
-  "lastT": 1796490000,
+  "lastT": 1796491800,
   "stop": 1378.81,
   "oppose": false,
   "log": "SMC M30: giá quét đỉnh swing 1419.6 (xuống tới 1424.1), rồi M30 đóng thủng đáy swing 1394.0 = CHoCH. SL ngoài điểm quét. Chốt 50% ở 1R, SL về entry, giữ phần còn lại tối đa 72h.",
   "wide": 1,
-  "half": 1
+  "half": 1,
+  "done": 1,
+  "closeT": 1796491800,
+  "R": 0.5
  }
 ]
