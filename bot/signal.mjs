@@ -43,6 +43,7 @@ function zones(c, tf) {
   }
   return out;
 }
+const NM = s => s === 'PAXGUSDT' ? 'VÀNG' : String(s).replace('USDT', '');
 const fmt = x => x >= 1000 ? x.toFixed(1) : x.toFixed(2);
 const vn = t => new Date((t + 7 * 3600) * 1000).toISOString().slice(5, 16).replace('T', ' ');
 
@@ -58,10 +59,10 @@ async function track(s, h1) {
     const L = x.side === 'LONG';
     for (const y of h1.slice(0, -1)) {
       if (y.t < x.t) continue;
-      if (!x.tpHit && (L ? y.l <= x.sl : y.h >= x.sl)) { x.done = 'SL'; await tg(`🔻 <b>${s.replace('USDT', '')} ${x.side}</b> chạm SL ${fmt(x.sl)}`); break }
-      if (!x.tpHit && (L ? y.h >= x.tp1 : y.l <= x.tp1)) { x.tpHit = 1; x.tpT = y.t; await tg(`✅ <b>${s.replace('USDT', '')} ${x.side}</b> chạm TP ${fmt(x.tp1)} (${x.rr}R).${x.bos ? ' Đã có BOS: có thể gồng tiếp tới ' + fmt(x.tp2) + ', SL về entry.' : ' Chưa có BOS: nên chốt.'}`); if (!x.bos) { x.done = 'TP'; break } }
-      if (!x.bos && x.swing && (L ? y.c > x.swing : y.c < x.swing)) { x.bos = 1; await tg(`📈 <b>${s.replace('USDT', '')} ${x.side}</b>: H1 phá cấu trúc (BOS) tại ${fmt(y.c)}. Cân nhắc gồng tới ${fmt(x.tp2)} và dời SL về entry ${fmt(x.entry)}.`) }
-      if (x.tpHit && y.t > x.tpT && (L ? y.h >= x.tp2 : y.l <= x.tp2)) { x.done = 'TP2'; await tg(`🏁 <b>${s.replace('USDT', '')} ${x.side}</b> chạm mục tiêu gồng ${fmt(x.tp2)}`); break }
+      if (!x.tpHit && (L ? y.l <= x.sl : y.h >= x.sl)) { x.done = 'SL'; await tg(`🔻 <b>${NM(s)} ${x.side}</b> chạm SL ${fmt(x.sl)}`); break }
+      if (!x.tpHit && (L ? y.h >= x.tp1 : y.l <= x.tp1)) { x.tpHit = 1; x.tpT = y.t; await tg(`✅ <b>${NM(s)} ${x.side}</b> chạm TP ${fmt(x.tp1)} (${x.rr}R).${x.bos ? ' Đã có BOS: có thể gồng tiếp tới ' + fmt(x.tp2) + ', SL về entry.' : ' Chưa có BOS: nên chốt.'}`); if (!x.bos) { x.done = 'TP'; break } }
+      if (!x.bos && x.swing && (L ? y.c > x.swing : y.c < x.swing)) { x.bos = 1; await tg(`📈 <b>${NM(s)} ${x.side}</b>: H1 phá cấu trúc (BOS) tại ${fmt(y.c)}. Cân nhắc gồng tới ${fmt(x.tp2)} và dời SL về entry ${fmt(x.entry)}.`) }
+      if (x.tpHit && y.t > x.tpT && (L ? y.h >= x.tp2 : y.l <= x.tp2)) { x.done = 'TP2'; await tg(`🏁 <b>${NM(s)} ${x.side}</b> chạm mục tiêu gồng ${fmt(x.tp2)}`); break }
       if (x.tpHit && y.t > x.tpT && (L ? y.l <= x.entry : y.h >= x.entry)) { x.done = 'BE'; break }
     }
     if (!x.done && Date.now() / 1000 - x.t > 72 * 3600) x.done = 'hết hạn';
@@ -73,7 +74,7 @@ async function track(s, h1) {
 function ema(v, n) { const k = 2 / (n + 1), r = []; let e = v[0]; v.forEach(x => { e = x * k + e * (1 - k); r.push(e) }); return r }
 const TFSEC = { '30m': 1800, '1h': 3600, '4h': 14400, '6h': 21600, '1d': 86400 };
 const TFN = { '30m': 'M30', '1h': 'H1', '4h': 'H4', '6h': 'H6', '1d': 'D1' };
-const TSTAT = { '4h': '~1.6 lệnh/tuần, thắng ~47%, TB +0.16R', '6h': '~1.4 lệnh/tuần, thắng ~48%, TB +0.14R', '1d': '~1 lệnh/3 tuần, thắng ~54%, TB +0.22R' };
+const TSTAT = { '4h': '~0.6 lệnh/tuần mỗi coin, thắng ~45%, TB +0.09R', '6h': '~1.4 lệnh/tuần, thắng ~48%, TB +0.14R', '1d': '~1 lệnh/7 tuần mỗi coin, thắng ~54%, TB +0.21R' };
 async function trend55(s, raw, tf, ok = () => true) {
   const sec = TFSEC[tf], N = TFN[tf];
   const c = raw.slice(0, -1), i = c.length - 1, x = c[i], A = atr(c), e200 = ema(c.map(y => y.c), 200);
@@ -82,12 +83,12 @@ async function trend55(s, raw, tf, ok = () => true) {
     const L = t.side === 'LONG';
     for (const y of c) {
       if (y.t <= t.lastT) continue;
-      if (L ? y.l <= t.stop : y.h >= t.stop) { t.done = 1; t.closeT = y.t; const u = (t.stop - t.entry) * (L ? 1 : -1) / t.risk; t.R = +(t.half ? 0.5 * Math.abs(t.tp1 - t.entry) / t.risk + 0.5 * u : u).toFixed(2); await tg(`⏹ <b>${s.replace('USDT', '')} ${t.side}</b> (xu hướng ${N}) · <b>${t.R >= 0 ? '+' : ''}${t.R}R</b> chạm SL/trailing ${fmt(t.stop)}. ${t.half ? 'Đã chốt nửa ở 1R trước đó.' : ''}`); break }
-      if (!t.half && (L ? y.h >= t.tp1 : y.l <= t.tp1)) { t.half = 1; t.stop = L ? Math.max(t.stop, t.entry) : Math.min(t.stop, t.entry); await tg(`✅ <b>${s.replace('USDT', '')} ${t.side}</b> chạm mốc chốt ${fmt(t.tp1)}: chốt 50%, dời SL về entry ${fmt(t.entry)}, phần còn lại gồng theo trailing.`) }
+      if (L ? y.l <= t.stop : y.h >= t.stop) { t.done = 1; t.closeT = y.t; const u = (t.stop - t.entry) * (L ? 1 : -1) / t.risk; t.R = +(t.half ? 0.5 * Math.abs(t.tp1 - t.entry) / t.risk + 0.5 * u : u).toFixed(2); await tg(`⏹ <b>${NM(s)} ${t.side}</b> (xu hướng ${N}) · <b>${t.R >= 0 ? '+' : ''}${t.R}R</b> chạm SL/trailing ${fmt(t.stop)}. ${t.half ? 'Đã chốt nửa ở 1R trước đó.' : ''}`); break }
+      if (!t.half && (L ? y.h >= t.tp1 : y.l <= t.tp1)) { t.half = 1; t.stop = L ? Math.max(t.stop, t.entry) : Math.min(t.stop, t.entry); await tg(`✅ <b>${NM(s)} ${t.side}</b> chạm mốc chốt ${fmt(t.tp1)}: chốt 50%, dời SL về entry ${fmt(t.entry)}, phần còn lại gồng theo trailing.`) }
       t.best = L ? Math.max(t.best, y.h) : Math.min(t.best, y.l);
       const k = c.indexOf(y), ns = t.best - (L ? 1 : -1) * 3 * A[k], old = t.stop;
       t.stop = L ? Math.max(t.stop, ns) : Math.min(t.stop, ns); t.lastT = y.t;
-      if (t.half && Math.abs(t.stop - old) / t.entry > 0.002) await tg(`🔼 <b>${s.replace('USDT', '')} ${t.side}</b>: dời trailing stop lên <code>${fmt(t.stop)}</code> (đã khoá ${((t.stop - t.entry) * (L ? 1 : -1) / t.risk).toFixed(1)}R)`);
+      if (t.half && Math.abs(t.stop - old) / t.entry > 0.002) await tg(`🔼 <b>${NM(s)} ${t.side}</b>: dời trailing stop lên <code>${fmt(t.stop)}</code> (đã khoá ${((t.stop - t.entry) * (L ? 1 : -1) / t.risk).toFixed(1)}R)`);
     }
   }
   if (saved.some(t => t.s === s && t.kind === 'trend' && (t.tf || 'H4') === N && !t.done)) return;
@@ -99,7 +100,7 @@ async function trend55(s, raw, tf, ok = () => true) {
   const id = `${s}-trend-${tf}-${x.t}`; if (saved.some(t => t.id === id)) return;
   saved.push({ id, kind: 'trend', g: 'T', s, side: d > 0 ? 'LONG' : 'SHORT', tf: N, entry, sl, tp1, tp2: entry + d * 3 * risk, rr: 1, sc: 4, qty, t: x.t + sec, lastT: x.t, stop: sl, best: entry, risk, why: [], oppose: false,
     log: `Chiến lược xu hướng ${N}: nến ${N} đóng ${d > 0 ? 'trên đỉnh' : 'dưới đáy'} 55 nến (${fmt(d > 0 ? hi : lo)}) và ${d > 0 ? 'trên' : 'dưới'} EMA200 (${fmt(e200[i])}). SL 2×ATR. Chốt nửa 1R, gồng phần còn lại bằng trailing 3×ATR.` });
-  await tgChart(c, { sym: s, entry, sl, tp1, tp2: entry + d * 3 * risk, d, zone: [d > 0 ? hi : lo, d > 0 ? hi : lo], title: `${s} · ${N} · ${d > 0 ? 'LONG' : 'SHORT'}`, sub: 'Phá vỡ xu hướng 55 nến + EMA200' }, `🚀 <b>${s.replace('USDT', '')} ${d > 0 ? 'LONG' : 'SHORT'}</b> · Phá vỡ xu hướng ${N}
+  await tgChart(c, { sym: s, entry, sl, tp1, tp2: entry + d * 3 * risk, d, zone: [d > 0 ? hi : lo, d > 0 ? hi : lo], title: `${s} · ${N} · ${d > 0 ? 'LONG' : 'SHORT'}`, sub: 'Phá vỡ xu hướng 55 nến + EMA200' }, `🚀 <b>${NM(s)} ${d > 0 ? 'LONG' : 'SHORT'}</b> · Phá vỡ xu hướng ${N}
 Nến ${N} đóng ${vn(x.t + sec)} (giờ VN)
 
 Entry: <code>${fmt(entry)}</code>
@@ -107,7 +108,7 @@ SL: <code>${fmt(sl)}</code> (${(risk / entry * 100).toFixed(2)}%)
 Chốt 50%: <code>${fmt(tp1)}</code> (${TP1R}R) rồi dời SL về entry
 Phần còn lại: gồng, bot nhắn mỗi lần dời trailing stop
 
-<i>Backtest 2 năm BTC+ETH khung ${N}: ${TSTAT[tf]}/lệnh. Tham khảo, bạn tự quyết.</i>`);
+<i>${s === 'PAXGUSDT' ? 'Backtest vàng 2020–2026 khung D1: ~1 lệnh/9 tuần, thắng ~69%, TB +0.68R/lệnh' : `Backtest 7 năm BTC+ETH khung ${N}: ${TSTAT[tf]}/lệnh`}. Tham khảo, bạn tự quyết.</i>`);
 }
 // ===== Chiến lược SMC: QUÉT THANH KHOẢN + CHoCH trên H1 (đã backtest 10 coin, 2 năm, có phí) =====
 // LONG: trong 12 nến gần nhất giá quét thủng đáy swing H1, rồi nến H1 vừa đóng vượt đỉnh swing ngay trước cú quét (CHoCH).
@@ -120,9 +121,9 @@ async function smc(s, raw, tf, ok = () => true, grade = () => '') {
     const L = t.side === 'LONG';
     for (const y of c) {
       if (y.t <= t.lastT) continue; t.lastT = y.t;
-      if (L ? y.l <= t.stop : y.h >= t.stop) { t.done = 1; t.closeT = y.t; t.R = t.half ? 0.5 : -1; await tg(`⏹ <b>${s.replace('USDT', '')} ${t.side}</b> (SMC ${N}) · <b>${t.R > 0 ? '+' : ''}${t.R}R</b> ${t.half ? 'về entry sau khi đã chốt 50%' : 'chạm SL ' + fmt(t.stop)}`); break }
-      if (!t.half && (L ? y.h >= t.tp1 : y.l <= t.tp1)) { t.half = 1; t.stop = t.entry; await tg(`✅ <b>${s.replace('USDT', '')} ${t.side}</b> (SMC) chạm 1R ${fmt(t.tp1)}: chốt 50%, dời SL về entry ${fmt(t.entry)}. Phần còn lại giữ tối đa tới ${vn(t.t + 72 * 3600)}.`) }
-      if (y.t + sec - t.t >= 72 * 3600) { t.done = 1; t.closeT = y.t; const rk = Math.abs(t.entry - t.sl), u = (y.c - t.entry) * (L ? 1 : -1) / rk; t.R = +(t.half ? 0.5 + 0.5 * Math.max(0, u) : u).toFixed(2); await tg(`⌛ <b>${s.replace('USDT', '')} ${t.side}</b> (SMC) hết 72 giờ: đóng phần còn lại ở khoảng ${fmt(y.c)}.`); break }
+      if (L ? y.l <= t.stop : y.h >= t.stop) { t.done = 1; t.closeT = y.t; t.R = t.half ? 0.5 : -1; await tg(`⏹ <b>${NM(s)} ${t.side}</b> (SMC ${N}) · <b>${t.R > 0 ? '+' : ''}${t.R}R</b> ${t.half ? 'về entry sau khi đã chốt 50%' : 'chạm SL ' + fmt(t.stop)}`); break }
+      if (!t.half && (L ? y.h >= t.tp1 : y.l <= t.tp1)) { t.half = 1; t.stop = t.entry; await tg(`✅ <b>${NM(s)} ${t.side}</b> (SMC) chạm 1R ${fmt(t.tp1)}: chốt 50%, dời SL về entry ${fmt(t.entry)}. Phần còn lại giữ tối đa tới ${vn(t.t + 72 * 3600)}.`) }
+      if (y.t + sec - t.t >= 72 * 3600) { t.done = 1; t.closeT = y.t; const rk = Math.abs(t.entry - t.sl), u = (y.c - t.entry) * (L ? 1 : -1) / rk; t.R = +(t.half ? 0.5 + 0.5 * Math.max(0, u) : u).toFixed(2); await tg(`⌛ <b>${NM(s)} ${t.side}</b> (SMC) hết 72 giờ: đóng phần còn lại ở khoảng ${fmt(y.c)}.`); break }
     }
   }
   if (saved.some(t => t.s === s && t.kind === 'smc' && (t.tf || 'H1') === N && !t.done)) return;
@@ -141,7 +142,7 @@ async function smc(s, raw, tf, ok = () => true, grade = () => '') {
     const tp1 = entry + d * risk, qty = (CAP * RISK / 100) / risk, val = qty * entry, lev = Math.max(1, Math.ceil(val / MARGIN));
     saved.push({ id, kind: 'smc', g: 'SMC', s, side: d > 0 ? 'LONG' : 'SHORT', tf: N, entry, sl, tp1, tp2: entry + d * 2 * risk, rr: 1, sc: gq === 'A' ? 5 : 4, qty, t: x.t + sec, why: gq === 'A' ? ['Thuận cả H4 và D1'] : [], lastT: x.t, stop: sl, oppose: false,
       log: `SMC ${N}: giá quét ${d > 0 ? 'đáy' : 'đỉnh'} swing ${fmt(last.p)} (xuống tới ${fmt(ext)}), rồi ${N} đóng ${d > 0 ? 'vượt đỉnh' : 'thủng đáy'} swing ${fmt(lh.p)} = CHoCH. SL ngoài điểm quét. Chốt 50% ở 1R, SL về entry, giữ phần còn lại tối đa 72h.` });
-    await tgChart(c, { sym: s, grade: gq === 'A' ? 'A' : 'B', entry, sl, tp1, tp2: entry + d * 2 * risk, d, zone: [ext, last.p], title: `${s} · ${N} · ${d > 0 ? 'LONG' : 'SHORT'}`, sub: 'SMC: quét thanh khoản + CHoCH' + (gq === 'A' ? ' · thuận H4 + D1' : '') }, `🎯 <b>${s.replace('USDT', '')} ${d > 0 ? 'LONG' : 'SHORT'}</b> · SMC quét thanh khoản + CHoCH (${N})${gq === 'A' ? ' · ⭐ thuận H4 + D1' : ''}
+    await tgChart(c, { sym: s, grade: gq === 'A' ? 'A' : 'B', entry, sl, tp1, tp2: entry + d * 2 * risk, d, zone: [ext, last.p], title: `${s} · ${N} · ${d > 0 ? 'LONG' : 'SHORT'}`, sub: 'SMC: quét thanh khoản + CHoCH' + (gq === 'A' ? ' · thuận H4 + D1' : '') }, `🎯 <b>${NM(s)} ${d > 0 ? 'LONG' : 'SHORT'}</b> · SMC quét thanh khoản + CHoCH (${N})${gq === 'A' ? ' · ⭐ thuận H4 + D1' : ''}
 Nến ${N} đóng ${vn(x.t + sec)} (giờ VN)
 
 Entry: <code>${fmt(entry)}</code>
@@ -149,13 +150,13 @@ SL: <code>${fmt(sl)}</code> (${(risk / entry * 100).toFixed(2)}%) — dưới đ
 Chốt 50%: <code>${fmt(tp1)}</code> (1R), dời SL về entry
 Phần còn lại: giữ tối đa 72 giờ
 
-<i>Backtest 2 năm BTC+ETH: ${tf === '30m' ? 'M30 thuận H4 ~1.6 lệnh/tuần, thắng ~52%, TB +0.08R' : gq === 'A' ? 'H1 thuận H4+D1: thắng ~60%, TB +0.32R' : 'H1: ~1.7 lệnh/tuần, thắng ~54%, TB +0.12R'}/lệnh. Tham khảo, bạn tự quyết.</i>`);
+<i>Backtest 2 năm BTC+ETH: ${tf === '30m' ? 'M30 thuận H4 ~1.6 lệnh/tuần, thắng ~52%, TB +0.08R' : gq === 'A' ? 'H1 thuận H4+D1 (7 năm): BTC thắng ~57% TB +0.27R, ETH ~50% +0.13R' : 'H1 (7 năm): thắng ~52%, TB +0.09R'}/lệnh. Tham khảo, bạn tự quyết.</i>`);
     break;
   }
 }
 // Gửi lệnh kèm ảnh chart (hộp SL/TP) + lý do; lỗi ảnh thì gửi chữ
 const escH = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-const SLCAP = { BTCUSDT: +(process.env.SL_CAP_BTC || 800), ETHUSDT: +(process.env.SL_CAP_ETH || 30) };
+const SLCAP = { BTCUSDT: +(process.env.SL_CAP_BTC || 800), ETHUSDT: +(process.env.SL_CAP_ETH || 30), PAXGUSDT: +(process.env.SL_CAP_GOLD || 50) };
 function capNote(s, entry, sl) {
   // Cách đánh cố định của bạn: 2–3U × x100, ký quỹ chéo. Chỉ báo số U mất khi chạm SL, không gợi ý đổi.
   const LEV = +(process.env.LEV || 100), risk = Math.abs(entry - sl), pct = risk / entry;
@@ -174,11 +175,12 @@ function assess(o, newT) {
   const same = saved.filter(t => t !== newT && t.s === o.sym && t.kind && !t.done && !t.demo && (t.kind !== 'dow' || t.filled) && (t.side === 'LONG') === (d > 0));
   const nowMs = Date.now(), news = REDNEWS.filter(e => e.ms > nowMs - 30 * 60e3 && e.ms < nowMs + 60 * 60e3);
   const why = []; let verdict = 'VÀO ĐỦ', icon = '🟢';
-  if (nAgainst === 3 && o.grade !== 'C') { verdict = 'BỎ'; icon = '⛔'; why.push('ngược cả W1, D1, H4') }
+  if (al[1] < 0 && al[2] < 0) { verdict = 'BỎ'; icon = '⛔'; why.push(`D1 và H4 đều đang ${d > 0 ? 'giảm' : 'tăng'} — chưa có tín hiệu ${d > 0 ? 'hồi phục' : 'đảo chiều'} (backtest 7 năm: lệnh kiểu này lỗ)`) }
+  else if (nAgainst === 3 && o.grade !== 'C') { verdict = 'BỎ'; icon = '⛔'; why.push('ngược cả W1, D1, H4') }
   else if (nAgainst === 3) { verdict = 'VÀO ½'; icon = '🟡'; why.push('ngược cả W1, D1, H4 — chỉ chấp nhận vì đã có nến H4 xác nhận quét') }
   else if (!dAligned) { verdict = 'VÀO ½'; icon = '🟡'; why.push(`không thuận cả D1 và H4`) }
   if (o.grade === 'C' && verdict === 'VÀO ĐỦ') { verdict = 'VÀO ½'; icon = '🟡'; why.push('setup hạng C (kỳ vọng ≈ hòa)') }
-  if (same.length) { verdict = 'BỎ'; icon = '⛔'; why.push(`đã có lệnh ${d > 0 ? 'LONG' : 'SHORT'} ${o.sym.replace('USDT', '')} đang chạy (${same.map(t => t.kind + ' ' + (t.tf || '')).join(', ')}) — không dồn rủi ro`) }
+  if (same.length) { verdict = 'BỎ'; icon = '⛔'; why.push(`đã có lệnh ${d > 0 ? 'LONG' : 'SHORT'} ${NM(o.sym)} đang chạy (${same.map(t => t.kind + ' ' + (t.tf || '')).join(', ')}) — không dồn rủi ro`) }
   if (news.length) { verdict = 'BỎ'; icon = '⛔'; why.push(`tin đỏ ${news.map(e => e.title + ' ' + vn(e.ms / 1000).slice(6)).join(', ')} trong vòng 60 phút`) }
   if (newT) newT.verdict = verdict;
   return `\n\n🧭 Xu hướng: W1 ${arrow(b.W1)} · D1 ${arrow(b.D1)} · H4 ${arrow(b.H4)}\n${icon} <b>Thẩm định: ${verdict}</b>${why.length ? ' — ' + why.join('; ') : ' — thuận D1 + H4, không trùng lệnh, không có tin đỏ'}`;
@@ -187,10 +189,13 @@ async function tgChart(c, o, text) {
   // Kiểu đánh SL ngắn: lệnh có SL rộng hơn giới hạn chỉ báo 1 dòng (vẫn lưu lên web)
   if (process.env.SL_FILTER !== '0' && Math.abs(o.entry - o.sl) > SLCAP[o.sym]) {
     const t = saved.at(-1); if (t) t.wide = 1;
-    return tg(`⚪ <b>${o.sym.replace('USDT', '')} ${o.d > 0 ? 'LONG' : 'SHORT'}</b> · ${escH(o.sub || '')}: SL ${fmt(Math.abs(o.entry - o.sl))} giá > giới hạn ${SLCAP[o.sym]} → không hợp kiểu SL ngắn, chỉ lưu trên web.`);
+    return tg(`⚪ <b>${NM(o.sym)} ${o.d > 0 ? 'LONG' : 'SHORT'}</b> · ${escH(o.sub || '')}: SL ${fmt(Math.abs(o.entry - o.sl))} giá > giới hạn ${SLCAP[o.sym]} → không hợp kiểu SL ngắn, chỉ lưu trên web.`);
   }
   const why = saved.at(-1)?.log ? `\n\n📌 <b>Lý do:</b> ${escH(saved.at(-1).log)}` : '';
-  const full = text + assess(o, saved.at(-1)) + capNote(o.sym, o.entry, o.sl) + why;
+  const asTxt = assess(o, saved.at(-1));
+  // lệnh bị BỎ: chỉ báo 1 dòng cho đỡ rối (vẫn lưu trên web)
+  if ((saved.at(-1)?.verdict || '').startsWith('BỎ')) return tg(`⛔ <b>${NM(o.sym)} ${o.d > 0 ? 'LONG' : 'SHORT'}</b> · ${escH(o.sub || '')}: bỏ qua — ${escH(asTxt.split('— ').slice(1).join('— ').replace(/<[^>]+>/g, '').trim())}`);
+  const full = text + asTxt + capNote(o.sym, o.entry, o.sl) + why;
   if (!chartPNG || !TG_TOKEN || !TG_CHAT) return tg(full);
   try {
     const png = chartPNG(c, o), fd = new FormData();
@@ -215,13 +220,13 @@ async function dowSD(s, h4, h1) {
     for (const y of b1) {
       if (y.t + 3600 <= t.t || y.t <= (t.lastT || 0)) continue; t.lastT = y.t;
       if (!t.filled) {
-        if (Lg ? y.c < t.zbot : y.c > t.ztop) { t.done = 1; t.R = 0; await tg(`❎ <b>${s.replace('USDT', '')} ${t.side}</b> (Dow+S/D H4): huỷ lệnh chờ, giá đóng thủng vùng trước khi khớp.`); break }
-        if (y.t + 3600 - t.t > 120 * 3600) { t.done = 1; t.R = 0; await tg(`❎ <b>${s.replace('USDT', '')} ${t.side}</b> (Dow+S/D H4): huỷ lệnh chờ sau 5 ngày không khớp.`); break }
-        if (Lg ? y.l <= t.entry : y.h >= t.entry) { t.filled = 1; t.fillT = y.t; await tg(`📥 <b>${s.replace('USDT', '')} ${t.side}</b> (Dow+S/D H4): lệnh chờ đã khớp tại ${fmt(t.entry)}. SL ${fmt(t.sl)}, TP ${fmt(t.tp1)}.`) } else continue
+        if (Lg ? y.c < t.zbot : y.c > t.ztop) { t.done = 1; t.R = 0; await tg(`❎ <b>${NM(s)} ${t.side}</b> (Dow+S/D H4): huỷ lệnh chờ, giá đóng thủng vùng trước khi khớp.`); break }
+        if (y.t + 3600 - t.t > 120 * 3600) { t.done = 1; t.R = 0; await tg(`❎ <b>${NM(s)} ${t.side}</b> (Dow+S/D H4): huỷ lệnh chờ sau 5 ngày không khớp.`); break }
+        if (Lg ? y.l <= t.entry : y.h >= t.entry) { t.filled = 1; t.fillT = y.t; await tg(`📥 <b>${NM(s)} ${t.side}</b> (Dow+S/D H4): lệnh chờ đã khớp tại ${fmt(t.entry)}. SL ${fmt(t.sl)}, TP ${fmt(t.tp1)}.`) } else continue
       }
-      if (Lg ? y.l <= t.sl : y.h >= t.sl) { t.done = 1; t.closeT = y.t; t.R = -1; await tg(`⏹ <b>${s.replace('USDT', '')} ${t.side}</b> (Dow+S/D H4) chạm SL · <b>−1R</b>`); break }
-      if (Lg ? y.h >= t.tp1 : y.l <= t.tp1) { t.done = 1; t.closeT = y.t; t.R = 3; await tg(`🏁 <b>${s.replace('USDT', '')} ${t.side}</b> (Dow+S/D H4) chạm TP · <b>+3R</b>`); break }
-      if (y.t - t.fillT > 120 * 3600) { t.done = 1; t.closeT = y.t; t.R = +((y.c - t.entry) * (Lg ? 1 : -1) / Math.abs(t.entry - t.sl)).toFixed(2); await tg(`⌛ <b>${s.replace('USDT', '')} ${t.side}</b> (Dow+S/D H4) hết 5 ngày, đóng ở ${fmt(y.c)} · ${t.R}R`); break }
+      if (Lg ? y.l <= t.sl : y.h >= t.sl) { t.done = 1; t.closeT = y.t; t.R = -1; await tg(`⏹ <b>${NM(s)} ${t.side}</b> (Dow+S/D H4) chạm SL · <b>−1R</b>`); break }
+      if (Lg ? y.h >= t.tp1 : y.l <= t.tp1) { t.done = 1; t.closeT = y.t; t.R = 3; await tg(`🏁 <b>${NM(s)} ${t.side}</b> (Dow+S/D H4) chạm TP · <b>+3R</b>`); break }
+      if (y.t - t.fillT > 120 * 3600) { t.done = 1; t.closeT = y.t; t.R = +((y.c - t.entry) * (Lg ? 1 : -1) / Math.abs(t.entry - t.sl)).toFixed(2); await tg(`⌛ <b>${NM(s)} ${t.side}</b> (Dow+S/D H4) hết 5 ngày, đóng ở ${fmt(y.c)} · ${t.R}R`); break }
     }
   }
   if (H.length < 2 || L.length < 2) return;
@@ -236,7 +241,7 @@ async function dowSD(s, h4, h1) {
     const qty = (CAP * RISK / 100) / risk, val = qty * entry, lev = Math.max(1, Math.ceil(val / MARGIN));
     saved.push({ id, kind: 'dow', g: 'DOW', s, side: d > 0 ? 'LONG' : 'SHORT', tf: 'H4', entry, sl, tp1, tp2: tp1, rr: 3, sc: 4, qty, t: x.t + 14400, zbot, ztop, filled: 0, why: [], oppose: false,
       log: `Dow: H4 ${d > 0 ? 'đỉnh sau cao hơn, đáy sau cao hơn' : 'đỉnh sau thấp hơn, đáy sau thấp hơn'}, vừa đóng ${d > 0 ? 'phá đỉnh' : 'thủng đáy'} swing ${fmt(d > 0 ? hh.p : ll.p)} (BOS). Vùng ${d > 0 ? 'demand' : 'supply'} = 50% nhịp ${d > 0 ? 'từ đáy ' + fmt(ll.p) : 'từ đỉnh ' + fmt(hh.p)}. Đặt lệnh chờ, SL ngoài ${d > 0 ? 'đáy' : 'đỉnh'} swing, TP 3R.` });
-    await tgChart(c, { sym: s, entry, sl, tp1, tp2: tp1, d, zone: [zbot, ztop], title: `${s} · H4 · LỆNH CHỜ ${d > 0 ? 'LONG' : 'SHORT'}`, sub: 'Dow + Supply/Demand (BOS → hồi về vùng)' }, `📐 <b>${s.replace('USDT', '')} LỆNH CHỜ ${d > 0 ? 'LONG' : 'SHORT'}</b> · Dow + Supply/Demand H4
+    await tgChart(c, { sym: s, entry, sl, tp1, tp2: tp1, d, zone: [zbot, ztop], title: `${s} · H4 · LỆNH CHỜ ${d > 0 ? 'LONG' : 'SHORT'}`, sub: 'Dow + Supply/Demand (BOS → hồi về vùng)' }, `📐 <b>${NM(s)} LỆNH CHỜ ${d > 0 ? 'LONG' : 'SHORT'}</b> · Dow + Supply/Demand H4
 Nến H4 đóng ${vn(x.t + 14400)} (giờ VN)
 
 Entry (lệnh chờ): <code>${fmt(entry)}</code>
@@ -257,12 +262,13 @@ async function sweepHTF(s, h4, d1, w1) {
     const L = t.side === 'LONG';
     for (const y of c) {
       if (y.t <= t.lastT) continue; t.lastT = y.t;
-      if (L ? y.l <= t.stop : y.h >= t.stop) { t.done = 1; t.closeT = y.t; t.R = t.half ? 0.5 : -1; await tg(`⏹ <b>${s.replace('USDT', '')} ${t.side}</b> (quét ${t.lvlName}) · <b>${t.R > 0 ? '+' : ''}${t.R}R</b>`); break }
-      if (!t.half && (L ? y.h >= t.tp1 : y.l <= t.tp1)) { t.half = 1; t.stop = t.entry; await tg(`✅ <b>${s.replace('USDT', '')} ${t.side}</b> (quét ${t.lvlName}) chạm 1R ${fmt(t.tp1)}: chốt 50%, SL về entry.`) }
-      if (t.half && (L ? y.h >= t.tp2 : y.l <= t.tp2)) { t.done = 1; t.closeT = y.t; t.R = 2; await tg(`🏁 <b>${s.replace('USDT', '')} ${t.side}</b> (quét ${t.lvlName}) chạm 3R ${fmt(t.tp2)} · <b>+2R</b>`); break }
-      if (y.t - t.t > 15 * 86400) { t.done = 1; t.closeT = y.t; const u = (y.c - t.entry) * (L ? 1 : -1) / t.risk; t.R = +(t.half ? 0.5 + 0.5 * u : u).toFixed(2); await tg(`⌛ <b>${s.replace('USDT', '')} ${t.side}</b> (quét ${t.lvlName}) hết 15 ngày, đóng ${fmt(y.c)} · ${t.R}R`); break }
+      if (L ? y.l <= t.stop : y.h >= t.stop) { t.done = 1; t.closeT = y.t; t.R = t.half ? 0.5 : -1; await tg(`⏹ <b>${NM(s)} ${t.side}</b> (quét ${t.lvlName}) · <b>${t.R > 0 ? '+' : ''}${t.R}R</b>`); break }
+      if (!t.half && (L ? y.h >= t.tp1 : y.l <= t.tp1)) { t.half = 1; t.stop = t.entry; await tg(`✅ <b>${NM(s)} ${t.side}</b> (quét ${t.lvlName}) chạm 1R ${fmt(t.tp1)}: chốt 50%, SL về entry.`) }
+      if (t.half && (L ? y.h >= t.tp2 : y.l <= t.tp2)) { t.done = 1; t.closeT = y.t; t.R = 2; await tg(`🏁 <b>${NM(s)} ${t.side}</b> (quét ${t.lvlName}) chạm 3R ${fmt(t.tp2)} · <b>+2R</b>`); break }
+      if (y.t - t.t > 15 * 86400) { t.done = 1; t.closeT = y.t; const u = (y.c - t.entry) * (L ? 1 : -1) / t.risk; t.R = +(t.half ? 0.5 + 0.5 * u : u).toFixed(2); await tg(`⌛ <b>${NM(s)} ${t.side}</b> (quét ${t.lvlName}) hết 15 ngày, đóng ${fmt(y.c)} · ${t.R}R`); break }
     }
   }
+  if (process.env.SEND_SWEEP !== '1') return; // tắt: backtest 7 năm BTC -0.05R, ETH -0.11R, vàng -0.27R/lệnh
   const lv = [];
   const piv = (arr, K, name) => { for (let i = K; i < arr.length - K; i++) { let h = 1, l = 1; for (let j = i - K; j <= i + K; j++) { if (arr[j].h > arr[i].h) h = 0; if (arr[j].l < arr[i].l) l = 0 } if (l) lv.push({ p: arr[i].l, d: 1, name, t: arr[i].t }); if (h) lv.push({ p: arr[i].h, d: -1, name, t: arr[i].t }) } };
   if (w1) piv(w1.slice(-80), 2, 'đáy/đỉnh tuần'); piv(cd.slice(-120), 3, 'đáy/đỉnh ngày');
@@ -284,7 +290,7 @@ async function sweepHTF(s, h4, d1, w1) {
     const nm = z.name.split('/')[d > 0 ? 0 : 1].replace('đáy', 'đáy').trim();
     saved.push({ id, kind: 'sweep', g: 'C', s, side: d > 0 ? 'LONG' : 'SHORT', tf: 'H4', entry, sl, tp1, tp2, rr: 1, sc: 2, qty: (CAP * RISK / 200) / risk, t: x.t + 14400, lastT: x.t, stop: sl, risk, lvlName: `${d > 0 ? 'đáy' : 'đỉnh'} ${z.name.includes('tuần') ? 'tuần' : 'ngày'} ${fmt(z.p)}`, why: [], oppose: false,
       log: `Giá quét ${d > 0 ? 'thủng đáy' : 'vượt đỉnh'} ${z.name.includes('tuần') ? 'TUẦN' : 'NGÀY'} ${fmt(z.p)} (râu tới ${fmt(ext)}) rồi nến H4 đóng ${d > 0 ? 'lại trên' : 'lại dưới'} mốc = quét thanh khoản. Không đặt chờ mù ở mốc (7 năm: thắng 38%), chỉ vào sau khi H4 xác nhận. SL ngoài râu 0.2 ATR ngày. Chốt 50% ở 1R, SL về entry, phần còn lại 3R.` });
-    await tgChart(c, { sym: s, grade: 'C', entry, sl, tp1, tp2, d, zone: [ext, z.p], title: `${s} · H4 · ${d > 0 ? 'LONG' : 'SHORT'} sau quét`, sub: `Quét ${z.name.includes('tuần') ? 'mốc TUẦN' : 'mốc NGÀY'} + H4 đóng lại` }, `🪤 <b>${s.replace('USDT', '')} ${d > 0 ? 'LONG' : 'SHORT'}</b> · Quét ${d > 0 ? 'đáy' : 'đỉnh'} ${z.name.includes('tuần') ? 'tuần' : 'ngày'} + H4 xác nhận (hạng C)
+    await tgChart(c, { sym: s, grade: 'C', entry, sl, tp1, tp2, d, zone: [ext, z.p], title: `${s} · H4 · ${d > 0 ? 'LONG' : 'SHORT'} sau quét`, sub: `Quét ${z.name.includes('tuần') ? 'mốc TUẦN' : 'mốc NGÀY'} + H4 đóng lại` }, `🪤 <b>${NM(s)} ${d > 0 ? 'LONG' : 'SHORT'}</b> · Quét ${d > 0 ? 'đáy' : 'đỉnh'} ${z.name.includes('tuần') ? 'tuần' : 'ngày'} + H4 xác nhận (hạng C)
 Nến H4 đóng ${vn(x.t + 14400)} (giờ VN)
 
 Entry: <code>${fmt(entry)}</code>
@@ -302,6 +308,15 @@ const eb = await kl('ETHBTC', '4h', 300).catch(() => null), ethbtc = eb ? trend(
 let added = 0;
 try { const j = await (await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json', { signal: AbortSignal.timeout(8000) })).json(); REDNEWS = j.filter(e => e.country === 'USD' && e.impact === 'High').map(e => ({ title: e.title, ms: Date.parse(e.date) })) } catch { }
 
+const STATUS = { updated: Date.now() / 1000, coins: {} };
+// VÀNG (PAXG ≈ XAU): backtest 2020–2026 chỉ xu hướng D1 có lời (+0.68R/lệnh, 5/6 năm); SMC, Dow, xu hướng H4, quét mốc đều lỗ → chỉ chạy xu hướng D1
+try {
+  const s = 'PAXGUSDT', [h4, d1] = await Promise.all([kl(s, '4h'), kl(s, '1d', 300)]), w1 = await kl(s, '1w', 120);
+  const c4 = h4.slice(0, -1), cD = d1.slice(0, -1), cW = w1.slice(0, -1);
+  BIAS[s] = { W1: cW.at(-1).c > ema(cW.map(y => y.c), 20).at(-1) ? 1 : -1, D1: cD.at(-1).c > ema(cD.map(y => y.c), 50).at(-1) ? 1 : -1, H4: c4.at(-1).c > ema(c4.map(y => y.c), 200).at(-1) ? 1 : -1 };
+  await trend55(s, d1, '1d');
+  STATUS.coins[s] = { price: h4.at(-1).c, ch24: (h4.at(-1).c / h4.at(-7).c - 1) * 100, bias: BIAS[s] };
+} catch (e) { console.log('Vàng lỗi', e.message) }
 for (const s of ['ETHUSDT', 'BTCUSDT']) {
   const [m30, h1, h4, h6, d1] = await Promise.all([kl(s, '30m'), kl(s, '1h'), kl(s, '4h'), kl(s, '6h'), kl(s, '1d', 300)]);
   const A1 = atr(h1), tr4 = trend(h4), trD = trend(d1, 2), last = h1.at(-2), a = A1.at(-2);
@@ -310,6 +325,7 @@ for (const s of ['ETHUSDT', 'BTCUSDT']) {
   const rH4 = c4.at(-1).c > e4 ? 1 : -1, rD1 = cD.at(-1).c > eD ? 1 : -1;
   const w1 = await kl(s, '1w', 120).catch(() => null), cW = w1 ? w1.slice(0, -1) : null, rW1 = cW ? (cW.at(-1).c > ema(cW.map(y => y.c), 20).at(-1) ? 1 : -1) : 0;
   BIAS[s] = { W1: rW1, D1: rD1, H4: rH4 };
+  STATUS.coins[s] = { price: h1.at(-1).c, ch24: (h1.at(-1).c / h1.at(-25).c - 1) * 100, bias: BIAS[s] };
   await sweepHTF(s, h4, d1, cW);
   await track(s, h1);
   await trend55(s, h4, '4h', d => d === rD1);      // H4 thuận D1
@@ -339,7 +355,7 @@ for (const s of ['ETHUSDT', 'BTCUSDT']) {
     const sig = { id, s, side: dem ? 'LONG' : 'SHORT', tf: z.tf, entry, sl, tp1, tp2, g: Q.g, swing, rr: Q.tp, sc, qty, t: last.t + 3600, why: warn, oppose: warn.length > 0,
       log: `Hạng ${Q.g}: ${Q.why}.\nAnalyst: chạm vùng ${dem ? 'demand' : 'supply'} ${z.tf} ${fmt(z.bot)}–${fmt(z.top)}, râu từ chối ${(wick * 100).toFixed(0)}%, H4 ${tr4}, D1 ${trD}.\nWatcher: volume x${vr.toFixed(2)}${ethbtc && s === 'ETHUSDT' ? ', ETH/BTC ' + ethbtc : ''}.${warn.length ? ' Cảnh báo: ' + warn.join(', ') : ' Đồng ý.'}\nThư ký: chốt ${Q.tp}R, gồng ${Q.ext}R khi BOS.` };
     saved.push(sig); added++;
-    await tg(`${dem ? '🟢' : '🔴'} <b>${s.replace('USDT', '')} ${sig.side}</b> · ${z.tf} · Hạng ${Q.g}
+    await tg(`${dem ? '🟢' : '🔴'} <b>${NM(s)} ${sig.side}</b> · ${z.tf} · Hạng ${Q.g}
 Nến H1 đóng ${vn(last.t + 3600)} (giờ VN)
 
 Entry: <code>${fmt(entry)}</code>
@@ -356,6 +372,10 @@ ${Q.why} · Râu ${(wick * 100).toFixed(0)}% · H4 ${tr4} · D1 ${trD}
   }
 }
 fs.writeFileSync(FILE, JSON.stringify(saved.slice(-300), null, 1));
+for (const [k, v] of Object.entries(STATUS.coins)) { const b = v.bias; v.regime = b.D1 < 0 && b.H4 < 0 ? 'short' : b.D1 > 0 && b.H4 > 0 ? 'long' : 'both' }
+STATUS.news = REDNEWS.filter(e => e.ms > Date.now() - 3600e3).slice(0, 8);
+STATUS.open = saved.filter(t => t.kind && !t.done && !t.demo && !t.wide && (t.kind !== 'dow' || t.filled)).map(t => ({ id: t.id, s: t.s, side: t.side, kind: t.kind, tf: t.tf, entry: t.entry, sl: t.stop ?? t.sl, verdict: t.verdict }));
+fs.writeFileSync('status.json', JSON.stringify(STATUS));
 // ===== Tổng kết tuần (Chủ nhật 20h VN) và tháng (ngày 1, 8h VN): bài học + đề xuất chỉnh =====
 {
   const { buildReview } = await import('./review.mjs');
