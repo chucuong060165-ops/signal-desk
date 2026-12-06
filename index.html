@@ -24,7 +24,7 @@ button{cursor:pointer;background:var(--pn2);font-weight:600}button:hover{border-
 </style>
 <header class="top">
   <div class="logo"><i id="dot"></i>Signal Desk</div>
-  <div class="seg" id="symSeg"><button data-v="BTCUSDT" class="on">BTC</button><button data-v="ETHUSDT">ETH</button><button data-v="BTCDOMUSDT">BTC.D</button></div>
+  <div class="seg" id="symSeg"><button data-v="BTCUSDT" class="on">BTC</button><button data-v="ETHUSDT">ETH</button><button data-v="PAXGUSDT">Vàng</button><button data-v="BTCDOMUSDT">BTC.D</button></div>
   <div><span class="px num" id="px">…</span> <span class="chg num" id="chg"></span></div>
   <span class="sp"></span>
   <span class="mut" id="st">Đang tải…</span>
@@ -39,7 +39,23 @@ button{cursor:pointer;background:var(--pn2);font-weight:600}button:hover{border-
 .kp small{display:block;color:var(--mut);font-size:12px}.kp b{font-size:17px}
 .bar{height:6px;border-radius:9px;background:#232836;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
 </style>
-<section class="strip">
+<style>
+.dash{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:12px 16px 0}
+@media(max-width:1000px){.dash{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.dash{grid-template-columns:1fr 1fr;gap:8px;padding:10px 10px 0}}
+.cc{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;cursor:pointer}.cc:hover{border-color:var(--acc)}
+.cc .t{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut)}.cc .p{font-size:18px;font-weight:700}
+.cc .bias{font-size:12px;color:var(--mut);margin-top:2px}.cc .bias b{font-weight:700}
+.rg{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;margin-top:6px}
+.rg.short{background:#ff5a6a22;color:var(--dn)}.rg.long{background:#22c58b22;color:var(--up)}.rg.both{background:#f5b94222;color:var(--warn)}
+.nw{font-size:12px;line-height:1.5}.nw div{display:flex;justify-content:space-between;gap:6px}
+</style>
+<section class="dash" id="dash">
+  <div class="cc" data-s="BTCUSDT"><div class="t">BTC</div><div class="p num">…</div></div>
+  <div class="cc" data-s="ETHUSDT"><div class="t">ETH</div><div class="p num">…</div></div>
+  <div class="cc" data-s="PAXGUSDT"><div class="t">Vàng</div><div class="p num">…</div></div>
+  <div class="cc" id="dNews" style="cursor:default"><div class="t">Tin đỏ sắp tới (giờ VN)</div><div class="nw" id="nwList"><span class="mut">…</span></div></div>
+</section>
+<section class="strip" style="display:none">
   <div class="kp"><small>Xu hướng H4</small><b id="kT4">–</b></div>
   <div class="kp"><small>Xu hướng H1</small><b id="kT1">–</b></div>
   <div class="kp"><small>Volume H1 / TB20</small><b class="num" id="kV">–</b><div class="bar"><i id="kVb" style="width:0"></i></div></div>
@@ -49,7 +65,10 @@ button{cursor:pointer;background:var(--pn2);font-weight:600}button:hover{border-
 
 <style>
 .grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:12px;padding:12px 16px 24px}
-@media(max-width:1000px){.grid{grid-template-columns:1fr}}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}.grid>div:first-child{order:2}.grid>.rcol{order:1}}
+@media(max-width:700px){.ph{flex-wrap:wrap}#tfSeg{order:3;flex:1 1 100%!important}#tfSeg button{flex:0 0 auto;padding:4px 10px}.legend{display:none!important}}
+@media(max-width:520px){.grid{padding:10px}.top{padding:8px 10px;gap:8px}.px{font-size:20px}#chart{height:min(420px,55vh)}}
+details.pn>summary{cursor:pointer;font-weight:600;font-size:14px;list-style:none}details.pn>summary::before{content:'▸ ';color:var(--mut)}details.pn[open]>summary::before{content:'▾ '}
 .pn{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px}
 .ph{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ph h2{font-size:14px;margin:0;font-weight:600}
 #chart{height:min(520px,60vh);position:relative}#ov{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:3}
@@ -70,39 +89,60 @@ button{cursor:pointer;background:var(--pn2);font-weight:600}button:hover{border-
 .ag h3{margin:0 0 6px;font-size:13px;display:flex;justify-content:space-between}.ag h3 span{font-weight:500;color:var(--mut);font-size:12px}
 .ag ul{margin:0;padding-left:16px;font-size:13px}.ag li{margin:2px 0}
 </style>
-  <div class="pn" style="margin-top:12px">
-    <div class="ph"><h2>Phòng họp</h2><span class="mut" style="font-size:12px">3 thành viên cập nhật mỗi lần quét</span></div>
-    <div class="room">
+  <details class="pn" style="margin-top:12px">
+    <summary>Phòng họp 3 thành viên (web tự phân tích)</summary><div style="margin-top:10px">    <div class="room">
       <div class="ag"><h3>Analyst <span>xu hướng & vùng</span></h3><ul id="wA"><li class="mut">Đang phân tích…</li></ul></div>
       <div class="ag w"><h3>Watcher <span>volume & tin</span></h3><ul id="wW"><li class="mut">Đang quan sát…</li></ul></div>
       <div class="ag s"><h3>Thư ký <span>ticket</span></h3><ul id="wS"><li class="mut">Chờ setup…</li></ul></div>
     </div>
-  </div>
+  </div></details>
 
 <style>
 .stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}
 .hrs{display:grid;gap:6px}.hr{display:grid;grid-template-columns:52px minmax(0,1fr) 70px;gap:8px;align-items:center;font-size:13px}
 .hr .bar{margin:0;height:10px}.hr .bar i{background:var(--up)}
 </style>
-  <div class="pn" style="margin-top:12px">
-    <div class="ph"><h2>Hiệu quả</h2><span class="mut" style="font-size:12px">tự chấm TP1 / SL</span></div>
-    <div id="stats"><p class="mut">Chưa có ticket nào chạm TP hoặc SL. Số liệu sẽ hiện khi có kết quả.</p></div>
-  </div>
-  <div class="pn" style="margin-top:12px">
-    <div class="ph"><h2>Hồ sơ chiến lược (backtest 12/2024 – 12/2026, có phí)</h2></div>
-    <table style="width:100%;border-collapse:collapse;font-size:13px" class="num">
-      <tr class="mut"><td>Cặp</td><td>Luật</td><td>Số lệnh</td><td>Thắng</td><td>TB/lệnh</td><td>Sụt tối đa</td></tr>
-      <tr><td><b>Dow + S/D H4</b></td><td>Xu hướng Dow (đỉnh/đáy cao dần) + BOS → lệnh chờ ở 50% nhịp (vùng demand/supply), SL ngoài đáy/đỉnh swing, TP 3R. Backtest 7 năm</td><td>~0.4/tuần</td><td>38%</td><td class="up">+0.16R</td><td>7/8 năm có lời</td></tr>
-      <tr><td><b>Xu hướng H4</b></td><td>Phá vỡ 55 nến + EMA200, chỉ khi thuận D1 (EMA50). SL 2 ATR, chốt 50% ở 1R, gồng trailing 3 ATR</td><td>~1.6/tuần</td><td>47%</td><td class="up">+0.16R</td><td>5/5 coin, cả 2 năm</td></tr>
-      <tr><td><b>Xu hướng H6</b></td><td>Như trên trên khung H6</td><td>~1.4/tuần</td><td>48%</td><td class="up">+0.14R</td><td>5/5 coin</td></tr>
-      <tr><td><b>Xu hướng D1</b></td><td>Như trên trên khung D1</td><td>~1/3 tuần</td><td>54%</td><td class="up">+0.22R</td><td>4/5 coin</td></tr>
-      <tr><td><b>SMC H1</b></td><td>Quét thanh khoản + CHoCH. ⭐ Hạng A khi thuận cả H4 + D1</td><td>~1.7/tuần</td><td>54% (⭐ 60%)</td><td class="up">+0.12R (⭐ +0.32R)</td><td>4/5 coin, cả 2 năm</td></tr>
-      <tr><td><b>SMC M30</b></td><td>Quét thanh khoản + CHoCH, chỉ khi thuận H4</td><td>~1.6/tuần</td><td>52%</td><td class="up">+0.08R</td><td>4/5 coin</td></tr>
-      <tr><td>Bỏ</td><td>M15 (mọi chiến lược), xu hướng M30–H2, SMC từ H4 trở lên, S/D chạm vùng là vào: lỗ hoặc không ổn định</td><td>–</td><td>–</td><td>≤ 0R</td><td>–</td></tr>
+  <details class="pn" style="margin-top:12px">
+    <summary>Hiệu quả ticket web (S/D tham khảo)</summary><div style="margin-top:10px">    <div id="stats"><p class="mut">Chưa có ticket nào chạm TP hoặc SL. Số liệu sẽ hiện khi có kết quả.</p></div>
+  </div></details>
+  <details class="pn" style="margin-top:12px">
+    <summary>Hồ sơ chiến lược — backtest 7 năm BTC, ETH, vàng</summary><div style="margin-top:10px">    <table style="width:100%;border-collapse:collapse;font-size:13px" class="num">
+      <tr class="mut"><td>Chiến lược</td><td>BTC (R/lệnh)</td><td>ETH</td><td>Vàng</td><td>Thắng</td><td>Bot dùng?</td></tr>
+      <tr><td><b>📐 Dow + S/D H4</b><br><span class="mut">BOS → lệnh chờ 50% nhịp, TP 3R</span></td><td class="up">+0.22</td><td class="up">+0.06</td><td class="dn">−0.37</td><td>~38%</td><td>BTC, ETH</td></tr>
+      <tr><td><b>🚀 Xu hướng H4</b><br><span class="mut">phá 55 nến + EMA200, thuận D1</span></td><td class="up">+0.11</td><td class="up">+0.07</td><td class="dn">−0.01</td><td>~45%</td><td>BTC, ETH</td></tr>
+      <tr><td><b>🚀 Xu hướng D1</b></td><td class="up">+0.15</td><td class="up">+0.27</td><td class="up">+0.68</td><td>51–69%</td><td>BTC, ETH, Vàng</td></tr>
+      <tr><td><b>🎯 SMC H1</b><br><span class="mut">quét + CHoCH</span></td><td class="up">+0.11</td><td class="up">+0.06</td><td class="dn">−0.24</td><td>~52%</td><td>BTC, ETH</td></tr>
+      <tr><td><b>🎯 SMC H1 ⭐ thuận H4+D1</b></td><td class="up">+0.27</td><td class="up">+0.13</td><td class="dn">−0.14</td><td>50–57%</td><td>BTC, ETH</td></tr>
+      <tr><td><b>🪤 Quét đáy/đỉnh tuần-ngày</b></td><td class="dn">−0.05</td><td class="dn">−0.11</td><td class="dn">−0.27</td><td>~48%</td><td>Tắt</td></tr>
+      <tr><td><b>⛔ Lọc: ngược cả D1 + H4</b><br><span class="mut">lệnh bị chặn vs lệnh giữ lại</span></td><td>−0.03 vs <span class="up">+0.13</span></td><td>−0.06 vs <span class="up">+0.09</span></td><td>−0.31 vs −0.08</td><td>–</td><td>Bật</td></tr>
     </table>
-    <p class="mut" style="font-size:12px;margin:8px 0 0">Chiến lược xu hướng thắng ít nhưng lệnh thắng lớn hơn lệnh thua; có lời ở cả 2 năm và 7/10 coin. Vào lệnh M15 và chốt cứng 1–1.5R đều lỗ trong backtest. BTC.D, funding, giá mở cửa ngày, quét đỉnh/đáy hôm qua đã thử nhưng không cải thiện nên chỉ để tham khảo. Kết quả quá khứ không bảo đảm tương lai.</p>
-  </div>
-  <div class="pn" style="margin-top:12px" id="pnlPn">
+    <p class="mut" style="font-size:12px;margin:8px 0 0">BTC/ETH 09/2019 → 12/2026, vàng (PAXG ≈ XAU) 08/2020 → 12/2026, đã trừ phí 0,12% khứ hồi. Sau lọc D1+H4, BTC có lời 8/8 năm. Với vàng, chỉ xu hướng D1 có lời nên bot chỉ ra lệnh vàng theo khung D1 (khoảng 1 lệnh/9 tuần). Kết quả quá khứ không bảo đảm tương lai.</p>
+  </div></details>
+
+</div>
+
+<style>
+.tabs{display:flex;gap:4px;margin-bottom:10px}.tabs button{flex:1;min-height:36px;font-size:13px;color:var(--mut);background:transparent}.tabs button.on{background:var(--pn2);color:var(--ink)}
+.cnt[hidden]{display:none!important}.cnt{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--dn);color:#fff;font-size:11px;margin-left:4px}
+.tk{border:1px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--pn2);animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}}
+.tk .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.side{font-weight:700;padding:2px 10px;border-radius:8px;font-size:13px}
+.side.L{background:#22c58b22;color:var(--up)}.side.S{background:#ff5a6a22;color:var(--dn)}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;background:#232836;color:var(--mut)}.tag.wr{background:#f5b94222;color:var(--warn)}.tag.ok{background:#22c58b22;color:var(--up)}.tag.bad{background:#ff5a6a22;color:var(--dn)}
+.stars{color:var(--warn);letter-spacing:1px}
+.lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}.lv div{background:#0d1016;border-radius:8px;padding:6px 8px}.lv small{display:block;font-size:11px;color:var(--mut)}
+.rng{position:relative;height:8px;border-radius:9px;background:linear-gradient(90deg,var(--dn),#3a3f4d 40%,var(--up));margin:4px 0 2px}
+.rng i{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:#fff;transform:translateX(-2px)}
+.act{display:flex;gap:6px;margin-top:10px}.act input{flex:1}
+details summary{cursor:pointer;color:var(--acc);font-size:13px;margin-top:6px}.log{font-size:12px;white-space:pre-wrap;color:#c8ccd8;margin-top:6px;line-height:1.6}
+.empty{text-align:center;padding:28px 10px;color:var(--mut)}
+</style>
+<div class="rcol" style="align-self:start;display:grid;gap:12px"><div class="pn">
+  <div class="ph"><h2>Ticket</h2><span class="sp"></span><span class="mut num" id="cd" style="font-size:12px"></span></div>
+  <div class="tabs" id="tabs"><button data-v="pending" class="on">Chờ duyệt<span class="cnt" id="cntP" hidden></span></button><button data-v="ok">Đã duyệt</button><button data-v="all">Lịch sử</button></div>
+  <div id="tks"></div>
+</div>
+  <div class="pn" id="pnlPn">
     <div class="ph"><h2>Lịch lãi/lỗ</h2><span class="sp"></span>
       <div class="seg" id="pnlMode"><button data-v="bot" class="on">Lệnh bot nên vào</button><button data-v="ok">Bạn duyệt</button></div></div>
     <div style="display:flex;align-items:center;gap:8px;margin:6px 0 10px"><button class="ic" id="pnlPrev" aria-label="Tháng trước">‹</button><b id="pnlMonth" class="num"></b><button class="ic" id="pnlNext" aria-label="Tháng sau">›</button><span class="sp" style="flex:1"></span><span class="mut" style="font-size:12px">Bấm vào ngày để nhập lãi/lỗ thật</span></div>
@@ -123,28 +163,6 @@ button{cursor:pointer;background:var(--pn2);font-weight:600}button:hover{border-
 @media(max-width:560px){.cal .d small{display:none}.cal .d{min-height:46px;padding:3px}.cal .d b{font-size:10px}}
 #rvList details{background:#0d1016;border-radius:8px;padding:8px 10px;margin-bottom:6px}#rvList .log{font-size:12px}
 </style>
-</div>
-
-<style>
-.tabs{display:flex;gap:4px;margin-bottom:10px}.tabs button{flex:1;min-height:36px;font-size:13px;color:var(--mut);background:transparent}.tabs button.on{background:var(--pn2);color:var(--ink)}
-.cnt{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--dn);color:#fff;font-size:11px;margin-left:4px}
-.tk{border:1px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--pn2);animation:in .35s ease}
-@keyframes in{from{opacity:0;transform:translateY(-6px)}}
-.tk .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.side{font-weight:700;padding:2px 10px;border-radius:8px;font-size:13px}
-.side.L{background:#22c58b22;color:var(--up)}.side.S{background:#ff5a6a22;color:var(--dn)}
-.tag{font-size:11px;padding:2px 8px;border-radius:99px;background:#232836;color:var(--mut)}.tag.wr{background:#f5b94222;color:var(--warn)}.tag.ok{background:#22c58b22;color:var(--up)}.tag.bad{background:#ff5a6a22;color:var(--dn)}
-.stars{color:var(--warn);letter-spacing:1px}
-.lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}.lv div{background:#0d1016;border-radius:8px;padding:6px 8px}.lv small{display:block;font-size:11px;color:var(--mut)}
-.rng{position:relative;height:8px;border-radius:9px;background:linear-gradient(90deg,var(--dn),#3a3f4d 40%,var(--up));margin:4px 0 2px}
-.rng i{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:#fff;transform:translateX(-2px)}
-.act{display:flex;gap:6px;margin-top:10px}.act input{flex:1}
-details summary{cursor:pointer;color:var(--acc);font-size:13px;margin-top:6px}.log{font-size:12px;white-space:pre-wrap;color:#c8ccd8;margin-top:6px;line-height:1.6}
-.empty{text-align:center;padding:28px 10px;color:var(--mut)}
-</style>
-<div class="pn" style="align-self:start;position:sticky;top:70px">
-  <div class="ph"><h2>Ticket</h2><span class="sp"></span><span class="mut num" id="cd" style="font-size:12px"></span></div>
-  <div class="tabs" id="tabs"><button data-v="pending" class="on">Chờ duyệt<span class="cnt" id="cntP" hidden></span></button><button data-v="ok">Đã duyệt</button><button data-v="all">Lịch sử</button></div>
-  <div id="tks"></div>
 </div>
 </main>
 
@@ -242,7 +260,7 @@ async function scan(){
     $('wA').innerHTML=li([`<b>Bias hôm nay:</b> D1 <b class="${trCls(trD)}">${trD}</b>, giá ${px>=dOpen?'<span class="up">trên</span>':'<span class="dn">dưới</span>'} giá mở cửa ngày (${fmt(dOpen)})`,`Xu hướng H4 <b class="${trCls(tr4)}">${tr4}</b>, H1 <b class="${trCls(tr1)}">${tr1}</b>`,`Hỗ trợ: <span class="num">${sup}</span>`,`Kháng cự: <span class="num">${res}</span>`,`${near.length} vùng S/D gần giá`,tr4==='tăng'?'Ưu tiên LONG tại demand':tr4==='giảm'?'Ưu tiên SHORT tại supply':'Đánh 2 đầu, giảm khối lượng']);
     $('wW').innerHTML=li([hot?`<b class="wr">Đang trong khung nóng ${hr}h</b>`:`Ngoài khung nóng, khung tiếp: ${nextHot()}`,`Volume nến H1 vừa đóng: <b class="num">x${vr.toFixed(2)}</b>`,ethbtc?`ETH/BTC H4: <b class="${trCls(ethbtc)}">${ethbtc}</b> ${ethbtc==='giảm'?'(BTC.D mạnh, ETH yếu)':ethbtc==='tăng'?'(ETH mạnh hơn BTC)':''}`:'',nw.length?`<b class="wr">Tin: ${nw.map(x=>esc(x.n)+(x.d>=0?' (còn '+x.d+'p)':' (đã ra)')).join(', ')}</b>`:'Không có tin lớn trong 3 giờ tới']);
     let made=0,watch=0;
-    for(const z of (s==='BTCDOMUSDT'?[]:zs)){const dem=z.type==='D';
+    for(const z of ((s==='BTCDOMUSDT'||s==='PAXGUSDT')?[]:zs)){const dem=z.type==='D';
       const touch=dem?(last.l<=z.top&&last.c>=z.bot):(last.h>=z.bot&&last.c<=z.top);if(!touch)continue;
       const id=`${s}-${z.tf}-${z.t}-${last.t}`;if(tickets.some(t=>t.id===id))continue;
       const rg=(last.h-last.l)||1e-9,wick=dem?(Math.min(last.o,last.c)-last.l)/rg:(last.h-Math.max(last.o,last.c))/rg,dirOk=dem?last.c>last.o:last.c<last.o;
@@ -267,7 +285,7 @@ Thư ký: Chốt ${oppose?'ticket tham khảo':'ticket'} ${sc}/5. Vô hiệu n�
       toast(`<b class="${dem?'up':'dn'}">${s.replace('USDT','')} ${tk.side}</b> · ${tk.tf} · ${sc}/5<br><span class="mut num">Entry ${fmt(entry)} · TP ${rr}R</span>`);
     }
     // ===== Chiến lược chính: phá vỡ xu hướng H4 55 nến + EMA200 =====
-    if(s!=='BTCDOMUSDT'){const c=h4.slice(0,-1),i=c.length-1,x=c[i],A4=atr(c);let e=c[0].c;const k2=2/201;const e200=c.map(y=>e=y.c*k2+e*(1-k2));
+    if(s!=='BTCDOMUSDT'&&s!=='PAXGUSDT'){const c=h4.slice(0,-1),i=c.length-1,x=c[i],A4=atr(c);let e=c[0].c;const k2=2/201;const e200=c.map(y=>e=y.c*k2+e*(1-k2));
      let hi=-1e18,lo=1e18;for(let q=i-55;q<i;q++){hi=Math.max(hi,c[q].h);lo=Math.min(lo,c[q].l)}
      const d=x.c>hi&&x.c>e200[i]?1:x.c<lo&&x.c<e200[i]?-1:0,id=`${s}-trend-${x.t}`;
      $('wA').innerHTML+=li([`Xu hướng H4 55 nến: đỉnh ${fmt(hi)} · đáy ${fmt(lo)} · EMA200 ${fmt(e200[i])}`]);
@@ -333,6 +351,17 @@ $('cal').addEventListener('click',e=>{const c=e.target.closest('.d[data-k]');if(
   if(v.trim()==='')delete man[k];else{const n=parseFloat(v.replace(',','.'));if(isNaN(n))return toast('Số không hợp lệ');man[k]=n}LS.set('sd_pnl',man);renderPnl()});
 async function loadReviews(){try{const r=await fetch('reviews.json',{cache:'no-store'});if(!r.ok)return;const a=await r.json();if(!a.length)return;$('rvList').innerHTML=a.slice().reverse().map((x,i)=>`<details ${i?'':'open'}><summary>${x.key[0]==='M'?'📆 Tháng':'🗓 Tuần'} · ${esc(x.label)}</summary><div class="log">${esc(x.text)}</div></details>`).join('')}catch{}}
 loadReviews();
+const ARW=v=>v>0?'<b class="up">↑</b>':v<0?'<b class="dn">↓</b>':'→';
+const RGT={short:'Chỉ SHORT',long:'Chỉ LONG',both:'Cả hai — chọn lọc'};
+async function loadStatus(){try{const r=await fetch('status.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const S=await r.json();
+  for(const el of document.querySelectorAll('#dash .cc[data-s]')){const c=S.coins?.[el.dataset.s];if(!c)continue;const nm=el.dataset.s==='PAXGUSDT'?'Vàng':el.dataset.s.replace('USDT','');
+    el.innerHTML=`<div class="t"><span>${nm}</span><span class="num ${c.ch24>=0?'up':'dn'}">${c.ch24>=0?'+':''}${c.ch24.toFixed(2)}%</span></div><div class="p num">${fmt(c.price)}</div><div class="bias">W1 ${ARW(c.bias.W1)} · D1 ${ARW(c.bias.D1)} · H4 ${ARW(c.bias.H4)}</div><span class="rg ${c.regime}">${RGT[c.regime]}</span>`}
+  const nw=(S.news||[]).filter(e=>e.ms>Date.now()-30*60e3).slice(0,4);
+  $('nwList').innerHTML=nw.length?nw.map(e=>{const d=new Date(e.ms+7*3600e3);return `<div><span>${esc(e.title)}</span><span class="num mut">${['CN','T2','T3','T4','T5','T6','T7'][d.getUTCDay()]} ${d.toISOString().slice(11,16)}</span></div>`}).join(''):'<span class="mut">Tuần này không còn tin đỏ</span>';
+  const ago=Math.round((Date.now()/1000-S.updated)/60);$('dNews').title=`Bot cập nhật ${ago} phút trước`;
+}catch{}}
+loadStatus();setInterval(loadStatus,120e3);
+document.getElementById('dash').addEventListener('click',e=>{const c=e.target.closest('.cc[data-s]');if(!c)return;const b=document.querySelector(`#symSeg button[data-v="${c.dataset.s}"]`);if(b)b.click();document.getElementById('chart').scrollIntoView({behavior:'smooth',block:'center'})});
 $('pnlPrev').onclick=()=>{pnlM=new Date(Date.UTC(pnlM.getUTCFullYear(),pnlM.getUTCMonth()-1,1));renderPnl()};
 $('pnlNext').onclick=()=>{pnlM=new Date(Date.UTC(pnlM.getUTCFullYear(),pnlM.getUTCMonth()+1,1));renderPnl()};
 $('pnlMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pnlMode=b.dataset.v;LS.set('sd_pnlmode',pnlMode);[...$('pnlMode').children].forEach(x=>x.classList.toggle('on',x===b));renderPnl()});
