@@ -276,6 +276,8 @@ async function sweepHTF(s, h4, d1, w1) {
     const outside = win.filter(y => d > 0 ? y.c < z.p : y.c > z.p).length;
     if (!swept || !back || outside > 2) continue;
     const id = `${s}-sweep-${z.t}-${d}`; if (saved.some(t => t.id === id)) continue;
+    // 1 cú quét chỉ ra 1 lệnh: bỏ nếu đã có lệnh quét cùng coin, cùng hướng trong 24h (mốc tuần và mốc ngày gần nhau)
+    if (saved.some(t => t.kind === 'sweep' && t.s === s && (t.side === 'LONG') === (d > 0) && x.t + 14400 - t.t < 86400)) continue;
     const ext = d > 0 ? Math.min(...win.map(y => y.l)) : Math.max(...win.map(y => y.h));
     const entry = x.c, sl = ext - d * 0.2 * AD, risk = Math.abs(entry - sl); if (risk / entry < 0.004 || risk / entry > 0.06) continue;
     const tp1 = entry + d * risk, tp2 = entry + d * 3 * risk;
