@@ -76,7 +76,10 @@
   "log": "Chiến lược xu hướng H4: nến H4 đóng dưới đáy 55 nến (57300.4) và dưới EMA200 (66193.3). SL 2×ATR. Chốt nửa 1R, gồng phần còn lại bằng trailing 3×ATR.",
   "verdict": "VÀO ĐỦ",
   "wide": 1,
-  "half": 1
+  "half": 1,
+  "done": 1,
+  "closeT": 1796601600,
+  "R": 2.43
  },
  {
   "id": "ETHUSDT-sweep-1782086400-1",
