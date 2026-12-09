@@ -338,11 +338,14 @@
   "why": [
    "Thuận cả H4 và D1"
   ],
-  "lastT": 1796796000,
+  "lastT": 1796799600,
   "stop": 48287.04892279428,
   "oppose": false,
   "log": "SMC H1: giá quét đỉnh swing 48080.8 (xuống tới 48168.0), rồi H1 đóng thủng đáy swing 47258.3 = CHoCH. SL ngoài điểm quét. Chốt 50% ở 1R, SL về entry, giữ phần còn lại tối đa 72h.",
-  "wide": 1
+  "wide": 1,
+  "done": 1,
+  "closeT": 1796799600,
+  "R": -1
  },
  {
   "id": "BTCUSDT-smc-30m-1796783400",
