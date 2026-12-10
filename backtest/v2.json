@@ -1,0 +1,1673 @@
+{
+ "BTCUSDT": {
+  "info": {
+   "from": "2019-09-15",
+   "to": "2026-12-09",
+   "last": 50433.05
+  },
+  "bias": {
+   "now": -3,
+   "label": "GIẢM",
+   "ret7": -14.4,
+   "ret28": -31.9,
+   "ret84": -33.8,
+   "test": {
+    "7d": {
+     "lẫn lộn": {
+      "n": 1387,
+      "avgPct": 0.77,
+      "upPct": 52
+     },
+     "giảm": {
+      "n": 471,
+      "avgPct": -0.03,
+      "upPct": 51
+     },
+     "tăng": {
+      "n": 694,
+      "avgPct": 1.67,
+      "upPct": 53
+     }
+    },
+    "28d": {
+     "lẫn lộn": {
+      "n": 1386,
+      "avgPct": 3.36,
+      "upPct": 54
+     },
+     "giảm": {
+      "n": 451,
+      "avgPct": 2.66,
+      "upPct": 60
+     },
+     "tăng": {
+      "n": 694,
+      "avgPct": 5.88,
+      "upPct": 55
+     }
+    }
+   }
+  },
+  "trend": {
+   "best": {
+    "tf": "H4",
+    "N": 20,
+    "k": 1.5,
+    "tr": 4,
+    "f": "none",
+    "is": {
+     "n": 162,
+     "win": 61.1,
+     "avgR": 0.312,
+     "totR": 50.5,
+     "perYear": 51,
+     "yearsPos": "3/4"
+    },
+    "os": {
+     "n": 213,
+     "win": 52.1,
+     "avgR": 0.23,
+     "totR": 48.9,
+     "perYear": 54.6,
+     "yearsPos": "3/4"
+    },
+    "all": {
+     "n": 375,
+     "win": 56,
+     "avgR": 0.265,
+     "totR": 99.4,
+     "perYear": 52.7,
+     "yearsPos": "6/8"
+    },
+    "long": {
+     "n": 194,
+     "win": 57.7,
+     "avgR": 0.417,
+     "totR": 81,
+     "perYear": 27.8,
+     "yearsPos": "5/8"
+    },
+    "short": {
+     "n": 181,
+     "win": 54.1,
+     "avgR": 0.102,
+     "totR": 18.4,
+     "perYear": 25.4,
+     "yearsPos": "5/8"
+    }
+   },
+   "bestNeighborhoodOsAvgR": 0.214,
+   "live": {
+    "tf": "H4",
+    "N": 55,
+    "k": 2,
+    "tr": 3,
+    "f": "ema50",
+    "is": {
+     "n": 108,
+     "win": 41.7,
+     "avgR": 0.007,
+     "totR": 0.7,
+     "perYear": 35,
+     "yearsPos": "2/4"
+    },
+    "os": {
+     "n": 123,
+     "win": 45.5,
+     "avgR": 0.216,
+     "totR": 26.6,
+     "perYear": 31.5,
+     "yearsPos": "3/4"
+    },
+    "all": {
+     "n": 231,
+     "win": 43.7,
+     "avgR": 0.118,
+     "totR": 27.3,
+     "perYear": 32.8,
+     "yearsPos": "5/8"
+    },
+    "long": {
+     "n": 139,
+     "win": 46.8,
+     "avgR": 0.129,
+     "totR": 17.9,
+     "perYear": 20.5,
+     "yearsPos": "4/7"
+    },
+    "short": {
+     "n": 92,
+     "win": 39.1,
+     "avgR": 0.102,
+     "totR": 9.4,
+     "perYear": 13,
+     "yearsPos": "6/8"
+    }
+   },
+   "robustByFilter": {
+    "none": {
+     "combos": 108,
+     "osPositivePct": 96,
+     "osAvgR": 0.211
+    },
+    "ema50": {
+     "combos": 108,
+     "osPositivePct": 100,
+     "osAvgR": 0.234
+    },
+    "tsmom": {
+     "combos": 108,
+     "osPositivePct": 99,
+     "osAvgR": 0.226
+    },
+    "both": {
+     "combos": 108,
+     "osPositivePct": 99,
+     "osAvgR": 0.226
+    }
+   },
+   "robustByTf": {
+    "H4": {
+     "osPositivePct": 97,
+     "osAvgR": 0.197
+    },
+    "H6": {
+     "osPositivePct": 100,
+     "osAvgR": 0.242
+    },
+    "D1": {
+     "osPositivePct": 99,
+     "osAvgR": 0.234
+    }
+   },
+   "top5": [
+    {
+     "tf": "H4",
+     "N": 20,
+     "k": 1.5,
+     "tr": 4,
+     "f": "none",
+     "is": {
+      "n": 162,
+      "win": 61.1,
+      "avgR": 0.312,
+      "totR": 50.5,
+      "perYear": 51,
+      "yearsPos": "3/4"
+     },
+     "os": {
+      "n": 213,
+      "win": 52.1,
+      "avgR": 0.23,
+      "totR": 48.9,
+      "perYear": 54.6,
+      "yearsPos": "3/4"
+     },
+     "all": {
+      "n": 375,
+      "win": 56,
+      "avgR": 0.265,
+      "totR": 99.4,
+      "perYear": 52.7,
+      "yearsPos": "6/8"
+     },
+     "long": {
+      "n": 194,
+      "win": 57.7,
+      "avgR": 0.417,
+      "totR": 81,
+      "perYear": 27.8,
+      "yearsPos": "5/8"
+     },
+     "short": {
+      "n": 181,
+      "win": 54.1,
+      "avgR": 0.102,
+      "totR": 18.4,
+      "perYear": 25.4,
+      "yearsPos": "5/8"
+     }
+    },
+    {
+     "tf": "H4",
+     "N": 20,
+     "k": 1.5,
+     "tr": 3,
+     "f": "none",
+     "is": {
+      "n": 182,
+      "win": 59.3,
+      "avgR": 0.232,
+      "totR": 42.2,
+      "perYear": 57.2,
+      "yearsPos": "3/4"
+     },
+     "os": {
+      "n": 229,
+      "win": 51.5,
+      "avgR": 0.202,
+      "totR": 46.3,
+      "perYear": 58.7,
+      "yearsPos": "4/4"
+     },
+     "all": {
+      "n": 411,
+      "win": 55,
+      "avgR": 0.215,
+      "totR": 88.5,
+      "perYear": 57.8,
+      "yearsPos": "7/8"
+     },
+     "long": {
+      "n": 221,
+      "win": 56.6,
+      "avgR": 0.29,
+      "totR": 64,
+      "perYear": 31.6,
+      "yearsPos": "6/8"
+     },
+     "short": {
+      "n": 190,
+      "win": 53.2,
+      "avgR": 0.129,
+      "totR": 24.5,
+      "perYear": 26.7,
+      "yearsPos": "4/8"
+     }
+    },
+    {
+     "tf": "H4",
+     "N": 80,
+     "k": 1.5,
+     "tr": 4,
+     "f": "none",
+     "is": {
+      "n": 93,
+      "win": 61.3,
+      "avgR": 0.436,
+      "totR": 40.5,
+      "perYear": 29.5,
+      "yearsPos": "3/4"
+     },
+     "os": {
+      "n": 125,
+      "win": 44,
+      "avgR": 0.252,
+      "totR": 31.5,
+      "perYear": 32,
+      "yearsPos": "3/4"
+     },
+     "all": {
+      "n": 218,
+      "win": 51.4,
+      "avgR": 0.33,
+      "totR": 72,
+      "perYear": 30.6,
+      "yearsPos": "6/8"
+     },
+     "long": {
+      "n": 121,
+      "win": 55.4,
+      "avgR": 0.518,
+      "totR": 62.7,
+      "perYear": 17.3,
+      "yearsPos": "6/8"
+     },
+     "short": {
+      "n": 97,
+      "win": 46.4,
+      "avgR": 0.095,
+      "totR": 9.3,
+      "perYear": 13.6,
+      "yearsPos": "4/8"
+     }
+    },
+    {
+     "tf": "H6",
+     "N": 55,
+     "k": 2,
+     "tr": 4,
+     "f": "none",
+     "is": {
+      "n": 57,
+      "win": 63.2,
+      "avgR": 0.677,
+      "totR": 38.6,
+      "perYear": 18.5,
+      "yearsPos": "4/4"
+     },
+     "os": {
+      "n": 89,
+      "win": 52.8,
+      "avgR": 0.369,
+      "totR": 32.9,
+      "perYear": 22.8,
+      "yearsPos": "4/4"
+     },
+     "all": {
+      "n": 146,
+      "win": 56.8,
+      "avgR": 0.49,
+      "totR": 71.5,
+      "perYear": 20.7,
+      "yearsPos": "8/8"
+     },
+     "long": {
+      "n": 80,
+      "win": 56.3,
+      "avgR": 0.664,
+      "totR": 53.2,
+      "perYear": 11.8,
+      "yearsPos": "6/7"
+     },
+     "short": {
+      "n": 66,
+      "win": 57.6,
+      "avgR": 0.278,
+      "totR": 18.3,
+      "perYear": 9.4,
+      "yearsPos": "7/8"
+     }
+    },
+    {
+     "tf": "H4",
+     "N": 20,
+     "k": 1.5,
+     "tr": 4,
+     "f": "ema50",
+     "is": {
+      "n": 131,
+      "win": 58,
+      "avgR": 0.298,
+      "totR": 39,
+      "perYear": 42,
+      "yearsPos": "4/4"
+     },
+     "os": {
+      "n": 164,
+      "win": 51.8,
+      "avgR": 0.346,
+      "totR": 56.7,
+      "perYear": 42.1,
+      "yearsPos": "4/4"
+     },
+     "all": {
+      "n": 295,
+      "win": 54.6,
+      "avgR": 0.324,
+      "totR": 95.7,
+      "perYear": 41.8,
+      "yearsPos": "8/8"
+     },
+     "long": {
+      "n": 158,
+      "win": 57,
+      "avgR": 0.49,
+      "totR": 77.3,
+      "perYear": 23.3,
+      "yearsPos": "5/7"
+     },
+     "short": {
+      "n": 137,
+      "win": 51.8,
+      "avgR": 0.134,
+      "totR": 18.3,
+      "perYear": 19.4,
+      "yearsPos": "5/8"
+     }
+    }
+   ]
+  },
+  "scenarios": {
+   "Thị trường giảm mạnh · SHORT": {
+    "n": 35,
+    "win": 48.6,
+    "avgR": 0.071,
+    "totR": 2.5,
+    "perYear": 5,
+    "yearsPos": "4/7"
+   },
+   "Đi ngang / lẫn lộn · LONG": {
+    "n": 78,
+    "win": 50,
+    "avgR": 0.286,
+    "totR": 22.3,
+    "perYear": 11.4,
+    "yearsPos": "5/8"
+   },
+   "Đi ngang / lẫn lộn · SHORT": {
+    "n": 77,
+    "win": 35.1,
+    "avgR": 0.01,
+    "totR": 0.7,
+    "perYear": 11.2,
+    "yearsPos": "4/7"
+   },
+   "Thị trường giảm mạnh · LONG": {
+    "n": 5,
+    "win": 60,
+    "avgR": 0.388,
+    "totR": 1.9,
+    "perYear": 0.8,
+    "yearsPos": "2/4"
+   },
+   "Thị trường tăng mạnh · LONG": {
+    "n": 68,
+    "win": 50,
+    "avgR": 0.093,
+    "totR": 6.3,
+    "perYear": 10.3,
+    "yearsPos": "2/6"
+   },
+   "Thị trường tăng mạnh · SHORT": {
+    "n": 3,
+    "win": 33.3,
+    "avgR": -0.365,
+    "totR": -1.1,
+    "perYear": 0.8,
+    "yearsPos": "1/3"
+   }
+  },
+  "monteCarlo": {
+   "strategy": {
+    "tf": "H4",
+    "N": 80,
+    "k": 1.5,
+    "tr": 4,
+    "f": "tsmom",
+    "is": {
+     "n": 50,
+     "win": 68,
+     "avgR": 0.62,
+     "totR": 31,
+     "perYear": 16.6,
+     "yearsPos": "3/4"
+    },
+    "os": {
+     "n": 58,
+     "win": 56.9,
+     "avgR": 0.398,
+     "totR": 23.1,
+     "perYear": 14.9,
+     "yearsPos": "4/4"
+    },
+    "all": {
+     "n": 108,
+     "win": 62,
+     "avgR": 0.501,
+     "totR": 54.1,
+     "perYear": 15.5,
+     "yearsPos": "7/8"
+    },
+    "long": {
+     "n": 64,
+     "win": 65.6,
+     "avgR": 0.682,
+     "totR": 43.6,
+     "perYear": 9.6,
+     "yearsPos": "4/6"
+    },
+    "short": {
+     "n": 44,
+     "win": 56.8,
+     "avgR": 0.238,
+     "totR": 10.5,
+     "perYear": 6.3,
+     "yearsPos": "5/8"
+    }
+   },
+   "oneYearFrom20U": {
+    "0.4U": {
+     "tradesPerYear": 16,
+     "ruinPct": 0,
+     "endMedian": 23,
+     "endP5": 19,
+     "endP95": 27.8,
+     "maxDDMedianPct": 5,
+     "worstStreakP95": 5
+    },
+    "1U": {
+     "tradesPerYear": 16,
+     "ruinPct": 0,
+     "endMedian": 27.5,
+     "endP5": 17.4,
+     "endP95": 39.9,
+     "maxDDMedianPct": 12,
+     "worstStreakP95": 5
+    },
+    "2U": {
+     "tradesPerYear": 16,
+     "ruinPct": 0.1,
+     "endMedian": 35.2,
+     "endP5": 15.5,
+     "endP95": 59.2,
+     "maxDDMedianPct": 20,
+     "worstStreakP95": 5
+    },
+    "4U": {
+     "tradesPerYear": 16,
+     "ruinPct": 5.2,
+     "endMedian": 50.3,
+     "endP5": 0,
+     "endP95": 98.9,
+     "maxDDMedianPct": 34,
+     "worstStreakP95": 5
+    }
+   }
+  }
+ },
+ "ETHUSDT": {
+  "info": {
+   "from": "2019-09-15",
+   "to": "2026-12-09",
+   "last": 1510.15
+  },
+  "bias": {
+   "now": -3,
+   "label": "GIẢM",
+   "ret7": -8.3,
+   "ret28": -26.6,
+   "ret84": -37.6,
+   "test": {
+    "7d": {
+     "giảm": {
+      "n": 467,
+      "avgPct": -0.2,
+      "upPct": 49
+     },
+     "lẫn lộn": {
+      "n": 1421,
+      "avgPct": 1.39,
+      "upPct": 53
+     },
+     "tăng": {
+      "n": 664,
+      "avgPct": 1.96,
+      "upPct": 51
+     }
+    },
+    "28d": {
+     "giảm": {
+      "n": 447,
+      "avgPct": 3.94,
+      "upPct": 54
+     },
+     "lẫn lộn": {
+      "n": 1420,
+      "avgPct": 5.23,
+      "upPct": 53
+     },
+     "tăng": {
+      "n": 664,
+      "avgPct": 7.73,
+      "upPct": 57
+     }
+    }
+   }
+  },
+  "trend": {
+   "best": {
+    "tf": "H4",
+    "N": 40,
+    "k": 1.5,
+    "tr": 4,
+    "f": "none",
+    "is": {
+     "n": 138,
+     "win": 62.3,
+     "avgR": 0.301,
+     "totR": 41.5,
+     "perYear": 43.8,
+     "yearsPos": "4/4"
+    },
+    "os": {
+     "n": 168,
+     "win": 57.1,
+     "avgR": 0.315,
+     "totR": 52.9,
+     "perYear": 42.9,
+     "yearsPos": "4/4"
+    },
+    "all": {
+     "n": 306,
+     "win": 59.5,
+     "avgR": 0.309,
+     "totR": 94.4,
+     "perYear": 43,
+     "yearsPos": "8/8"
+    },
+    "long": {
+     "n": 166,
+     "win": 59,
+     "avgR": 0.405,
+     "totR": 67.2,
+     "perYear": 23.6,
+     "yearsPos": "6/8"
+    },
+    "short": {
+     "n": 140,
+     "win": 60,
+     "avgR": 0.194,
+     "totR": 27.2,
+     "perYear": 19.7,
+     "yearsPos": "6/8"
+    }
+   },
+   "bestNeighborhoodOsAvgR": 0.219,
+   "live": {
+    "tf": "H4",
+    "N": 55,
+    "k": 2,
+    "tr": 3,
+    "f": "ema50",
+    "is": {
+     "n": 104,
+     "win": 49,
+     "avgR": 0.137,
+     "totR": 14.2,
+     "perYear": 33.8,
+     "yearsPos": "3/4"
+    },
+    "os": {
+     "n": 131,
+     "win": 43.5,
+     "avgR": 0.022,
+     "totR": 2.9,
+     "perYear": 33.5,
+     "yearsPos": "3/4"
+    },
+    "all": {
+     "n": 235,
+     "win": 46,
+     "avgR": 0.073,
+     "totR": 17.1,
+     "perYear": 33.4,
+     "yearsPos": "6/8"
+    },
+    "long": {
+     "n": 132,
+     "win": 46.2,
+     "avgR": 0.126,
+     "totR": 16.6,
+     "perYear": 19.7,
+     "yearsPos": "2/7"
+    },
+    "short": {
+     "n": 103,
+     "win": 45.6,
+     "avgR": 0.005,
+     "totR": 0.5,
+     "perYear": 14.6,
+     "yearsPos": "5/8"
+    }
+   },
+   "robustByFilter": {
+    "none": {
+     "combos": 108,
+     "osPositivePct": 100,
+     "osAvgR": 0.192
+    },
+    "ema50": {
+     "combos": 108,
+     "osPositivePct": 100,
+     "osAvgR": 0.164
+    },
+    "tsmom": {
+     "combos": 108,
+     "osPositivePct": 98,
+     "osAvgR": 0.177
+    },
+    "both": {
+     "combos": 108,
+     "osPositivePct": 97,
+     "osAvgR": 0.174
+    }
+   },
+   "robustByTf": {
+    "H4": {
+     "osPositivePct": 98,
+     "osAvgR": 0.109
+    },
+    "H6": {
+     "osPositivePct": 99,
+     "osAvgR": 0.13
+    },
+    "D1": {
+     "osPositivePct": 100,
+     "osAvgR": 0.291
+    }
+   },
+   "top5": [
+    {
+     "tf": "H4",
+     "N": 40,
+     "k": 1.5,
+     "tr": 4,
+     "f": "none",
+     "is": {
+      "n": 138,
+      "win": 62.3,
+      "avgR": 0.301,
+      "totR": 41.5,
+      "perYear": 43.8,
+      "yearsPos": "4/4"
+     },
+     "os": {
+      "n": 168,
+      "win": 57.1,
+      "avgR": 0.315,
+      "totR": 52.9,
+      "perYear": 42.9,
+      "yearsPos": "4/4"
+     },
+     "all": {
+      "n": 306,
+      "win": 59.5,
+      "avgR": 0.309,
+      "totR": 94.4,
+      "perYear": 43,
+      "yearsPos": "8/8"
+     },
+     "long": {
+      "n": 166,
+      "win": 59,
+      "avgR": 0.405,
+      "totR": 67.2,
+      "perYear": 23.6,
+      "yearsPos": "6/8"
+     },
+     "short": {
+      "n": 140,
+      "win": 60,
+      "avgR": 0.194,
+      "totR": 27.2,
+      "perYear": 19.7,
+      "yearsPos": "6/8"
+     }
+    },
+    {
+     "tf": "H4",
+     "N": 20,
+     "k": 1.5,
+     "tr": 4,
+     "f": "none",
+     "is": {
+      "n": 172,
+      "win": 54.1,
+      "avgR": 0.238,
+      "totR": 40.9,
+      "perYear": 54.6,
+      "yearsPos": "3/4"
+     },
+     "os": {
+      "n": 216,
+      "win": 52.3,
+      "avgR": 0.264,
+      "totR": 57,
+      "perYear": 55.1,
+      "yearsPos": "4/4"
+     },
+     "all": {
+      "n": 388,
+      "win": 53.1,
+      "avgR": 0.253,
+      "totR": 98,
+      "perYear": 54.5,
+      "yearsPos": "7/8"
+     },
+     "long": {
+      "n": 209,
+      "win": 53.1,
+      "avgR": 0.364,
+      "totR": 76.2,
+      "perYear": 29.7,
+      "yearsPos": "5/8"
+     },
+     "short": {
+      "n": 179,
+      "win": 53.1,
+      "avgR": 0.122,
+      "totR": 21.8,
+      "perYear": 25.1,
+      "yearsPos": "5/8"
+     }
+    },
+    {
+     "tf": "H4",
+     "N": 80,
+     "k": 1.5,
+     "tr": 4,
+     "f": "none",
+     "is": {
+      "n": 106,
+      "win": 61.3,
+      "avgR": 0.355,
+      "totR": 37.6,
+      "perYear": 33.7,
+      "yearsPos": "3/4"
+     },
+     "os": {
+      "n": 130,
+      "win": 52.3,
+      "avgR": 0.222,
+      "totR": 28.9,
+      "perYear": 33.2,
+      "yearsPos": "4/4"
+     },
+     "all": {
+      "n": 236,
+      "win": 56.4,
+      "avgR": 0.282,
+      "totR": 66.5,
+      "perYear": 33.2,
+      "yearsPos": "7/8"
+     },
+     "long": {
+      "n": 133,
+      "win": 54.1,
+      "avgR": 0.357,
+      "totR": 47.4,
+      "perYear": 19.8,
+      "yearsPos": "6/7"
+     },
+     "short": {
+      "n": 103,
+      "win": 59.2,
+      "avgR": 0.185,
+      "totR": 19,
+      "perYear": 14.5,
+      "yearsPos": "6/8"
+     }
+    },
+    {
+     "tf": "H4",
+     "N": 55,
+     "k": 1.5,
+     "tr": 4,
+     "f": "none",
+     "is": {
+      "n": 120,
+      "win": 60,
+      "avgR": 0.31,
+      "totR": 37.2,
+      "perYear": 38.1,
+      "yearsPos": "3/4"
+     },
+     "os": {
+      "n": 148,
+      "win": 53.4,
+      "avgR": 0.243,
+      "totR": 36,
+      "perYear": 37.8,
+      "yearsPos": "3/4"
+     },
+     "all": {
+      "n": 268,
+      "win": 56.3,
+      "avgR": 0.273,
+      "totR": 73.2,
+      "perYear": 37.7,
+      "yearsPos": "6/8"
+     },
+     "long": {
+      "n": 143,
+      "win": 56.6,
+      "avgR": 0.419,
+      "totR": 59.9,
+      "perYear": 20.3,
+      "yearsPos": "7/8"
+     },
+     "short": {
+      "n": 125,
+      "win": 56,
+      "avgR": 0.106,
+      "totR": 13.3,
+      "perYear": 17.6,
+      "yearsPos": "6/8"
+     }
+    },
+    {
+     "tf": "H4",
+     "N": 40,
+     "k": 1.5,
+     "tr": 3,
+     "f": "none",
+     "is": {
+      "n": 152,
+      "win": 59.2,
+      "avgR": 0.24,
+      "totR": 36.5,
+      "perYear": 48.3,
+      "yearsPos": "4/4"
+     },
+     "os": {
+      "n": 181,
+      "win": 56.4,
+      "avgR": 0.244,
+      "totR": 44.1,
+      "perYear": 46.2,
+      "yearsPos": "4/4"
+     },
+     "all": {
+      "n": 333,
+      "win": 57.7,
+      "avgR": 0.242,
+      "totR": 80.6,
+      "perYear": 46.8,
+      "yearsPos": "8/8"
+     },
+     "long": {
+      "n": 187,
+      "win": 56.7,
+      "avgR": 0.273,
+      "totR": 51.1,
+      "perYear": 26.6,
+      "yearsPos": "5/8"
+     },
+     "short": {
+      "n": 146,
+      "win": 58.9,
+      "avgR": 0.202,
+      "totR": 29.5,
+      "perYear": 20.5,
+      "yearsPos": "7/8"
+     }
+    }
+   ]
+  },
+  "scenarios": {
+   "Thị trường giảm mạnh · SHORT": {
+    "n": 46,
+    "win": 54.3,
+    "avgR": 0.129,
+    "totR": 5.9,
+    "perYear": 6.6,
+    "yearsPos": "3/7"
+   },
+   "Đi ngang / lẫn lộn · LONG": {
+    "n": 78,
+    "win": 56.4,
+    "avgR": 0.222,
+    "totR": 17.3,
+    "perYear": 11.4,
+    "yearsPos": "4/7"
+   },
+   "Thị trường tăng mạnh · LONG": {
+    "n": 70,
+    "win": 44.3,
+    "avgR": 0.178,
+    "totR": 12.4,
+    "perYear": 10.6,
+    "yearsPos": "4/6"
+   },
+   "Đi ngang / lẫn lộn · SHORT": {
+    "n": 72,
+    "win": 44.4,
+    "avgR": -0.073,
+    "totR": -5.2,
+    "perYear": 10.7,
+    "yearsPos": "3/7"
+   },
+   "Thị trường tăng mạnh · SHORT": {
+    "n": 3,
+    "win": 66.7,
+    "avgR": 0.852,
+    "totR": 2.6,
+    "perYear": 0.5,
+    "yearsPos": "2/3"
+   },
+   "Thị trường giảm mạnh · LONG": {
+    "n": 2,
+    "win": 100,
+    "avgR": 1.879,
+    "totR": 3.8,
+    "perYear": 0.9,
+    "yearsPos": "2/2"
+   }
+  },
+  "monteCarlo": {
+   "strategy": {
+    "tf": "H6",
+    "N": 20,
+    "k": 1.5,
+    "tr": 4,
+    "f": "tsmom",
+    "is": {
+     "n": 57,
+     "win": 50.9,
+     "avgR": 0.364,
+     "totR": 20.7,
+     "perYear": 18.7,
+     "yearsPos": "4/4"
+    },
+    "os": {
+     "n": 76,
+     "win": 53.9,
+     "avgR": 0.221,
+     "totR": 16.8,
+     "perYear": 19.5,
+     "yearsPos": "4/4"
+    },
+    "all": {
+     "n": 133,
+     "win": 52.6,
+     "avgR": 0.282,
+     "totR": 37.5,
+     "perYear": 19,
+     "yearsPos": "8/8"
+    },
+    "long": {
+     "n": 75,
+     "win": 52,
+     "avgR": 0.426,
+     "totR": 32,
+     "perYear": 11.3,
+     "yearsPos": "5/7"
+    },
+    "short": {
+     "n": 58,
+     "win": 53.4,
+     "avgR": 0.096,
+     "totR": 5.6,
+     "perYear": 8.3,
+     "yearsPos": "5/8"
+    }
+   },
+   "oneYearFrom20U": {
+    "0.4U": {
+     "tradesPerYear": 19,
+     "ruinPct": 0,
+     "endMedian": 21.7,
+     "endP5": 17.4,
+     "endP95": 28.2,
+     "maxDDMedianPct": 8,
+     "worstStreakP95": 6
+    },
+    "1U": {
+     "tradesPerYear": 19,
+     "ruinPct": 0,
+     "endMedian": 24.3,
+     "endP5": 13.6,
+     "endP95": 39.8,
+     "maxDDMedianPct": 18,
+     "worstStreakP95": 6
+    },
+    "2U": {
+     "tradesPerYear": 19,
+     "ruinPct": 2,
+     "endMedian": 28.7,
+     "endP5": 6.7,
+     "endP95": 62,
+     "maxDDMedianPct": 31,
+     "worstStreakP95": 6
+    },
+    "4U": {
+     "tradesPerYear": 19,
+     "ruinPct": 18.3,
+     "endMedian": 35.4,
+     "endP5": 0,
+     "endP95": 101.3,
+     "maxDDMedianPct": 53,
+     "worstStreakP95": 6
+    }
+   }
+  }
+ },
+ "PAXGUSDT": {
+  "info": {
+   "from": "2020-08-28",
+   "to": "2026-12-09",
+   "last": 3798.13
+  },
+  "bias": {
+   "now": -1,
+   "label": "LẪN LỘN",
+   "ret7": 4.5,
+   "ret28": -4.4,
+   "ret84": -11.2,
+   "test": {
+    "7d": {
+     "giảm": {
+      "n": 374,
+      "avgPct": 0.2,
+      "upPct": 59
+     },
+     "lẫn lộn": {
+      "n": 1128,
+      "avgPct": 0.2,
+      "upPct": 53
+     },
+     "tăng": {
+      "n": 702,
+      "avgPct": 0.38,
+      "upPct": 58
+     }
+    },
+    "28d": {
+     "giảm": {
+      "n": 358,
+      "avgPct": 0.58,
+      "upPct": 57
+     },
+     "lẫn lộn": {
+      "n": 1123,
+      "avgPct": 0.82,
+      "upPct": 54
+     },
+     "tăng": {
+      "n": 702,
+      "avgPct": 1.55,
+      "upPct": 63
+     }
+    }
+   }
+  },
+  "trend": {
+   "best": {
+    "tf": "H4",
+    "N": 40,
+    "k": 3,
+    "tr": 3,
+    "f": "ema50",
+    "is": {
+     "n": 57,
+     "win": 42.1,
+     "avgR": -0.032,
+     "totR": -1.8,
+     "perYear": 26.8,
+     "yearsPos": "2/3"
+    },
+    "os": {
+     "n": 137,
+     "win": 41.6,
+     "avgR": 0.049,
+     "totR": 6.7,
+     "perYear": 35.2,
+     "yearsPos": "2/4"
+    },
+    "all": {
+     "n": 194,
+     "win": 41.8,
+     "avgR": 0.025,
+     "totR": 4.9,
+     "perYear": 31.9,
+     "yearsPos": "4/7"
+    },
+    "long": {
+     "n": 116,
+     "win": 45.7,
+     "avgR": 0.089,
+     "totR": 10.4,
+     "perYear": 20,
+     "yearsPos": "5/7"
+    },
+    "short": {
+     "n": 78,
+     "win": 35.9,
+     "avgR": -0.071,
+     "totR": -5.5,
+     "perYear": 12.8,
+     "yearsPos": "1/7"
+    }
+   },
+   "bestNeighborhoodOsAvgR": 0.073,
+   "live": {
+    "tf": "H4",
+    "N": 55,
+    "k": 2,
+    "tr": 3,
+    "f": "ema50",
+    "is": {
+     "n": 58,
+     "win": 43.1,
+     "avgR": -0.218,
+     "totR": -12.7,
+     "perYear": 27.3,
+     "yearsPos": "1/3"
+    },
+    "os": {
+     "n": 130,
+     "win": 54.6,
+     "avgR": 0.08,
+     "totR": 10.3,
+     "perYear": 33.4,
+     "yearsPos": "2/4"
+    },
+    "all": {
+     "n": 188,
+     "win": 51.1,
+     "avgR": -0.012,
+     "totR": -2.3,
+     "perYear": 30.9,
+     "yearsPos": "3/7"
+    },
+    "long": {
+     "n": 114,
+     "win": 57,
+     "avgR": 0.095,
+     "totR": 10.9,
+     "perYear": 20.1,
+     "yearsPos": "3/7"
+    },
+    "short": {
+     "n": 74,
+     "win": 41.9,
+     "avgR": -0.178,
+     "totR": -13.2,
+     "perYear": 12.2,
+     "yearsPos": "1/7"
+    }
+   },
+   "robustByFilter": {
+    "none": {
+     "combos": 108,
+     "osPositivePct": 100,
+     "osAvgR": 0.273
+    },
+    "ema50": {
+     "combos": 108,
+     "osPositivePct": 100,
+     "osAvgR": 0.279
+    },
+    "tsmom": {
+     "combos": 108,
+     "osPositivePct": 100,
+     "osAvgR": 0.35
+    },
+    "both": {
+     "combos": 108,
+     "osPositivePct": 100,
+     "osAvgR": 0.351
+    }
+   },
+   "robustByTf": {
+    "H4": {
+     "osPositivePct": 100,
+     "osAvgR": 0.11
+    },
+    "H6": {
+     "osPositivePct": 100,
+     "osAvgR": 0.216
+    },
+    "D1": {
+     "osPositivePct": 100,
+     "osAvgR": 0.614
+    }
+   },
+   "top5": [
+    {
+     "tf": "H4",
+     "N": 40,
+     "k": 3,
+     "tr": 3,
+     "f": "ema50",
+     "is": {
+      "n": 57,
+      "win": 42.1,
+      "avgR": -0.032,
+      "totR": -1.8,
+      "perYear": 26.8,
+      "yearsPos": "2/3"
+     },
+     "os": {
+      "n": 137,
+      "win": 41.6,
+      "avgR": 0.049,
+      "totR": 6.7,
+      "perYear": 35.2,
+      "yearsPos": "2/4"
+     },
+     "all": {
+      "n": 194,
+      "win": 41.8,
+      "avgR": 0.025,
+      "totR": 4.9,
+      "perYear": 31.9,
+      "yearsPos": "4/7"
+     },
+     "long": {
+      "n": 116,
+      "win": 45.7,
+      "avgR": 0.089,
+      "totR": 10.4,
+      "perYear": 20,
+      "yearsPos": "5/7"
+     },
+     "short": {
+      "n": 78,
+      "win": 35.9,
+      "avgR": -0.071,
+      "totR": -5.5,
+      "perYear": 12.8,
+      "yearsPos": "1/7"
+     }
+    },
+    {
+     "tf": "H4",
+     "N": 20,
+     "k": 3,
+     "tr": 3,
+     "f": "ema50",
+     "is": {
+      "n": 74,
+      "win": 37.8,
+      "avgR": -0.052,
+      "totR": -3.9,
+      "perYear": 34.2,
+      "yearsPos": "2/3"
+     },
+     "os": {
+      "n": 165,
+      "win": 43.6,
+      "avgR": 0.07,
+      "totR": 11.5,
+      "perYear": 42.4,
+      "yearsPos": "2/4"
+     },
+     "all": {
+      "n": 239,
+      "win": 41.8,
+      "avgR": 0.032,
+      "totR": 7.6,
+      "perYear": 39.3,
+      "yearsPos": "4/7"
+     },
+     "long": {
+      "n": 135,
+      "win": 46.7,
+      "avgR": 0.127,
+      "totR": 17.1,
+      "perYear": 22.4,
+      "yearsPos": "5/7"
+     },
+     "short": {
+      "n": 104,
+      "win": 35.6,
+      "avgR": -0.091,
+      "totR": -9.5,
+      "perYear": 17.1,
+      "yearsPos": "1/7"
+     }
+    },
+    {
+     "tf": "D1",
+     "N": 20,
+     "k": 3,
+     "tr": 3,
+     "f": "tsmom",
+     "is": {
+      "n": 16,
+      "win": 31.3,
+      "avgR": -0.181,
+      "totR": -2.9,
+      "perYear": 9.9,
+      "yearsPos": "1/2"
+     },
+     "os": {
+      "n": 27,
+      "win": 63,
+      "avgR": 0.636,
+      "totR": 17.2,
+      "perYear": 7.3,
+      "yearsPos": "4/4"
+     },
+     "all": {
+      "n": 43,
+      "win": 51.2,
+      "avgR": 0.332,
+      "totR": 14.3,
+      "perYear": 7.7,
+      "yearsPos": "5/6"
+     },
+     "long": {
+      "n": 29,
+      "win": 51.7,
+      "avgR": 0.476,
+      "totR": 13.8,
+      "perYear": 5.5,
+      "yearsPos": "5/6"
+     },
+     "short": {
+      "n": 14,
+      "win": 50,
+      "avgR": 0.033,
+      "totR": 0.5,
+      "perYear": 2.5,
+      "yearsPos": "2/4"
+     }
+    },
+    {
+     "tf": "D1",
+     "N": 20,
+     "k": 3,
+     "tr": 3,
+     "f": "both",
+     "is": {
+      "n": 16,
+      "win": 31.3,
+      "avgR": -0.181,
+      "totR": -2.9,
+      "perYear": 9.9,
+      "yearsPos": "1/2"
+     },
+     "os": {
+      "n": 27,
+      "win": 63,
+      "avgR": 0.636,
+      "totR": 17.2,
+      "perYear": 7.3,
+      "yearsPos": "4/4"
+     },
+     "all": {
+      "n": 43,
+      "win": 51.2,
+      "avgR": 0.332,
+      "totR": 14.3,
+      "perYear": 7.7,
+      "yearsPos": "5/6"
+     },
+     "long": {
+      "n": 29,
+      "win": 51.7,
+      "avgR": 0.476,
+      "totR": 13.8,
+      "perYear": 5.5,
+      "yearsPos": "5/6"
+     },
+     "short": {
+      "n": 14,
+      "win": 50,
+      "avgR": 0.033,
+      "totR": 0.5,
+      "perYear": 2.5,
+      "yearsPos": "2/4"
+     }
+    },
+    {
+     "tf": "D1",
+     "N": 20,
+     "k": 2,
+     "tr": 3,
+     "f": "none",
+     "is": {
+      "n": 20,
+      "win": 45,
+      "avgR": -0.152,
+      "totR": -3,
+      "perYear": 12.4,
+      "yearsPos": "1/2"
+     },
+     "os": {
+      "n": 31,
+      "win": 67.7,
+      "avgR": 0.751,
+      "totR": 23.3,
+      "perYear": 8.4,
+      "yearsPos": "4/4"
+     },
+     "all": {
+      "n": 51,
+      "win": 58.8,
+      "avgR": 0.397,
+      "totR": 20.2,
+      "perYear": 9.1,
+      "yearsPos": "5/6"
+     },
+     "long": {
+      "n": 34,
+      "win": 58.8,
+      "avgR": 0.573,
+      "totR": 19.5,
+      "perYear": 6.5,
+      "yearsPos": "3/6"
+     },
+     "short": {
+      "n": 17,
+      "win": 58.8,
+      "avgR": 0.044,
+      "totR": 0.7,
+      "perYear": 3,
+      "yearsPos": "3/4"
+     }
+    }
+   ]
+  },
+  "scenarios": {
+   "Thị trường giảm mạnh · SHORT": {
+    "n": 40,
+    "win": 40,
+    "avgR": -0.217,
+    "totR": -8.7,
+    "perYear": 6.7,
+    "yearsPos": "1/7"
+   },
+   "Đi ngang / lẫn lộn · LONG": {
+    "n": 53,
+    "win": 47.2,
+    "avgR": -0.094,
+    "totR": -5,
+    "perYear": 8.8,
+    "yearsPos": "3/7"
+   },
+   "Thị trường tăng mạnh · LONG": {
+    "n": 75,
+    "win": 58.7,
+    "avgR": 0.167,
+    "totR": 12.5,
+    "perYear": 14.5,
+    "yearsPos": "4/7"
+   },
+   "Thị trường tăng mạnh · SHORT": {
+    "n": 5,
+    "win": 60,
+    "avgR": 0.339,
+    "totR": 1.7,
+    "perYear": 1,
+    "yearsPos": "2/4"
+   },
+   "Đi ngang / lẫn lộn · SHORT": {
+    "n": 45,
+    "win": 46.7,
+    "avgR": -0.124,
+    "totR": -5.6,
+    "perYear": 7.9,
+    "yearsPos": "2/6"
+   },
+   "Thị trường giảm mạnh · LONG": {
+    "n": 2,
+    "win": 50,
+    "avgR": -0.073,
+    "totR": -0.1,
+    "perYear": 1.9,
+    "yearsPos": "1/2"
+   }
+  },
+  "monteCarlo": {
+   "strategy": {
+    "tf": "D1",
+    "N": 40,
+    "k": 1.5,
+    "tr": 3,
+    "f": "tsmom",
+    "is": {
+     "n": 11,
+     "win": 63.6,
+     "avgR": 0.031,
+     "totR": 0.3,
+     "perYear": 7,
+     "yearsPos": "2/2"
+    },
+    "os": {
+     "n": 24,
+     "win": 70.8,
+     "avgR": 1.094,
+     "totR": 26.3,
+     "perYear": 7.4,
+     "yearsPos": "3/4"
+    },
+    "all": {
+     "n": 35,
+     "win": 68.6,
+     "avgR": 0.76,
+     "totR": 26.6,
+     "perYear": 6.3,
+     "yearsPos": "5/6"
+    },
+    "long": {
+     "n": 22,
+     "win": 77.3,
+     "avgR": 1.305,
+     "totR": 28.7,
+     "perYear": 4.2,
+     "yearsPos": "5/6"
+    },
+    "short": {
+     "n": 13,
+     "win": 53.8,
+     "avgR": -0.163,
+     "totR": -2.1,
+     "perYear": 2.5,
+     "yearsPos": "1/4"
+    }
+   },
+   "oneYearFrom20U": {
+    "0.4U": {
+     "tradesPerYear": 6,
+     "ruinPct": 0,
+     "endMedian": 21.2,
+     "endP5": 19.1,
+     "endP95": 26.5,
+     "maxDDMedianPct": 2,
+     "worstStreakP95": 3
+    },
+    "1U": {
+     "tradesPerYear": 6,
+     "ruinPct": 0,
+     "endMedian": 23,
+     "endP5": 17.9,
+     "endP95": 36.6,
+     "maxDDMedianPct": 5,
+     "worstStreakP95": 3
+    },
+    "2U": {
+     "tradesPerYear": 6,
+     "ruinPct": 0,
+     "endMedian": 26,
+     "endP5": 15.5,
+     "endP95": 53.2,
+     "maxDDMedianPct": 10,
+     "worstStreakP95": 3
+    },
+    "4U": {
+     "tradesPerYear": 6,
+     "ruinPct": 0.3,
+     "endMedian": 32.1,
+     "endP5": 11.5,
+     "endP95": 84.6,
+     "maxDDMedianPct": 21,
+     "worstStreakP95": 3
+    }
+   }
+  }
+ }
+}
