@@ -25,7 +25,7 @@ const envFile = [path.join(process.cwd(), '.env'), path.join(DIR, '..', 'executo
 if (envFile) for (const line of fs.readFileSync(envFile, 'utf8').split(/\r?\n/)) { const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/); if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '') }
 const E = process.env;
 const MODE = (E.MODE || 'paper').toLowerCase();
-const BASE = MODE === 'live' ? 'https://fapi.binance.com' : (E.TESTNET_URL || 'https://testnet.binancefuture.com');
+const BASE = MODE === 'live' ? 'https://fapi.binance.com' : (E.TESTNET_URL || 'https://demo-fapi.binance.com');
 const KEY = E.BINANCE_KEY || '', SECRET = E.BINANCE_SECRET || '';
 const RISK_U = +(E.RISK_U || 2), LEV = +(E.LEV || 100), MAX_POS = +(E.MAX_POS || 2), DAILY_LOSS_U = +(E.DAILY_LOSS_U || 3 * RISK_U);
 const SYMBOLS = (E.SYMBOLS || 'BTCUSDT,ETHUSDT').split(',').map(s => s.trim());
@@ -47,7 +47,7 @@ function log(...a) { const line = new Date().toISOString().slice(0, 19) + ' ' + 
 // ---------- Telegram ----------
 async function tg(text) {
   if (!TG_TOKEN || !TG_CHAT) return log('[TG]', text.replace(/<[^>]+>/g, ''));
-  try { await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: TG_CHAT, text, parse_mode: 'HTML', disable_web_page_preview: true }) }) } catch (e) { log('TG lỗi', e.message) }
+  try { const r = await (await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: TG_CHAT, text, parse_mode: 'HTML', disable_web_page_preview: true }) })).json(); if (!r.ok) log('TG lỗi gửi:', r.error_code, r.description) } catch (e) { log('TG lỗi', e.message) }
 }
 async function alertOnce(key, text, everyMin = 60) { const t = st.alerts[key] || 0; if (now() - t < everyMin * 60e3) return; st.alerts[key] = now(); await tg('⚠️ ' + text) }
 
@@ -213,8 +213,9 @@ async function commands() {
   if (!TG_TOKEN) return;
   try {
     const j = await (await fetch(`https://api.telegram.org/bot${TG_TOKEN}/getUpdates?offset=${st.tgOffset}&timeout=0`, { signal: AbortSignal.timeout(8000) })).json();
+    if (!j.ok) { log('TG getUpdates lỗi:', j.error_code, j.description); return }
     for (const u of j.result || []) {
-      st.tgOffset = u.update_id + 1; const m = u.message; if (!m || String(m.chat.id) !== TG_CHAT) continue;
+      st.tgOffset = u.update_id + 1; const m = u.message; if (!m) continue; if (String(m.chat.id) !== TG_CHAT) { log('Bỏ tin từ chat lạ', m.chat.id); continue }
       const c = (m.text || '').trim().toLowerCase();
       if (c.startsWith('/bat')) await setEnabled(true, 'Telegram');
       else if (c.startsWith('/tat')) await setEnabled(false, 'Telegram');
