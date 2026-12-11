@@ -49,136 +49,341 @@
   "B": {
    "name": "+ nến từ chối (râu ≥ 50%), TP 1R",
    "taker": {
-    "n": 0
+    "n": 5235,
+    "perYear": 739,
+    "win": 47.5,
+    "avgR": -0.249,
+    "yearsPos": "0/8"
    },
    "maker": {
-    "n": 0
+    "n": 5235,
+    "perYear": 739,
+    "win": 47.6,
+    "avgR": -0.116,
+    "yearsPos": "1/8"
    },
    "gross": {
-    "n": 0
+    "n": 5235,
+    "perYear": 739,
+    "win": 47.7,
+    "avgR": -0.049,
+    "yearsPos": "2/8"
    },
    "osTaker": {
-    "n": 0
+    "n": 2885,
+    "perYear": 732,
+    "win": 47.3,
+    "avgR": -0.285,
+    "yearsPos": "0/4"
    },
    "osMaker": {
-    "n": 0
+    "n": 2885,
+    "perYear": 732,
+    "win": 47.5,
+    "avgR": -0.128,
+    "yearsPos": "0/4"
    },
    "isMaker": {
-    "n": 0
+    "n": 2350,
+    "perYear": 748,
+    "win": 47.7,
+    "avgR": -0.101,
+    "yearsPos": "1/4"
    },
-   "slMedPct": 0
+   "slMedPct": 0.71
   },
   "C": {
    "name": "+ thị trường đi ngang (ADX H4 < 20), TP 1.5R",
    "taker": {
-    "n": 0
+    "n": 1543,
+    "perYear": 219,
+    "win": 38.8,
+    "avgR": -0.252,
+    "yearsPos": "0/8"
    },
    "maker": {
-    "n": 0
+    "n": 1543,
+    "perYear": 219,
+    "win": 39.1,
+    "avgR": -0.108,
+    "yearsPos": "0/8"
    },
    "gross": {
-    "n": 0
+    "n": 1543,
+    "perYear": 219,
+    "win": 39.2,
+    "avgR": -0.037,
+    "yearsPos": "0/8"
    },
    "osTaker": {
-    "n": 0
+    "n": 835,
+    "perYear": 217,
+    "win": 38.6,
+    "avgR": -0.291,
+    "yearsPos": "0/4"
    },
    "osMaker": {
-    "n": 0
+    "n": 835,
+    "perYear": 217,
+    "win": 38.9,
+    "avgR": -0.123,
+    "yearsPos": "0/4"
    },
    "isMaker": {
-    "n": 0
+    "n": 708,
+    "perYear": 228,
+    "win": 39.3,
+    "avgR": -0.091,
+    "yearsPos": "0/4"
    },
-   "slMedPct": 0
+   "slMedPct": 0.65
   },
   "D": {
    "name": "+ chỉ thuận D1 (mua hỗ trợ khi tăng, bán kháng cự khi giảm), TP 1.5R",
    "taker": {
-    "n": 0
+    "n": 2703,
+    "perYear": 382,
+    "win": 38.4,
+    "avgR": -0.253,
+    "yearsPos": "0/8"
    },
    "maker": {
-    "n": 0
+    "n": 2703,
+    "perYear": 382,
+    "win": 38.6,
+    "avgR": -0.119,
+    "yearsPos": "0/8"
    },
    "gross": {
-    "n": 0
+    "n": 2703,
+    "perYear": 382,
+    "win": 38.7,
+    "avgR": -0.052,
+    "yearsPos": "2/8"
    },
    "osTaker": {
-    "n": 0
+    "n": 1479,
+    "perYear": 375,
+    "win": 38.7,
+    "avgR": -0.276,
+    "yearsPos": "0/4"
    },
    "osMaker": {
-    "n": 0
+    "n": 1479,
+    "perYear": 375,
+    "win": 38.9,
+    "avgR": -0.12,
+    "yearsPos": "0/4"
    },
    "isMaker": {
-    "n": 0
+    "n": 1224,
+    "perYear": 390,
+    "win": 38.2,
+    "avgR": -0.118,
+    "yearsPos": "0/4"
    },
-   "slMedPct": 0
+   "slMedPct": 0.7
   },
   "E": {
    "name": "Đi ngang + thuận D1, TP 1.5R",
    "taker": {
-    "n": 0
+    "n": 970,
+    "perYear": 138,
+    "win": 35.9,
+    "avgR": -0.329,
+    "yearsPos": "0/8"
    },
    "maker": {
-    "n": 0
+    "n": 970,
+    "perYear": 138,
+    "win": 35.9,
+    "avgR": -0.182,
+    "yearsPos": "0/8"
    },
    "gross": {
-    "n": 0
+    "n": 970,
+    "perYear": 138,
+    "win": 36,
+    "avgR": -0.108,
+    "yearsPos": "0/8"
    },
    "osTaker": {
-    "n": 0
+    "n": 520,
+    "perYear": 135,
+    "win": 34.8,
+    "avgR": -0.391,
+    "yearsPos": "0/4"
    },
    "osMaker": {
-    "n": 0
+    "n": 520,
+    "perYear": 135,
+    "win": 34.8,
+    "avgR": -0.221,
+    "yearsPos": "0/4"
    },
    "isMaker": {
-    "n": 0
+    "n": 450,
+    "perYear": 146,
+    "win": 37.1,
+    "avgR": -0.137,
+    "yearsPos": "0/4"
    },
-   "slMedPct": 0
+   "slMedPct": 0.63
   },
   "F": {
    "name": "Đi ngang, TP = vùng đối diện (tối thiểu 1R)",
    "taker": {
-    "n": 0
+    "n": 717,
+    "perYear": 102,
+    "win": 36.8,
+    "avgR": -0.271,
+    "yearsPos": "0/8"
    },
    "maker": {
-    "n": 0
+    "n": 717,
+    "perYear": 102,
+    "win": 37,
+    "avgR": -0.108,
+    "yearsPos": "3/8"
    },
    "gross": {
-    "n": 0
+    "n": 717,
+    "perYear": 102,
+    "win": 37.1,
+    "avgR": -0.026,
+    "yearsPos": "4/8"
    },
    "osTaker": {
-    "n": 0
+    "n": 395,
+    "perYear": 103,
+    "win": 37.7,
+    "avgR": -0.269,
+    "yearsPos": "0/4"
    },
    "osMaker": {
-    "n": 0
+    "n": 395,
+    "perYear": 103,
+    "win": 38,
+    "avgR": -0.079,
+    "yearsPos": "1/4"
    },
    "isMaker": {
-    "n": 0
+    "n": 322,
+    "perYear": 105,
+    "win": 35.7,
+    "avgR": -0.143,
+    "yearsPos": "2/4"
    },
-   "slMedPct": 0
+   "slMedPct": 0.55
   },
   "G": {
    "name": "Chỉ vùng H4 mạnh (≥2 lần chạm), thuận D1, TP 2R",
    "taker": {
-    "n": 0
+    "n": 1054,
+    "perYear": 149,
+    "win": 32.8,
+    "avgR": -0.267,
+    "yearsPos": "0/8"
    },
    "maker": {
-    "n": 0
+    "n": 1054,
+    "perYear": 149,
+    "win": 33.1,
+    "avgR": -0.135,
+    "yearsPos": "1/8"
    },
    "gross": {
-    "n": 0
+    "n": 1054,
+    "perYear": 149,
+    "win": 33.2,
+    "avgR": -0.069,
+    "yearsPos": "1/8"
    },
    "osTaker": {
-    "n": 0
+    "n": 582,
+    "perYear": 148,
+    "win": 32.5,
+    "avgR": -0.294,
+    "yearsPos": "0/4"
    },
    "osMaker": {
-    "n": 0
+    "n": 582,
+    "perYear": 148,
+    "win": 33,
+    "avgR": -0.145,
+    "yearsPos": "1/4"
    },
    "isMaker": {
-    "n": 0
+    "n": 472,
+    "perYear": 151,
+    "win": 33.3,
+    "avgR": -0.123,
+    "yearsPos": "0/4"
    },
-   "slMedPct": 0
+   "slMedPct": 0.71
   },
-  "touch": {}
+  "touch": {
+   "H4 tất cả": {
+    "n": 1708,
+    "quay đầu": 744,
+    "đi ngang": 72,
+    "phá": 892
+   },
+   "H4 · thuận D1": {
+    "n": 784,
+    "quay đầu": 366,
+    "đi ngang": 42,
+    "phá": 376
+   },
+   "H4 · thị trường có xu hướng": {
+    "n": 1071,
+    "quay đầu": 496,
+    "đi ngang": 45,
+    "phá": 530
+   },
+   "H1 tất cả": {
+    "n": 6890,
+    "quay đầu": 3097,
+    "đi ngang": 400,
+    "phá": 3393
+   },
+   "H1 · thuận D1": {
+    "n": 3426,
+    "quay đầu": 1613,
+    "đi ngang": 219,
+    "phá": 1594
+   },
+   "H1 · thị trường có xu hướng": {
+    "n": 4616,
+    "quay đầu": 2119,
+    "đi ngang": 275,
+    "phá": 2222
+   },
+   "H4 · ngược D1": {
+    "n": 924,
+    "quay đầu": 378,
+    "đi ngang": 30,
+    "phá": 516
+   },
+   "H1 · ngược D1": {
+    "n": 3464,
+    "quay đầu": 1484,
+    "đi ngang": 181,
+    "phá": 1799
+   },
+   "H1 · thị trường đi ngang": {
+    "n": 2274,
+    "quay đầu": 978,
+    "đi ngang": 125,
+    "phá": 1171
+   },
+   "H4 · thị trường đi ngang": {
+    "n": 637,
+    "quay đầu": 248,
+    "đi ngang": 27,
+    "phá": 362
+   }
+  }
  },
  "ETHUSDT": {
   "A": {
@@ -230,136 +435,341 @@
   "B": {
    "name": "+ nến từ chối (râu ≥ 50%), TP 1R",
    "taker": {
-    "n": 0
+    "n": 5223,
+    "perYear": 737,
+    "win": 47.6,
+    "avgR": -0.204,
+    "yearsPos": "0/8"
    },
    "maker": {
-    "n": 0
+    "n": 5223,
+    "perYear": 737,
+    "win": 47.7,
+    "avgR": -0.099,
+    "yearsPos": "0/8"
    },
    "gross": {
-    "n": 0
+    "n": 5223,
+    "perYear": 737,
+    "win": 47.7,
+    "avgR": -0.046,
+    "yearsPos": "2/8"
    },
    "osTaker": {
-    "n": 0
+    "n": 2938,
+    "perYear": 745,
+    "win": 47.9,
+    "avgR": -0.226,
+    "yearsPos": "0/4"
    },
    "osMaker": {
-    "n": 0
+    "n": 2938,
+    "perYear": 745,
+    "win": 47.9,
+    "avgR": -0.103,
+    "yearsPos": "0/4"
    },
    "isMaker": {
-    "n": 0
+    "n": 2285,
+    "perYear": 728,
+    "win": 47.4,
+    "avgR": -0.093,
+    "yearsPos": "0/4"
    },
-   "slMedPct": 0
+   "slMedPct": 0.9
   },
   "C": {
    "name": "+ thị trường đi ngang (ADX H4 < 20), TP 1.5R",
    "taker": {
-    "n": 0
+    "n": 1739,
+    "perYear": 246,
+    "win": 39.7,
+    "avgR": -0.192,
+    "yearsPos": "1/8"
    },
    "maker": {
-    "n": 0
+    "n": 1739,
+    "perYear": 246,
+    "win": 39.9,
+    "avgR": -0.076,
+    "yearsPos": "2/8"
    },
    "gross": {
-    "n": 0
+    "n": 1739,
+    "perYear": 246,
+    "win": 39.9,
+    "avgR": -0.017,
+    "yearsPos": "3/8"
    },
    "osTaker": {
-    "n": 0
+    "n": 1030,
+    "perYear": 263,
+    "win": 39,
+    "avgR": -0.234,
+    "yearsPos": "0/4"
    },
    "osMaker": {
-    "n": 0
+    "n": 1030,
+    "perYear": 263,
+    "win": 39.2,
+    "avgR": -0.101,
+    "yearsPos": "0/4"
    },
    "isMaker": {
-    "n": 0
+    "n": 709,
+    "perYear": 226,
+    "win": 40.8,
+    "avgR": -0.04,
+    "yearsPos": "2/4"
    },
-   "slMedPct": 0
+   "slMedPct": 0.8
   },
   "D": {
    "name": "+ chỉ thuận D1 (mua hỗ trợ khi tăng, bán kháng cự khi giảm), TP 1.5R",
    "taker": {
-    "n": 0
+    "n": 2603,
+    "perYear": 368,
+    "win": 39.9,
+    "avgR": -0.172,
+    "yearsPos": "0/8"
    },
    "maker": {
-    "n": 0
+    "n": 2603,
+    "perYear": 368,
+    "win": 40,
+    "avgR": -0.067,
+    "yearsPos": "2/8"
    },
    "gross": {
-    "n": 0
+    "n": 2603,
+    "perYear": 368,
+    "win": 40,
+    "avgR": -0.015,
+    "yearsPos": "3/8"
    },
    "osTaker": {
-    "n": 0
+    "n": 1489,
+    "perYear": 378,
+    "win": 39.8,
+    "avgR": -0.194,
+    "yearsPos": "0/4"
    },
    "osMaker": {
-    "n": 0
+    "n": 1489,
+    "perYear": 378,
+    "win": 40,
+    "avgR": -0.074,
+    "yearsPos": "0/4"
    },
    "isMaker": {
-    "n": 0
+    "n": 1114,
+    "perYear": 355,
+    "win": 40.1,
+    "avgR": -0.059,
+    "yearsPos": "2/4"
    },
-   "slMedPct": 0
+   "slMedPct": 0.91
   },
   "E": {
    "name": "Đi ngang + thuận D1, TP 1.5R",
    "taker": {
-    "n": 0
+    "n": 1054,
+    "perYear": 149,
+    "win": 40.4,
+    "avgR": -0.179,
+    "yearsPos": "2/8"
    },
    "maker": {
-    "n": 0
+    "n": 1054,
+    "perYear": 149,
+    "win": 40.6,
+    "avgR": -0.063,
+    "yearsPos": "2/8"
    },
    "gross": {
-    "n": 0
+    "n": 1054,
+    "perYear": 149,
+    "win": 40.6,
+    "avgR": -0.005,
+    "yearsPos": "4/8"
    },
    "osTaker": {
-    "n": 0
+    "n": 613,
+    "perYear": 157,
+    "win": 39.6,
+    "avgR": -0.222,
+    "yearsPos": "0/4"
    },
    "osMaker": {
-    "n": 0
+    "n": 613,
+    "perYear": 157,
+    "win": 39.8,
+    "avgR": -0.091,
+    "yearsPos": "0/4"
    },
    "isMaker": {
-    "n": 0
+    "n": 441,
+    "perYear": 141,
+    "win": 41.7,
+    "avgR": -0.024,
+    "yearsPos": "2/4"
    },
-   "slMedPct": 0
+   "slMedPct": 0.8
   },
   "F": {
    "name": "Đi ngang, TP = vùng đối diện (tối thiểu 1R)",
    "taker": {
-    "n": 0
+    "n": 834,
+    "perYear": 118,
+    "win": 35.5,
+    "avgR": -0.227,
+    "yearsPos": "1/8"
    },
    "maker": {
-    "n": 0
+    "n": 834,
+    "perYear": 118,
+    "win": 35.7,
+    "avgR": -0.093,
+    "yearsPos": "4/8"
    },
    "gross": {
-    "n": 0
+    "n": 834,
+    "perYear": 118,
+    "win": 35.7,
+    "avgR": -0.026,
+    "yearsPos": "4/8"
    },
    "osTaker": {
-    "n": 0
+    "n": 491,
+    "perYear": 126,
+    "win": 33.8,
+    "avgR": -0.31,
+    "yearsPos": "0/4"
    },
    "osMaker": {
-    "n": 0
+    "n": 491,
+    "perYear": 126,
+    "win": 34.2,
+    "avgR": -0.155,
+    "yearsPos": "1/4"
    },
    "isMaker": {
-    "n": 0
+    "n": 343,
+    "perYear": 110,
+    "win": 37.9,
+    "avgR": -0.005,
+    "yearsPos": "3/4"
    },
-   "slMedPct": 0
+   "slMedPct": 0.69
   },
   "G": {
    "name": "Chỉ vùng H4 mạnh (≥2 lần chạm), thuận D1, TP 2R",
    "taker": {
-    "n": 0
+    "n": 944,
+    "perYear": 134,
+    "win": 34.6,
+    "avgR": -0.168,
+    "yearsPos": "1/8"
    },
    "maker": {
-    "n": 0
+    "n": 944,
+    "perYear": 134,
+    "win": 34.7,
+    "avgR": -0.062,
+    "yearsPos": "3/8"
    },
    "gross": {
-    "n": 0
+    "n": 944,
+    "perYear": 134,
+    "win": 34.7,
+    "avgR": -0.008,
+    "yearsPos": "5/8"
    },
    "osTaker": {
-    "n": 0
+    "n": 561,
+    "perYear": 143,
+    "win": 35.1,
+    "avgR": -0.177,
+    "yearsPos": "0/4"
    },
    "osMaker": {
-    "n": 0
+    "n": 561,
+    "perYear": 143,
+    "win": 35.1,
+    "avgR": -0.059,
+    "yearsPos": "1/4"
    },
    "isMaker": {
-    "n": 0
+    "n": 383,
+    "perYear": 122,
+    "win": 34.2,
+    "avgR": -0.065,
+    "yearsPos": "2/4"
    },
-   "slMedPct": 0
+   "slMedPct": 0.87
   },
-  "touch": {}
+  "touch": {
+   "H4 tất cả": {
+    "n": 1671,
+    "quay đầu": 680,
+    "đi ngang": 86,
+    "phá": 905
+   },
+   "H4 · ngược D1": {
+    "n": 923,
+    "quay đầu": 355,
+    "đi ngang": 51,
+    "phá": 517
+   },
+   "H4 · thị trường đi ngang": {
+    "n": 702,
+    "quay đầu": 265,
+    "đi ngang": 35,
+    "phá": 402
+   },
+   "H1 tất cả": {
+    "n": 6739,
+    "quay đầu": 2904,
+    "đi ngang": 350,
+    "phá": 3485
+   },
+   "H1 · thuận D1": {
+    "n": 3310,
+    "quay đầu": 1481,
+    "đi ngang": 190,
+    "phá": 1639
+   },
+   "H1 · thị trường đi ngang": {
+    "n": 2419,
+    "quay đầu": 1023,
+    "đi ngang": 108,
+    "phá": 1288
+   },
+   "H1 · ngược D1": {
+    "n": 3429,
+    "quay đầu": 1423,
+    "đi ngang": 160,
+    "phá": 1846
+   },
+   "H4 · thuận D1": {
+    "n": 748,
+    "quay đầu": 325,
+    "đi ngang": 35,
+    "phá": 388
+   },
+   "H4 · thị trường có xu hướng": {
+    "n": 969,
+    "quay đầu": 415,
+    "đi ngang": 51,
+    "phá": 503
+   },
+   "H1 · thị trường có xu hướng": {
+    "n": 4320,
+    "quay đầu": 1881,
+    "đi ngang": 242,
+    "phá": 2197
+   }
+  }
  },
  "PAXGUSDT": {
   "A": {
@@ -411,135 +821,340 @@
   "B": {
    "name": "+ nến từ chối (râu ≥ 50%), TP 1R",
    "taker": {
-    "n": 0
+    "n": 4622,
+    "perYear": 754,
+    "win": 45.1,
+    "avgR": -0.459,
+    "yearsPos": "0/7"
    },
    "maker": {
-    "n": 0
+    "n": 4622,
+    "perYear": 754,
+    "win": 46.1,
+    "avgR": -0.2,
+    "yearsPos": "0/7"
    },
    "gross": {
-    "n": 0
+    "n": 4622,
+    "perYear": 754,
+    "win": 46.4,
+    "avgR": -0.07,
+    "yearsPos": "0/7"
    },
    "osTaker": {
-    "n": 0
+    "n": 2737,
+    "perYear": 694,
+    "win": 45.2,
+    "avgR": -0.473,
+    "yearsPos": "0/4"
    },
    "osMaker": {
-    "n": 0
+    "n": 2737,
+    "perYear": 694,
+    "win": 46.2,
+    "avgR": -0.204,
+    "yearsPos": "0/4"
    },
    "isMaker": {
-    "n": 0
+    "n": 1885,
+    "perYear": 862,
+    "win": 46,
+    "avgR": -0.194,
+    "yearsPos": "0/3"
    },
-   "slMedPct": 0
+   "slMedPct": 0.33
   },
   "C": {
    "name": "+ thị trường đi ngang (ADX H4 < 20), TP 1.5R",
    "taker": {
-    "n": 0
+    "n": 1397,
+    "perYear": 229,
+    "win": 34.5,
+    "avgR": -0.531,
+    "yearsPos": "0/7"
    },
    "maker": {
-    "n": 0
+    "n": 1397,
+    "perYear": 229,
+    "win": 36,
+    "avgR": -0.257,
+    "yearsPos": "0/7"
    },
    "gross": {
-    "n": 0
+    "n": 1397,
+    "perYear": 229,
+    "win": 36.4,
+    "avgR": -0.12,
+    "yearsPos": "1/7"
    },
    "osTaker": {
-    "n": 0
+    "n": 732,
+    "perYear": 187,
+    "win": 36.7,
+    "avgR": -0.496,
+    "yearsPos": "0/4"
    },
    "osMaker": {
-    "n": 0
+    "n": 732,
+    "perYear": 187,
+    "win": 37.7,
+    "avgR": -0.206,
+    "yearsPos": "0/4"
    },
    "isMaker": {
-    "n": 0
+    "n": 665,
+    "perYear": 304,
+    "win": 34.1,
+    "avgR": -0.312,
+    "yearsPos": "0/3"
    },
-   "slMedPct": 0
+   "slMedPct": 0.31
   },
   "D": {
    "name": "+ chỉ thuận D1 (mua hỗ trợ khi tăng, bán kháng cự khi giảm), TP 1.5R",
    "taker": {
-    "n": 0
+    "n": 2510,
+    "perYear": 410,
+    "win": 36.3,
+    "avgR": -0.46,
+    "yearsPos": "0/7"
    },
    "maker": {
-    "n": 0
+    "n": 2510,
+    "perYear": 410,
+    "win": 38,
+    "avgR": -0.2,
+    "yearsPos": "0/7"
    },
    "gross": {
-    "n": 0
+    "n": 2510,
+    "perYear": 410,
+    "win": 38.2,
+    "avgR": -0.07,
+    "yearsPos": "0/7"
    },
    "osTaker": {
-    "n": 0
+    "n": 1471,
+    "perYear": 374,
+    "win": 37.8,
+    "avgR": -0.446,
+    "yearsPos": "0/4"
    },
    "osMaker": {
-    "n": 0
+    "n": 1471,
+    "perYear": 374,
+    "win": 39,
+    "avgR": -0.176,
+    "yearsPos": "0/4"
    },
    "isMaker": {
-    "n": 0
+    "n": 1039,
+    "perYear": 477,
+    "win": 36.7,
+    "avgR": -0.234,
+    "yearsPos": "0/3"
    },
-   "slMedPct": 0
+   "slMedPct": 0.33
   },
   "E": {
    "name": "Đi ngang + thuận D1, TP 1.5R",
    "taker": {
-    "n": 0
+    "n": 951,
+    "perYear": 156,
+    "win": 34.6,
+    "avgR": -0.525,
+    "yearsPos": "0/7"
    },
    "maker": {
-    "n": 0
+    "n": 951,
+    "perYear": 156,
+    "win": 36.4,
+    "avgR": -0.248,
+    "yearsPos": "0/7"
    },
    "gross": {
-    "n": 0
+    "n": 951,
+    "perYear": 156,
+    "win": 36.6,
+    "avgR": -0.11,
+    "yearsPos": "1/7"
    },
    "osTaker": {
-    "n": 0
+    "n": 488,
+    "perYear": 125,
+    "win": 36.7,
+    "avgR": -0.507,
+    "yearsPos": "0/4"
    },
    "osMaker": {
-    "n": 0
+    "n": 488,
+    "perYear": 125,
+    "win": 37.9,
+    "avgR": -0.211,
+    "yearsPos": "0/4"
    },
    "isMaker": {
-    "n": 0
+    "n": 463,
+    "perYear": 213,
+    "win": 34.8,
+    "avgR": -0.288,
+    "yearsPos": "0/3"
    },
-   "slMedPct": 0
+   "slMedPct": 0.31
   },
   "F": {
    "name": "Đi ngang, TP = vùng đối diện (tối thiểu 1R)",
    "taker": {
-    "n": 0
+    "n": 580,
+    "perYear": 95,
+    "win": 35.9,
+    "avgR": -0.599,
+    "yearsPos": "0/7"
    },
    "maker": {
-    "n": 0
+    "n": 580,
+    "perYear": 95,
+    "win": 36.9,
+    "avgR": -0.256,
+    "yearsPos": "1/7"
    },
    "gross": {
-    "n": 0
+    "n": 580,
+    "perYear": 95,
+    "win": 37.1,
+    "avgR": -0.084,
+    "yearsPos": "3/7"
    },
    "osTaker": {
-    "n": 0
+    "n": 312,
+    "perYear": 80,
+    "win": 34.3,
+    "avgR": -0.656,
+    "yearsPos": "0/4"
    },
    "osMaker": {
-    "n": 0
+    "n": 312,
+    "perYear": 80,
+    "win": 34.9,
+    "avgR": -0.302,
+    "yearsPos": "0/4"
    },
    "isMaker": {
-    "n": 0
+    "n": 268,
+    "perYear": 123,
+    "win": 39.2,
+    "avgR": -0.201,
+    "yearsPos": "1/3"
    },
-   "slMedPct": 0
+   "slMedPct": 0.23
   },
   "G": {
    "name": "Chỉ vùng H4 mạnh (≥2 lần chạm), thuận D1, TP 2R",
    "taker": {
-    "n": 0
+    "n": 1051,
+    "perYear": 172,
+    "win": 31.3,
+    "avgR": -0.486,
+    "yearsPos": "0/7"
    },
    "maker": {
-    "n": 0
+    "n": 1051,
+    "perYear": 172,
+    "win": 33,
+    "avgR": -0.236,
+    "yearsPos": "0/7"
    },
    "gross": {
-    "n": 0
+    "n": 1051,
+    "perYear": 172,
+    "win": 33.1,
+    "avgR": -0.112,
+    "yearsPos": "0/7"
    },
    "osTaker": {
-    "n": 0
+    "n": 582,
+    "perYear": 148,
+    "win": 33.2,
+    "avgR": -0.451,
+    "yearsPos": "0/4"
    },
    "osMaker": {
-    "n": 0
+    "n": 582,
+    "perYear": 148,
+    "win": 34.4,
+    "avgR": -0.194,
+    "yearsPos": "0/4"
    },
    "isMaker": {
-    "n": 0
+    "n": 469,
+    "perYear": 219,
+    "win": 31.3,
+    "avgR": -0.289,
+    "yearsPos": "0/3"
    },
-   "slMedPct": 0
+   "slMedPct": 0.34
   },
-  "touch": {}
+  "touch": {
+   "H1 tất cả": {
+    "n": 9138,
+    "quay đầu": 5182,
+    "đi ngang": 1011,
+    "phá": 2945
+   },
+   "H1 · ngược D1": {
+    "n": 4668,
+    "quay đầu": 2643,
+    "đi ngang": 505,
+    "phá": 1520
+   },
+   "H1 · thị trường đi ngang": {
+    "n": 3269,
+    "quay đầu": 1911,
+    "đi ngang": 316,
+    "phá": 1042
+   },
+   "H4 tất cả": {
+    "n": 1723,
+    "quay đầu": 975,
+    "đi ngang": 114,
+    "phá": 634
+   },
+   "H4 · ngược D1": {
+    "n": 949,
+    "quay đầu": 513,
+    "đi ngang": 62,
+    "phá": 374
+   },
+   "H4 · thị trường đi ngang": {
+    "n": 716,
+    "quay đầu": 396,
+    "đi ngang": 43,
+    "phá": 277
+   },
+   "H4 · thuận D1": {
+    "n": 774,
+    "quay đầu": 462,
+    "đi ngang": 52,
+    "phá": 260
+   },
+   "H4 · thị trường có xu hướng": {
+    "n": 1007,
+    "quay đầu": 579,
+    "đi ngang": 71,
+    "phá": 357
+   },
+   "H1 · thuận D1": {
+    "n": 4470,
+    "quay đầu": 2539,
+    "đi ngang": 506,
+    "phá": 1425
+   },
+   "H1 · thị trường có xu hướng": {
+    "n": 5869,
+    "quay đầu": 3271,
+    "đi ngang": 695,
+    "phá": 1903
+   }
+  }
  }
 }
