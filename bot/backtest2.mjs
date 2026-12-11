@@ -125,6 +125,64 @@ for (const s of SYMS) {
     mc[riskU + 'U'] = { tradesPerYear: perY, ruinPct: +(100 * ruin / 5000).toFixed(1), endMedian: +ends[2500].toFixed(1), endP5: +ends[250].toFixed(1), endP95: +ends[4750].toFixed(1), maxDDMedianPct: +(100 * dds[2500]).toFixed(0), worstStreakP95: streaks[4750] };
   }
   R.monteCarlo = { strategy: strip(pick), oneYearFrom20U: mc };
+
+  // ---- 5) TOP-DOWN kiểu chuyên gia (Elder Triple Screen / phân tích đa khung):
+  //      W1 + D1 chọn phe → H4 cùng hướng → H1 có nhịp hồi → M15 phá cấu trúc (BOS) thì vào, SL dưới đáy hồi M15
+  {
+    const M = await klines(s, '15m'), H1 = await klines(s, '1h'), W = await klines(s, '1w'), H4 = C.H4;
+    const eW = ema(W.map(x => x.c), 20), e4 = ema(H4.map(x => x.c), 200), A15 = atr(M);
+    // RSI H1
+    const rsi = []; { let g = 0, l = 0; H1.forEach((x, i) => { if (!i) { rsi.push(50); return } const ch = x.c - H1[i - 1].c; g = (g * 13 + Math.max(ch, 0)) / 14; l = (l * 13 + Math.max(-ch, 0)) / 14; rsi.push(l ? 100 - 100 / (1 + g / l) : 100) }) }
+    const ix = (arr, sec) => { let j = 0; return T => { while (j + 1 < arr.length && arr[j + 1].t + sec <= T) j++; return arr[j].t + sec <= T ? j : -1 } };
+    // swing M15 (pivot 3) đã xác nhận
+    const SH = [], SL = []; for (let p = 3; p < M.length - 3; p++) { let h = 1, l = 1; for (let q = p - 3; q <= p + 3; q++) { if (M[q].h > M[p].h) h = 0; if (M[q].l < M[p].l) l = 0 } if (h) SH.push(p); if (l) SL.push(p) }
+    const VAR = [
+      { name: 'W1+D1 → H4 → H1 hồi → M15 BOS, TP 2R', biasW: 1, h4: 1, pull: 1, tp: 2, half: 0 },
+      { name: '... TP 3R', biasW: 1, h4: 1, pull: 1, tp: 3, half: 0 },
+      { name: '... chốt 50% ở 1R, phần còn lại 3R', biasW: 1, h4: 1, pull: 1, tp: 3, half: 1 },
+      { name: 'Bỏ lọc W1 (chỉ D1 → H4 → H1 → M15), TP 2R', biasW: 0, h4: 1, pull: 1, tp: 2, half: 0 },
+      { name: 'Bỏ lọc H1 hồi (W1+D1+H4 → M15 BOS), TP 2R', biasW: 1, h4: 1, pull: 0, tp: 2, half: 0 },
+      { name: 'Không lọc gì, chỉ M15 BOS, TP 2R (đối chứng)', biasW: 0, h4: 0, pull: 0, tp: 2, half: 0, nobias: 1 },
+    ];
+    const td = {};
+    for (const V of VAR) {
+      const fW = ix(W, 604800), fD = ix(D, 86400), f4 = ix(H4, 14400), f1 = ix(H1, 3600);
+      const T = []; let pos = null, ish = 0, isl = 0, lastSH = -1, lastSL = -1;
+      for (let k = 200; k < M.length; k++) {
+        const x = M[k], Tk = x.t + 900;
+        while (ish < SH.length && SH[ish] + 3 <= k) lastSH = SH[ish++];
+        while (isl < SL.length && SL[isl] + 3 <= k) lastSL = SL[isl++];
+        if (pos) {
+          const Lg = pos.d > 0;
+          if (Lg ? x.l <= pos.stop : x.h >= pos.stop) { T.push({ t: pos.t, d: pos.d, R: pos.hf ? 0.5 : -1, slPct: pos.r / pos.e }); pos = null }
+          else if (V.half && !pos.hf && (Lg ? x.h >= pos.e + pos.r : x.l <= pos.e - pos.r)) { pos.hf = 1; pos.stop = pos.e }
+          if (pos && (Lg ? x.h >= pos.e + V.tp * pos.r : x.l <= pos.e - V.tp * pos.r)) { T.push({ t: pos.t, d: pos.d, R: pos.hf ? 0.5 + 0.5 * V.tp : V.tp, slPct: pos.r / pos.e }); pos = null }
+          else if (pos && Tk - pos.t > 48 * 3600) { const u = (x.c - pos.e) * pos.d / pos.r; T.push({ t: pos.t, d: pos.d, R: pos.hf ? 0.5 + 0.5 * u : u, slPct: pos.r / pos.e }); pos = null }
+          if (pos) continue;
+        }
+        if (lastSH < 0 || lastSL < 0) continue;
+        const jw = fW(Tk), jd = fD(Tk), j4 = f4(Tk), j1 = f1(Tk); if (jw < 20 || jd < 55 || j4 < 200 || j1 < 20) continue;
+        const bW = W[jw].c > eW[jw] ? 1 : -1, bD = D[jd].c > eD[jd] ? 1 : -1, b4 = H4[j4].c > e4[j4] ? 1 : -1;
+        for (const d of [1, -1]) {
+          if (!V.nobias) { if (bD !== d) continue; if (V.biasW && bW !== d) continue; if (V.h4 && b4 !== d) continue }
+          if (V.pull) { let ok = 0; for (let q = j1 - 8; q <= j1; q++) if (d > 0 ? rsi[q] < 45 : rsi[q] > 55) { ok = 1; break } if (!ok) continue }
+          // BOS M15: đóng vượt đỉnh swing gần nhất (long) sau khi có đáy hồi mới hơn đỉnh đó
+          const lvl = d > 0 ? M[lastSH].h : M[lastSL].l, piv = d > 0 ? lastSL : lastSH;
+          if (!(d > 0 ? lastSL > lastSH : lastSH > lastSL)) continue;
+          if (!(d > 0 ? x.c > lvl && M[k - 1].c <= lvl : x.c < lvl && M[k - 1].c >= lvl)) continue;
+          const ext = d > 0 ? Math.min(...M.slice(piv, k + 1).map(y => y.l)) : Math.max(...M.slice(piv, k + 1).map(y => y.h));
+          const e = x.c, sl = ext - d * 0.2 * A15[k], r = Math.abs(e - sl); if (r / e < 0.002 || r / e > 0.025) continue;
+          pos = { d, e, stop: sl, r, t: Tk, hf: 0 }; break;
+        }
+      }
+      const cap = { BTCUSDT: 0.014, ETHUSDT: 0.019, PAXGUSDT: 0.013 }[s] || 0.015;
+      const sl = T.map(t => t.slPct).sort((a, b) => a - b);
+      td[V.name] = { all: agg(T), is: agg(T.filter(t => t.t < SPLIT)), os: agg(T.filter(t => t.t >= SPLIT)), long: agg(T.filter(t => t.d > 0)), short: agg(T.filter(t => t.d < 0)), slMedianPct: sl.length ? +(100 * sl[sl.length >> 1]).toFixed(2) : 0, fitsYourSL: agg(T.filter(t => t.slPct <= cap)), grossAvgR: +mean(T.map(t => t.R)).toFixed(3) };
+    }
+    R.topDown = td;
+    MD.push(`### Top-down kiểu chuyên gia (${s}): W1/D1 chọn phe → H4 → H1 hồi → M15 vào`, '', '| Biến thể | Lệnh | /năm | Thắng | R/lệnh sau phí | R/lệnh trước phí | Học 19–22 | Kiểm tra 23–26 | Năm lời | SL trung vị | Lệnh hợp SL ngắn của bạn |', '|---|---|---|---|---|---|---|---|---|---|---|',
+      ...Object.entries(td).map(([k, v]) => `| ${k} | ${v.all.n} | ${v.all.perYear} | ${v.all.win}% | ${v.all.avgR} | ${v.grossAvgR} | ${v.is.avgR ?? '–'} | ${v.os.avgR ?? '–'} | ${v.all.yearsPos} | ${v.slMedianPct}% | ${v.fitsYourSL.n} lệnh, ${v.fitsYourSL.avgR ?? '–'}R |`), '');
+  }
   RES[s] = R;
 
   // ---- báo cáo ----
