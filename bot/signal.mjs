@@ -75,31 +75,32 @@ function ema(v, n) { const k = 2 / (n + 1), r = []; let e = v[0]; v.forEach(x =>
 const TFSEC = { '30m': 1800, '1h': 3600, '4h': 14400, '6h': 21600, '1d': 86400 };
 const TFN = { '30m': 'M30', '1h': 'H1', '4h': 'H4', '6h': 'H6', '1d': 'D1' };
 const TSTAT = { '4h': '~0.6 lệnh/tuần mỗi coin, thắng ~45%, TB +0.09R', '6h': '~1.4 lệnh/tuần, thắng ~48%, TB +0.14R', '1d': '~1 lệnh/7 tuần mỗi coin, thắng ~54%, TB +0.21R' };
+const TPAR = { '4h': { n: 40, k: 1.5, tr: 4 }, '6h': { n: 55, k: 2, tr: 4 }, '1d': { n: 20, k: 2, tr: 3 } };
 async function trend55(s, raw, tf, ok = () => true) {
-  const sec = TFSEC[tf], N = TFN[tf];
+  const sec = TFSEC[tf], N = TFN[tf], P = TPAR[tf];
   const c = raw.slice(0, -1), i = c.length - 1, x = c[i], A = atr(c), e200 = ema(c.map(y => y.c), 200);
   // quản lý lệnh xu hướng đang mở: dời trailing stop sau mỗi nến H4
   for (const t of saved.filter(t => t.s === s && t.kind === 'trend' && (t.tf || 'H4') === N && !t.done)) {
     const L = t.side === 'LONG';
     for (const y of c) {
       if (y.t <= t.lastT) continue;
-      if (L ? y.l <= t.stop : y.h >= t.stop) { t.done = 1; t.closeT = y.t; const u = (t.stop - t.entry) * (L ? 1 : -1) / t.risk; t.R = +(t.half ? 0.5 * Math.abs(t.tp1 - t.entry) / t.risk + 0.5 * u : u).toFixed(2); await tg(`⏹ <b>${NM(s)} ${t.side}</b> (xu hướng ${N}) · <b>${t.R >= 0 ? '+' : ''}${t.R}R</b> chạm SL/trailing ${fmt(t.stop)}. ${t.half ? 'Đã chốt nửa ở 1R trước đó.' : ''}`); break }
-      if (!t.half && (L ? y.h >= t.tp1 : y.l <= t.tp1)) { t.half = 1; t.stop = L ? Math.max(t.stop, t.entry) : Math.min(t.stop, t.entry); await tg(`✅ <b>${NM(s)} ${t.side}</b> chạm mốc chốt ${fmt(t.tp1)}: chốt 50%, dời SL về entry ${fmt(t.entry)}, phần còn lại gồng theo trailing.`) }
+      if (L ? y.l <= t.stop : y.h >= t.stop) { t.done = 1; t.closeT = y.t; const u = (t.stop - t.entry) * (L ? 1 : -1) / t.risk; t.R = +(t.half ? 0.5 * Math.abs(t.tp1 - t.entry) / t.risk + 0.5 * u : u).toFixed(2); await tg(`${t.R > 0 ? '🏁' : '⏹'} ${t.side} <b>${NM(s)}</b> ${N} đóng ở ${fmt(t.stop)} · <b>${t.R >= 0 ? '+' : ''}${t.R}R</b> (≈ ${t.R >= 0 ? '+' : ''}${(t.R * RISK_U).toFixed(2)}U)`); break }
+      if (!t.half && (L ? y.h >= t.tp1 : y.l <= t.tp1)) { t.half = 1; t.stop = L ? Math.max(t.stop, t.entry) : Math.min(t.stop, t.entry); await tg(`✅ ${t.side} <b>${NM(s)}</b> ${N} chạm 1R ${fmt(t.tp1)} → chốt 50%, SL về entry`) }
       t.best = L ? Math.max(t.best, y.h) : Math.min(t.best, y.l);
-      const k = c.indexOf(y), ns = t.best - (L ? 1 : -1) * 3 * A[k], old = t.stop;
+      const k = c.indexOf(y), ns = t.best - (L ? 1 : -1) * (t.trail || 3) * A[k], old = t.stop;
       t.stop = L ? Math.max(t.stop, ns) : Math.min(t.stop, ns); t.lastT = y.t;
-      if (t.half && Math.abs(t.stop - old) / t.entry > 0.002) await tg(`🔼 <b>${NM(s)} ${t.side}</b>: dời trailing stop lên <code>${fmt(t.stop)}</code> (đã khoá ${((t.stop - t.entry) * (L ? 1 : -1) / t.risk).toFixed(1)}R)`);
+      const lock = (t.stop - t.entry) * (L ? 1 : -1) / t.risk; if (t.half && lock - (t.lockR || 0) >= 0.5) { t.lockR = +lock.toFixed(1); await tg(`🔼 ${t.side} <b>${NM(s)}</b> ${N}: dời SL → <code>${fmt(t.stop)}</code> · khoá +${lock.toFixed(1)}R`) }
     }
   }
   if (saved.some(t => t.s === s && t.kind === 'trend' && (t.tf || 'H4') === N && !t.done)) return;
   if (saved.some(t => t.s === s && t.kind === 'trend' && (t.tf || 'H4') === N && x.t - t.t < 6 * sec)) return;
-  let hi = -1e18, lo = 1e18; for (let q = i - 55; q < i; q++) { hi = Math.max(hi, c[q].h); lo = Math.min(lo, c[q].l) }
+  let hi = -1e18, lo = 1e18; for (let q = i - P.n; q < i; q++) { hi = Math.max(hi, c[q].h); lo = Math.min(lo, c[q].l) }
   const d = x.c > hi && x.c > e200[i] ? 1 : x.c < lo && x.c < e200[i] ? -1 : 0; if (!d || !ok(d)) return;
-  const TP1R = +(process.env.TP1_R || 1), entry = x.c, risk = 2 * A[i], sl = entry - d * risk, tp1 = entry + d * TP1R * risk;
+  const TP1R = +(process.env.TP1_R || 1), entry = x.c, risk = P.k * A[i], sl = entry - d * risk, tp1 = entry + d * TP1R * risk;
   const qty = (CAP * RISK / 100) / risk, val = qty * entry, lev = Math.max(1, Math.ceil(val / MARGIN));
   const id = `${s}-trend-${tf}-${x.t}`; if (saved.some(t => t.id === id)) return;
-  saved.push({ id, kind: 'trend', g: 'T', s, side: d > 0 ? 'LONG' : 'SHORT', tf: N, entry, sl, tp1, tp2: entry + d * 3 * risk, rr: 1, sc: 4, qty, t: x.t + sec, lastT: x.t, stop: sl, best: entry, risk, why: [], oppose: false,
-    log: `Chiến lược xu hướng ${N}: nến ${N} đóng ${d > 0 ? 'trên đỉnh' : 'dưới đáy'} 55 nến (${fmt(d > 0 ? hi : lo)}) và ${d > 0 ? 'trên' : 'dưới'} EMA200 (${fmt(e200[i])}). SL 2×ATR. Chốt nửa 1R, gồng phần còn lại bằng trailing 3×ATR.` });
+  saved.push({ id, kind: 'trend', g: 'T', s, side: d > 0 ? 'LONG' : 'SHORT', tf: N, entry, sl, tp1, tp2: entry + d * 3 * risk, rr: 1, sc: 4, qty, t: x.t + sec, lastT: x.t, stop: sl, best: entry, risk, trail: P.tr, why: [], oppose: false,
+    log: `Nến ${N} đóng ${d > 0 ? 'trên đỉnh' : 'dưới đáy'} ${P.n} nến (${fmt(d > 0 ? hi : lo)}), ${d > 0 ? 'trên' : 'dưới'} EMA200. SL ${P.k}×ATR, chốt 50% ở 1R, gồng trailing ${P.tr}×ATR.` });
   await tgChart(c, { sym: s, entry, sl, tp1, tp2: entry + d * 3 * risk, d, zone: [d > 0 ? hi : lo, d > 0 ? hi : lo], title: `${s} · ${N} · ${d > 0 ? 'LONG' : 'SHORT'}`, sub: 'Phá vỡ xu hướng 55 nến + EMA200' }, `🚀 <b>${NM(s)} ${d > 0 ? 'LONG' : 'SHORT'}</b> · Phá vỡ xu hướng ${N}
 Nến ${N} đóng ${vn(x.t + sec)} (giờ VN)
 
@@ -182,30 +183,39 @@ function assess(o, newT) {
   if (o.grade === 'C' && verdict === 'VÀO ĐỦ') { verdict = 'VÀO ½'; icon = '🟡'; why.push('setup hạng C (kỳ vọng ≈ hòa)') }
   if (same.length) { verdict = 'BỎ'; icon = '⛔'; why.push(`đã có lệnh ${d > 0 ? 'LONG' : 'SHORT'} ${NM(o.sym)} đang chạy (${same.map(t => t.kind + ' ' + (t.tf || '')).join(', ')}) — không dồn rủi ro`) }
   if (news.length) { verdict = 'BỎ'; icon = '⛔'; why.push(`tin đỏ ${news.map(e => e.title + ' ' + vn(e.ms / 1000).slice(6)).join(', ')} trong vòng 60 phút`) }
-  if (newT) newT.verdict = verdict;
+  if (newT) newT.verdict = verdict + (why.length ? ' — ' + why.join('; ') : '');
   return `\n\n🧭 Xu hướng: W1 ${arrow(b.W1)} · D1 ${arrow(b.D1)} · H4 ${arrow(b.H4)}\n${icon} <b>Thẩm định: ${verdict}</b>${why.length ? ' — ' + why.join('; ') : ' — thuận D1 + H4, không trùng lệnh, không có tin đỏ'}`;
 }
+// ===== Phiếu lệnh gọn kiểu sàn: ký quỹ tự tính để chạm SL chỉ mất RISK_U =====
+const RISK_U = +(process.env.RISK_U || 2), KNAME = { trend: 'Xu hướng', smc: 'SMC', dow: 'Dow + S/D', sweep: 'Quét mốc', td: 'Top-down M15' };
+function sizing(o, half) {
+  const slPct = Math.abs(o.entry - o.sl) / o.entry, LEV = +(process.env.LEV || 100), risk = half ? RISK_U / 2 : RISK_U;
+  const notional = risk / (slPct + 0.001); return { slPct, LEV, risk, notional, margin: notional / LEV };
+}
 async function tgChart(c, o, text) {
-  // Kiểu đánh SL ngắn: lệnh có SL rộng hơn giới hạn chỉ báo 1 dòng (vẫn lưu lên web)
-  if (process.env.SL_FILTER !== '0' && Math.abs(o.entry - o.sl) > SLCAP[o.sym]) {
-    const t = saved.at(-1); if (t) t.wide = 1;
-    return tg(`⚪ <b>${NM(o.sym)} ${o.d > 0 ? 'LONG' : 'SHORT'}</b> · ${escH(o.sub || '')}: SL ${fmt(Math.abs(o.entry - o.sl))} giá > giới hạn ${SLCAP[o.sym]} → không hợp kiểu SL ngắn, chỉ lưu trên web.`);
-  }
-  const why = saved.at(-1)?.log ? `\n\n📌 <b>Lý do:</b> ${escH(saved.at(-1).log)}` : '';
-  const asTxt = assess(o, saved.at(-1));
-  // lệnh bị BỎ: chỉ báo 1 dòng cho đỡ rối (vẫn lưu trên web)
-  if ((saved.at(-1)?.verdict || '').startsWith('BỎ')) return tg(`⛔ <b>${NM(o.sym)} ${o.d > 0 ? 'LONG' : 'SHORT'}</b> · ${escH(o.sub || '')}: bỏ qua — ${escH(asTxt.split('— ').slice(1).join('— ').replace(/<[^>]+>/g, '').trim())}`);
-  const full = text + asTxt + capNote(o.sym, o.entry, o.sl) + why;
-  if (!chartPNG || !TG_TOKEN || !TG_CHAT) return tg(full);
+  const t = saved.at(-1);
+  if (process.env.SL_FILTER === '1' && Math.abs(o.entry - o.sl) > SLCAP[o.sym]) { if (t) t.wide = 1; return }
+  const asTxt = assess(o, t), v = t?.verdict || '';
+  if (v.startsWith('BỎ')) return tg(`⛔ ${o.d > 0 ? 'LONG' : 'SHORT'} <b>${NM(o.sym)}</b> · ${t ? (t.tf || '') + ' ' + (KNAME[t.kind] || '') : ''} — bỏ: ${escH(v.split(' — ').slice(1).join('; '))}`);
+  const b = BIAS[o.sym] || {}, ar = x => x > 0 ? '↑' : x < 0 ? '↓' : '→', half = v.startsWith('VÀO ½'), z = sizing(o, half);
+  const icon = v.startsWith('VÀO ĐỦ') ? '🟢' : '🟡', tp2 = t?.kind === 'trend' ? 'trailing' : fmt(o.tp2);
+  const why = (t?.log || '').split(/(?<=\.)\s/)[0].slice(0, 140);
+  const cap = `${o.d > 0 ? '🟢 <b>LONG</b>' : '🔴 <b>SHORT</b>'} <b>${NM(o.sym)}</b> · ${t ? (t.tf || '') + ' ' + (KNAME[t.kind] || '') : ''}
+${icon} <b>${v.split(' — ')[0]}</b> · W1${ar(b.W1)} D1${ar(b.D1)} H4${ar(b.H4)}${half ? '\n<i>' + escH(v.split(' — ').slice(1).join('; ')) + '</i>' : ''}
+<code>Vào  ${fmt(o.entry)}${t?.kind === 'dow' ? ' (chờ)' : ''}
+SL   ${fmt(o.sl)}  ${(z.slPct * 100).toFixed(2)}%
+TP1  ${fmt(o.tp1)}  chốt 50%
+TP2  ${tp2}</code>
+💰 Ký quỹ <b>${z.margin.toFixed(2)}U × x${z.LEV}</b> → chạm SL mất ${z.risk}U
+📌 ${escH(why)}`;
+  if (!chartPNG || !TG_TOKEN || !TG_CHAT) return tg(cap);
   try {
     const png = chartPNG(c, o), fd = new FormData();
-    fd.append('chat_id', TG_CHAT); fd.append('parse_mode', 'HTML');
-    fd.append('caption', full.length <= 1000 ? full : text.slice(0, 1000));
+    fd.append('chat_id', TG_CHAT); fd.append('parse_mode', 'HTML'); fd.append('caption', cap.slice(0, 1020));
     fd.append('photo', new Blob([png], { type: 'image/png' }), 'lenh.png');
     const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendPhoto`, { method: 'POST', body: fd });
     if (!r.ok) throw new Error(await r.text());
-    if (full.length > 1000) await tg(why.trim());
-  } catch (e) { console.log('Gửi ảnh lỗi, gửi chữ:', e.message); await tg(full) }
+  } catch (e) { console.log('Gửi ảnh lỗi, gửi chữ:', e.message); await tg(cap) }
 }
 // ===== Chiến lược Dow + Supply/Demand (đã backtest 7 năm 2019–2026, BTC+ETH) =====
 // H4 xu hướng Dow (đỉnh sau cao hơn, đáy sau cao hơn). Khi H4 đóng phá đỉnh swing (BOS) => vùng demand = 50% của nhịp từ đáy (HL) lên đỉnh.
@@ -330,7 +340,6 @@ for (const s of ['ETHUSDT', 'BTCUSDT']) {
   await track(s, h1);
   await trend55(s, h4, '4h', d => d === rD1);      // H4 thuận D1
   await dowSD(s, h4, h1);
-  await trend55(s, h6, '6h');                        // H6
   await trend55(s, d1, '1d');                        // D1
   await smc(s, h1, '1h', () => true, d => (d === rH4 && d === rD1 ? 'A' : ''));
   await smc(s, m30, '30m', d => d === rH4);          // M30 chỉ khi thuận H4
