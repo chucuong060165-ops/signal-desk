@@ -31,6 +31,7 @@ for (const s of SYMS) {
   const f4 = ix(H4, 14400), fD = ix(D1, 86400);
   const out = {};
   for (const V of VAR) {
+    const f4 = ix(H4, 14400), fD = ix(D1, 86400);
     const T = []; let pos = null, cool = 0, p4 = 0, p1 = 0; const L4 = [], L1 = [];
     for (let k = 300; k < H1.length; k++) {
       const x = H1[k], Tk = x.t + 3600, a = A1[k];
@@ -73,7 +74,7 @@ for (const s of SYMS) {
     out[V.k] = { name: V.name, taker: agg(T, 0.0012), maker: agg(T, 0.0004), gross: agg(T, 0), osTaker: agg(OS, 0.0012), osMaker: agg(OS, 0.0004), isMaker: agg(IS, 0.0004), slMedPct: sl.length ? +(100 * sl[sl.length >> 1]).toFixed(2) : 0 };
   }
   // ---- Thống kê: chạm vùng H1/H4 thì quay đầu, đi ngang hay phá? (12 nến H1 sau khi chạm) ----
-  const st = {}; { let p4 = 0, p1 = 0; const L4 = [], L1 = [], used = new Set();
+  const st = {}; { const f4 = ix(H4, 14400), fD = ix(D1, 86400); let p4 = 0, p1 = 0; const L4 = [], L1 = [], used = new Set();
     for (let k = 300; k < H1.length - 13; k++) {
       const x = H1[k], Tk = x.t + 3600, a = A1[k];
       while (p4 < P4.length && P4[p4].known <= Tk) L4.push(P4[p4++]); while (p1 < P1.length && P1[p1].known <= Tk) L1.push(P1[p1++]);
