@@ -24,6 +24,8 @@ const MODE = (E.MODE || 'paper').toLowerCase();
 const BASE = MODE === 'live' ? 'https://fapi.binance.com' : (E.TESTNET_URL || 'https://demo-fapi.binance.com');
 const KEY = E.BINANCE_KEY || '', SECRET = E.BINANCE_SECRET || '';
 const RISK_U = +(E.RISK_U || 2), LEV = +(E.LEV || 100), MAX_POS = +(E.MAX_POS || 2), DAILY_LOSS_U = +(E.DAILY_LOSS_U || 3 * RISK_U);
+// Ký quỹ cố định: MARGIN_U=1 → mỗi lệnh 1U × x100 (≈100U giá trị). Lệnh nào chạm SL mất quá MAX_LOSS_U thì bỏ.
+const MARGIN_U = +(E.MARGIN_U || 0), MAX_LOSS_U = +(E.MAX_LOSS_U || 2.5);
 const SYMBOLS = (E.SYMBOLS || 'BTCUSDT,ETHUSDT').split(',').map(s => s.trim());
 const MAX_AGE_MIN = +(E.MAX_AGE_MIN || 20), MAX_SLIP_R = +(E.MAX_SLIP_R || 0.3);
 const ONLY_FULL = E.ONLY_FULL === '1'; // chỉ vào lệnh 🟢 VÀO ĐỦ
@@ -118,6 +120,10 @@ async function openTrade(t) {
   if ((d > 0 && px <= t.sl) || (d < 0 && px >= t.sl)) return skip(t, 'giá đã qua SL');
   const entry = t.kind === 'dow' ? t.entry : px, slPct = Math.abs(entry - t.sl) / entry;
   let qty = (riskU / (slPct + 0.001)) / entry;
+  if (MARGIN_U) {
+    qty = MARGIN_U * LEV / entry; riskU = +(MARGIN_U * LEV * (slPct + 0.001)).toFixed(2);
+    if (riskU > MAX_LOSS_U) return skip(t, `SL ${(slPct * 100).toFixed(2)}% → ${MARGIN_U}U × x${LEV} chạm SL mất ${riskU}U, vượt giới hạn ${MAX_LOSS_U}U`);
+  }
   if (MODE === 'paper' || st.paper) {
     st.trades[t.id] = { id: t.id, s, d, qty, entry, sl: t.sl, tp1: t.tp1, stage: t.kind === 'dow' ? 'pending' : 'open', riskU, paper: 1, t: now(), kind: t.kind };
     await tg(`📝 <b>Lệnh nháp</b> ${t.side} ${NM(s)} ${qty.toFixed(4)} @ ${fmt(entry)} · SL ${fmt(t.sl)} · TP1 ${fmt(t.tp1)} · rủi ro ${riskU}U`);
@@ -127,7 +133,7 @@ async function openTrade(t) {
   if (qty < f.minQty || qty * entry < f.minNotional * 1.02) {
     // nâng lên mức tối thiểu của sàn nếu rủi ro không vượt 1,5 lần mức bạn đặt
     const q2 = +(Math.ceil(Math.max(f.minQty, f.minNotional * 1.02 / entry) / f.step) * f.step).toFixed(dec(f.step)), r2 = q2 * entry * (slPct + 0.001);
-    if (r2 > riskU * 1.5) return skip(t, `khối lượng tối thiểu của sàn (${f.minNotional}U) làm rủi ro thành ${r2.toFixed(2)}U > 1,5×${riskU}U`);
+    if (r2 > (MARGIN_U ? MAX_LOSS_U : riskU * 1.5)) return skip(t, `khối lượng tối thiểu của sàn (${f.minNotional}U) làm rủi ro thành ${r2.toFixed(2)}U > 1,5×${riskU}U`);
     qty = q2; riskU = +r2.toFixed(2);
   }
   const tr = { id: t.id, s, d, qty, entry, sl: t.sl, tp1: t.tp1, stage: 'open', riskU, t: now(), kind: t.kind };
@@ -281,7 +287,7 @@ try { ok = await preflight() } catch (e) {
   await tg(`⚠️ Không kiểm tra được tài khoản Binance: ${e.message}${hint}\nBot vẫn chạy chế độ nháp.`);
 }
 preflightOk = ok && MODE !== 'paper';
-await tg(`🤖 Bot sàn khởi động · ${effMode()}${MODE !== 'paper' && ok ? ` · đã nối Binance ${MODE === 'live' ? 'thật' : 'testnet'}` : ''} · chỉ vào lệnh bạn bấm ✅ Duyệt${AUTO ? ' (+ tự vào mọi phiếu đạt chuẩn: AUTO=1)' : ''} · rủi ro ${RISK_U}U/lệnh × x${LEV} · tối đa ${MAX_POS} lệnh · dừng khi lỗ ${DAILY_LOSS_U}U/ngày${ok ? '' : '\n⚠️ Kiểm tra cấu hình thất bại — chỉ chạy chế độ theo dõi'}`);
+await tg(`🤖 Bot sàn khởi động · ${effMode()}${MODE !== 'paper' && ok ? ` · đã nối Binance ${MODE === 'live' ? 'thật' : 'testnet'}` : ''} · chỉ vào lệnh bạn bấm ✅ Duyệt${AUTO ? ' (+ tự vào mọi phiếu đạt chuẩn: AUTO=1)' : ''} · ${MARGIN_U ? `ký quỹ ${MARGIN_U}U × x${LEV}/lệnh (bỏ lệnh nào chạm SL mất > ${MAX_LOSS_U}U)` : `rủi ro ${RISK_U}U/lệnh × x${LEV}`} · tối đa ${MAX_POS} lệnh · dừng khi lỗ ${DAILY_LOSS_U}U/ngày${ok ? '' : '\n⚠️ Kiểm tra cấu hình thất bại — chỉ chạy chế độ theo dõi'}`);
 let lastSig = 0;
 for (;;) {
   try {

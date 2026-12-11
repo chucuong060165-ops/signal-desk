@@ -212,6 +212,8 @@ function assess(o, newT) {
 const RISK_U = +(process.env.RISK_U || 2), KNAME = { trend: 'Xu hướng', smc: 'SMC', dow: 'Dow + S/D', sweep: 'Quét mốc', td: 'Top-down M15' };
 function sizing(o, half) {
   const slPct = Math.abs(o.entry - o.sl) / o.entry, LEV = +(process.env.LEV || 100), risk = half ? RISK_U / 2 : RISK_U;
+  const MU = +(process.env.MARGIN_U || 0);
+  if (MU) { const notional = MU * LEV; return { slPct, LEV, risk: +(notional * (slPct + 0.001)).toFixed(2), notional, margin: MU } }
   const notional = risk / (slPct + 0.001); return { slPct, LEV, risk, notional, margin: notional / LEV };
 }
 async function tgChart(c, o, text) {
@@ -228,7 +230,7 @@ ${icon} <b>${v.split(' — ')[0]}</b> · W1${ar(b.W1)} D1${ar(b.D1)} H4${ar(b.H4
 SL   ${fmt(o.sl)}  ${(z.slPct * 100).toFixed(2)}%
 TP1  ${fmt(o.tp1)}  chốt 50%
 TP2  ${tp2}</code>
-💰 Ký quỹ <b>${z.margin.toFixed(2)}U × x${z.LEV}</b> → chạm SL mất ${z.risk}U
+💰 Ký quỹ <b>${z.margin.toFixed(2)}U × x${z.LEV}</b> → chạm SL mất ${z.risk}U${z.risk > +(process.env.MAX_LOSS_U || 2.5) ? ' ⚠️ <i>vượt giới hạn, bot sàn sẽ bỏ</i>' : ''}
 📌 ${escH(why)}
 ⏳ ${t && expired(t) ? '<i>Phát hiện trễ (nến đóng đã lâu) — chỉ để tham khảo, không duyệt</i>' : t?.kind === 'dow' ? 'Duyệt trước khi giá về vùng (lệnh chờ)' : `Duyệt trước <b>${vnHM(t.t + (EXPMIN[t.tf] || 60) * 60)}</b> — bấm 🔍 xem chart rồi quyết`}`;
   const kb = !t ? null : expired(t) ? (t.expN = 1, [checkBtn(t.id)]) : ticketKb(t.id);

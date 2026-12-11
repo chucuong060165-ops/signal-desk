@@ -37,6 +37,7 @@ jobs:
           TP1_R: ${{ vars.TP1_R || '1' }}
           LEV: ${{ vars.LEV || '100' }}
           RISK_U: ${{ vars.RISK_U || '2' }}
+          MARGIN_U: ${{ vars.MARGIN_U || '1' }}
           LOOP_MIN: '345'
         run: |
           git config user.name "signal-bot"
