@@ -2,15 +2,15 @@
  "BTCUSDT": {
   "info": {
    "from": "2019-09-15",
-   "to": "2026-12-09",
-   "last": 50433.05
+   "to": "2026-12-10",
+   "last": 46920.25
   },
   "bias": {
    "now": -3,
    "label": "GIẢM",
-   "ret7": -14.4,
-   "ret28": -31.9,
-   "ret84": -33.8,
+   "ret7": -11.2,
+   "ret28": -34.3,
+   "ret84": -38.6,
    "test": {
     "7d": {
      "lẫn lộn": {
@@ -19,8 +19,8 @@
       "upPct": 52
      },
      "giảm": {
-      "n": 471,
-      "avgPct": -0.03,
+      "n": 472,
+      "avgPct": -0.05,
       "upPct": 51
      },
      "tăng": {
@@ -36,8 +36,8 @@
       "upPct": 54
      },
      "giảm": {
-      "n": 451,
-      "avgPct": 2.66,
+      "n": 452,
+      "avgPct": 2.58,
       "upPct": 60
      },
      "tăng": {
@@ -554,25 +554,339 @@
      "worstStreakP95": 5
     }
    }
+  },
+  "topDown": {
+   "W1+D1 → H4 → H1 hồi → M15 BOS, TP 2R": {
+    "all": {
+     "n": 1053,
+     "win": 37.6,
+     "avgR": -0.047,
+     "totR": -49.7,
+     "perYear": 154.2,
+     "yearsPos": "2/7"
+    },
+    "is": {
+     "n": 432,
+     "win": 39.8,
+     "avgR": 0.052,
+     "totR": 22.6,
+     "perYear": 149.6,
+     "yearsPos": "2/3"
+    },
+    "os": {
+     "n": 621,
+     "win": 36.1,
+     "avgR": -0.116,
+     "totR": -72.3,
+     "perYear": 157.7,
+     "yearsPos": "0/4"
+    },
+    "long": {
+     "n": 616,
+     "win": 37.2,
+     "avgR": -0.073,
+     "totR": -45.1,
+     "perYear": 92,
+     "yearsPos": "1/7"
+    },
+    "short": {
+     "n": 437,
+     "win": 38.2,
+     "avgR": -0.011,
+     "totR": -4.6,
+     "perYear": 64.5,
+     "yearsPos": "3/7"
+    },
+    "slMedianPct": 1,
+    "fitsYourSL": {
+     "n": 786,
+     "win": 35.5,
+     "avgR": -0.109,
+     "totR": -85.3,
+     "perYear": 115.1,
+     "yearsPos": "0/7"
+    },
+    "grossAvgR": 0.098
+   },
+   "... TP 3R": {
+    "all": {
+     "n": 1008,
+     "win": 31.5,
+     "avgR": -0.01,
+     "totR": -9.8,
+     "perYear": 147.6,
+     "yearsPos": "4/7"
+    },
+    "is": {
+     "n": 407,
+     "win": 34.2,
+     "avgR": 0.11,
+     "totR": 44.9,
+     "perYear": 141,
+     "yearsPos": "2/3"
+    },
+    "os": {
+     "n": 601,
+     "win": 29.8,
+     "avgR": -0.091,
+     "totR": -54.7,
+     "perYear": 152.6,
+     "yearsPos": "2/4"
+    },
+    "long": {
+     "n": 588,
+     "win": 32.7,
+     "avgR": 0.013,
+     "totR": 7.8,
+     "perYear": 87.9,
+     "yearsPos": "4/7"
+    },
+    "short": {
+     "n": 420,
+     "win": 30,
+     "avgR": -0.042,
+     "totR": -17.7,
+     "perYear": 62,
+     "yearsPos": "4/7"
+    },
+    "slMedianPct": 1,
+    "fitsYourSL": {
+     "n": 756,
+     "win": 28.3,
+     "avgR": -0.094,
+     "totR": -70.7,
+     "perYear": 110.7,
+     "yearsPos": "2/7"
+    },
+    "grossAvgR": 0.136
+   },
+   "... chốt 50% ở 1R, phần còn lại 3R": {
+    "all": {
+     "n": 1097,
+     "win": 50.9,
+     "avgR": -0.076,
+     "totR": -83.8,
+     "perYear": 160.6,
+     "yearsPos": "2/7"
+    },
+    "is": {
+     "n": 451,
+     "win": 53.7,
+     "avgR": 0.012,
+     "totR": 5.4,
+     "perYear": 156.2,
+     "yearsPos": "2/3"
+    },
+    "os": {
+     "n": 646,
+     "win": 48.9,
+     "avgR": -0.138,
+     "totR": -89.2,
+     "perYear": 164.1,
+     "yearsPos": "0/4"
+    },
+    "long": {
+     "n": 647,
+     "win": 49,
+     "avgR": -0.114,
+     "totR": -73.5,
+     "perYear": 96.7,
+     "yearsPos": "1/7"
+    },
+    "short": {
+     "n": 450,
+     "win": 53.6,
+     "avgR": -0.023,
+     "totR": -10.2,
+     "perYear": 66.5,
+     "yearsPos": "4/7"
+    },
+    "slMedianPct": 0.99,
+    "fitsYourSL": {
+     "n": 826,
+     "win": 50.1,
+     "avgR": -0.123,
+     "totR": -101.3,
+     "perYear": 120.9,
+     "yearsPos": "0/7"
+    },
+    "grossAvgR": 0.07
+   },
+   "Bỏ lọc W1 (chỉ D1 → H4 → H1 → M15), TP 2R": {
+    "all": {
+     "n": 1303,
+     "win": 36.8,
+     "avgR": -0.075,
+     "totR": -98.2,
+     "perYear": 190.8,
+     "yearsPos": "2/7"
+    },
+    "is": {
+     "n": 508,
+     "win": 39,
+     "avgR": 0.027,
+     "totR": 13.8,
+     "perYear": 176,
+     "yearsPos": "2/3"
+    },
+    "os": {
+     "n": 795,
+     "win": 35.5,
+     "avgR": -0.141,
+     "totR": -112,
+     "perYear": 201.9,
+     "yearsPos": "0/4"
+    },
+    "long": {
+     "n": 691,
+     "win": 37,
+     "avgR": -0.073,
+     "totR": -50.5,
+     "perYear": 103.3,
+     "yearsPos": "1/7"
+    },
+    "short": {
+     "n": 612,
+     "win": 36.6,
+     "avgR": -0.078,
+     "totR": -47.7,
+     "perYear": 90.2,
+     "yearsPos": "2/7"
+    },
+    "slMedianPct": 0.94,
+    "fitsYourSL": {
+     "n": 1003,
+     "win": 34.7,
+     "avgR": -0.14,
+     "totR": -140,
+     "perYear": 146.9,
+     "yearsPos": "0/7"
+    },
+    "grossAvgR": 0.079
+   },
+   "Bỏ lọc H1 hồi (W1+D1+H4 → M15 BOS), TP 2R": {
+    "all": {
+     "n": 1932,
+     "win": 36.3,
+     "avgR": -0.077,
+     "totR": -148.7,
+     "perYear": 282.9,
+     "yearsPos": "1/7"
+    },
+    "is": {
+     "n": 825,
+     "win": 36.8,
+     "avgR": -0.032,
+     "totR": -26.8,
+     "perYear": 285.8,
+     "yearsPos": "1/3"
+    },
+    "os": {
+     "n": 1107,
+     "win": 36,
+     "avgR": -0.11,
+     "totR": -122,
+     "perYear": 281.1,
+     "yearsPos": "0/4"
+    },
+    "long": {
+     "n": 1162,
+     "win": 35.9,
+     "avgR": -0.101,
+     "totR": -117,
+     "perYear": 173.6,
+     "yearsPos": "0/7"
+    },
+    "short": {
+     "n": 770,
+     "win": 37,
+     "avgR": -0.041,
+     "totR": -31.8,
+     "perYear": 113.7,
+     "yearsPos": "2/7"
+    },
+    "slMedianPct": 0.99,
+    "fitsYourSL": {
+     "n": 1406,
+     "win": 35.5,
+     "avgR": -0.114,
+     "totR": -160.9,
+     "perYear": 205.9,
+     "yearsPos": "1/7"
+    },
+    "grossAvgR": 0.069
+   },
+   "Không lọc gì, chỉ M15 BOS, TP 2R (đối chứng)": {
+    "all": {
+     "n": 3574,
+     "win": 34.2,
+     "avgR": -0.144,
+     "totR": -515.6,
+     "perYear": 523.4,
+     "yearsPos": "0/7"
+    },
+    "is": {
+     "n": 1482,
+     "win": 32.5,
+     "avgR": -0.163,
+     "totR": -242,
+     "perYear": 513.5,
+     "yearsPos": "0/3"
+    },
+    "os": {
+     "n": 2092,
+     "win": 35.4,
+     "avgR": -0.131,
+     "totR": -273.6,
+     "perYear": 531.5,
+     "yearsPos": "0/4"
+    },
+    "long": {
+     "n": 1854,
+     "win": 34.5,
+     "avgR": -0.148,
+     "totR": -274.3,
+     "perYear": 271.5,
+     "yearsPos": "0/7"
+    },
+    "short": {
+     "n": 1720,
+     "win": 33.9,
+     "avgR": -0.14,
+     "totR": -241.3,
+     "perYear": 252.5,
+     "yearsPos": "1/7"
+    },
+    "slMedianPct": 1.04,
+    "fitsYourSL": {
+     "n": 2499,
+     "win": 33.7,
+     "avgR": -0.17,
+     "totR": -423.6,
+     "perYear": 366.1,
+     "yearsPos": "0/7"
+    },
+    "grossAvgR": -0.002
+   }
   }
  },
  "ETHUSDT": {
   "info": {
    "from": "2019-09-15",
-   "to": "2026-12-09",
-   "last": 1510.15
+   "to": "2026-12-10",
+   "last": 1449.36
   },
   "bias": {
    "now": -3,
    "label": "GIẢM",
-   "ret7": -8.3,
-   "ret28": -26.6,
-   "ret84": -37.6,
+   "ret7": -10.2,
+   "ret28": -28.2,
+   "ret84": -40.8,
    "test": {
     "7d": {
      "giảm": {
-      "n": 467,
-      "avgPct": -0.2,
+      "n": 468,
+      "avgPct": -0.23,
       "upPct": 49
      },
      "lẫn lộn": {
@@ -588,8 +902,8 @@
     },
     "28d": {
      "giảm": {
-      "n": 447,
-      "avgPct": 3.94,
+      "n": 448,
+      "avgPct": 3.87,
       "upPct": 54
      },
      "lẫn lộn": {
@@ -1111,20 +1425,334 @@
      "worstStreakP95": 6
     }
    }
+  },
+  "topDown": {
+   "W1+D1 → H4 → H1 hồi → M15 BOS, TP 2R": {
+    "all": {
+     "n": 1019,
+     "win": 35.6,
+     "avgR": -0.071,
+     "totR": -72.6,
+     "perYear": 149.4,
+     "yearsPos": "1/7"
+    },
+    "is": {
+     "n": 402,
+     "win": 36.1,
+     "avgR": -0.036,
+     "totR": -14.4,
+     "perYear": 139.2,
+     "yearsPos": "1/3"
+    },
+    "os": {
+     "n": 617,
+     "win": 35.3,
+     "avgR": -0.094,
+     "totR": -58.2,
+     "perYear": 156.9,
+     "yearsPos": "0/4"
+    },
+    "long": {
+     "n": 591,
+     "win": 34.2,
+     "avgR": -0.106,
+     "totR": -62.6,
+     "perYear": 88.9,
+     "yearsPos": "1/7"
+    },
+    "short": {
+     "n": 428,
+     "win": 37.6,
+     "avgR": -0.023,
+     "totR": -10,
+     "perYear": 63.7,
+     "yearsPos": "2/7"
+    },
+    "slMedianPct": 1.17,
+    "fitsYourSL": {
+     "n": 866,
+     "win": 34.9,
+     "avgR": -0.1,
+     "totR": -87,
+     "perYear": 126.9,
+     "yearsPos": "2/7"
+    },
+    "grossAvgR": 0.051
+   },
+   "... TP 3R": {
+    "all": {
+     "n": 952,
+     "win": 28.9,
+     "avgR": -0.05,
+     "totR": -48,
+     "perYear": 139.5,
+     "yearsPos": "3/7"
+    },
+    "is": {
+     "n": 367,
+     "win": 30.5,
+     "avgR": 0.039,
+     "totR": 14.3,
+     "perYear": 127,
+     "yearsPos": "2/3"
+    },
+    "os": {
+     "n": 585,
+     "win": 27.9,
+     "avgR": -0.107,
+     "totR": -62.3,
+     "perYear": 148.8,
+     "yearsPos": "1/4"
+    },
+    "long": {
+     "n": 558,
+     "win": 27.8,
+     "avgR": -0.068,
+     "totR": -38.1,
+     "perYear": 83.9,
+     "yearsPos": "2/7"
+    },
+    "short": {
+     "n": 394,
+     "win": 30.5,
+     "avgR": -0.025,
+     "totR": -9.9,
+     "perYear": 58.6,
+     "yearsPos": "3/7"
+    },
+    "slMedianPct": 1.16,
+    "fitsYourSL": {
+     "n": 808,
+     "win": 27.8,
+     "avgR": -0.08,
+     "totR": -65,
+     "perYear": 118.4,
+     "yearsPos": "3/7"
+    },
+    "grossAvgR": 0.073
+   },
+   "... chốt 50% ở 1R, phần còn lại 3R": {
+    "all": {
+     "n": 1044,
+     "win": 51.4,
+     "avgR": -0.081,
+     "totR": -84.6,
+     "perYear": 152.9,
+     "yearsPos": "1/7"
+    },
+    "is": {
+     "n": 401,
+     "win": 50.4,
+     "avgR": -0.036,
+     "totR": -14.5,
+     "perYear": 138.8,
+     "yearsPos": "1/3"
+    },
+    "os": {
+     "n": 643,
+     "win": 52.1,
+     "avgR": -0.109,
+     "totR": -70.1,
+     "perYear": 163.3,
+     "yearsPos": "0/4"
+    },
+    "long": {
+     "n": 608,
+     "win": 51.5,
+     "avgR": -0.068,
+     "totR": -41.5,
+     "perYear": 91.4,
+     "yearsPos": "1/7"
+    },
+    "short": {
+     "n": 436,
+     "win": 51.4,
+     "avgR": -0.099,
+     "totR": -43.1,
+     "perYear": 64.8,
+     "yearsPos": "1/7"
+    },
+    "slMedianPct": 1.16,
+    "fitsYourSL": {
+     "n": 891,
+     "win": 50.6,
+     "avgR": -0.114,
+     "totR": -101.5,
+     "perYear": 130.6,
+     "yearsPos": "1/7"
+    },
+    "grossAvgR": 0.043
+   },
+   "Bỏ lọc W1 (chỉ D1 → H4 → H1 → M15), TP 2R": {
+    "all": {
+     "n": 1330,
+     "win": 35.7,
+     "avgR": -0.074,
+     "totR": -98,
+     "perYear": 194.9,
+     "yearsPos": "1/7"
+    },
+    "is": {
+     "n": 505,
+     "win": 36.4,
+     "avgR": -0.019,
+     "totR": -9.5,
+     "perYear": 174.8,
+     "yearsPos": "1/3"
+    },
+    "os": {
+     "n": 825,
+     "win": 35.3,
+     "avgR": -0.107,
+     "totR": -88.6,
+     "perYear": 209.9,
+     "yearsPos": "0/4"
+    },
+    "long": {
+     "n": 698,
+     "win": 34.4,
+     "avgR": -0.106,
+     "totR": -74,
+     "perYear": 104.9,
+     "yearsPos": "1/7"
+    },
+    "short": {
+     "n": 632,
+     "win": 37.2,
+     "avgR": -0.038,
+     "totR": -24.1,
+     "perYear": 93.7,
+     "yearsPos": "3/7"
+    },
+    "slMedianPct": 1.15,
+    "fitsYourSL": {
+     "n": 1136,
+     "win": 34.9,
+     "avgR": -0.105,
+     "totR": -119.6,
+     "perYear": 166.5,
+     "yearsPos": "1/7"
+    },
+    "grossAvgR": 0.053
+   },
+   "Bỏ lọc H1 hồi (W1+D1+H4 → M15 BOS), TP 2R": {
+    "all": {
+     "n": 1825,
+     "win": 35.5,
+     "avgR": -0.067,
+     "totR": -121.7,
+     "perYear": 267.3,
+     "yearsPos": "2/7"
+    },
+    "is": {
+     "n": 778,
+     "win": 35.7,
+     "avgR": -0.037,
+     "totR": -29.1,
+     "perYear": 269.3,
+     "yearsPos": "1/3"
+    },
+    "os": {
+     "n": 1047,
+     "win": 35.2,
+     "avgR": -0.088,
+     "totR": -92.6,
+     "perYear": 266.1,
+     "yearsPos": "1/4"
+    },
+    "long": {
+     "n": 1101,
+     "win": 34,
+     "avgR": -0.103,
+     "totR": -113.5,
+     "perYear": 165.5,
+     "yearsPos": "1/7"
+    },
+    "short": {
+     "n": 724,
+     "win": 37.7,
+     "avgR": -0.011,
+     "totR": -8.2,
+     "perYear": 107.6,
+     "yearsPos": "3/7"
+    },
+    "slMedianPct": 1.24,
+    "fitsYourSL": {
+     "n": 1497,
+     "win": 35.2,
+     "avgR": -0.086,
+     "totR": -128.3,
+     "perYear": 219.3,
+     "yearsPos": "2/7"
+    },
+    "grossAvgR": 0.051
+   },
+   "Không lọc gì, chỉ M15 BOS, TP 2R (đối chứng)": {
+    "all": {
+     "n": 3656,
+     "win": 34.4,
+     "avgR": -0.1,
+     "totR": -367.1,
+     "perYear": 535.5,
+     "yearsPos": "0/7"
+    },
+    "is": {
+     "n": 1506,
+     "win": 35.3,
+     "avgR": -0.047,
+     "totR": -70.5,
+     "perYear": 521.3,
+     "yearsPos": "0/3"
+    },
+    "os": {
+     "n": 2150,
+     "win": 33.7,
+     "avgR": -0.138,
+     "totR": -296.7,
+     "perYear": 546.3,
+     "yearsPos": "0/4"
+    },
+    "long": {
+     "n": 1882,
+     "win": 34.1,
+     "avgR": -0.108,
+     "totR": -203,
+     "perYear": 275.7,
+     "yearsPos": "0/7"
+    },
+    "short": {
+     "n": 1774,
+     "win": 34.7,
+     "avgR": -0.093,
+     "totR": -164.1,
+     "perYear": 259.9,
+     "yearsPos": "1/7"
+    },
+    "slMedianPct": 1.3,
+    "fitsYourSL": {
+     "n": 2897,
+     "win": 33.8,
+     "avgR": -0.125,
+     "totR": -361.4,
+     "perYear": 424.3,
+     "yearsPos": "0/7"
+    },
+    "grossAvgR": 0.012
+   }
   }
  },
  "PAXGUSDT": {
   "info": {
    "from": "2020-08-28",
-   "to": "2026-12-09",
-   "last": 3798.13
+   "to": "2026-12-10",
+   "last": 3651.35
   },
   "bias": {
-   "now": -1,
-   "label": "LẪN LỘN",
-   "ret7": 4.5,
-   "ret28": -4.4,
-   "ret84": -11.2,
+   "now": -3,
+   "label": "GIẢM",
+   "ret7": -1.7,
+   "ret28": -6,
+   "ret84": -16,
    "test": {
     "7d": {
      "giảm": {
@@ -1133,7 +1761,7 @@
       "upPct": 59
      },
      "lẫn lộn": {
-      "n": 1128,
+      "n": 1129,
       "avgPct": 0.2,
       "upPct": 53
      },
@@ -1145,8 +1773,8 @@
     },
     "28d": {
      "giảm": {
-      "n": 358,
-      "avgPct": 0.58,
+      "n": 359,
+      "avgPct": 0.56,
       "upPct": 57
      },
      "lẫn lộn": {
@@ -1283,7 +1911,7 @@
    "robustByTf": {
     "H4": {
      "osPositivePct": 100,
-     "osAvgR": 0.11
+     "osAvgR": 0.109
     },
     "H6": {
      "osPositivePct": 100,
@@ -1667,6 +2295,320 @@
      "maxDDMedianPct": 21,
      "worstStreakP95": 3
     }
+   }
+  },
+  "topDown": {
+   "W1+D1 → H4 → H1 hồi → M15 BOS, TP 2R": {
+    "all": {
+     "n": 822,
+     "win": 30.3,
+     "avgR": -0.442,
+     "totR": -363.4,
+     "perYear": 139.6,
+     "yearsPos": "0/6"
+    },
+    "is": {
+     "n": 293,
+     "win": 25.3,
+     "avgR": -0.58,
+     "totR": -169.9,
+     "perYear": 150.8,
+     "yearsPos": "0/2"
+    },
+    "os": {
+     "n": 529,
+     "win": 33.1,
+     "avgR": -0.366,
+     "totR": -193.5,
+     "perYear": 134.7,
+     "yearsPos": "0/4"
+    },
+    "long": {
+     "n": 507,
+     "win": 33.3,
+     "avgR": -0.369,
+     "totR": -187.1,
+     "perYear": 95.5,
+     "yearsPos": "0/6"
+    },
+    "short": {
+     "n": 315,
+     "win": 25.4,
+     "avgR": -0.56,
+     "totR": -176.3,
+     "perYear": 53.5,
+     "yearsPos": "0/4"
+    },
+    "slMedianPct": 0.42,
+    "fitsYourSL": {
+     "n": 793,
+     "win": 29.8,
+     "avgR": -0.451,
+     "totR": -357.5,
+     "perYear": 134.6,
+     "yearsPos": "0/6"
+    },
+    "grossAvgR": -0.145
+   },
+   "... TP 3R": {
+    "all": {
+     "n": 787,
+     "win": 24.7,
+     "avgR": -0.474,
+     "totR": -373.4,
+     "perYear": 133.6,
+     "yearsPos": "0/6"
+    },
+    "is": {
+     "n": 285,
+     "win": 21.4,
+     "avgR": -0.618,
+     "totR": -176,
+     "perYear": 146.7,
+     "yearsPos": "0/2"
+    },
+    "os": {
+     "n": 502,
+     "win": 26.5,
+     "avgR": -0.393,
+     "totR": -197.4,
+     "perYear": 127.8,
+     "yearsPos": "0/4"
+    },
+    "long": {
+     "n": 484,
+     "win": 26.7,
+     "avgR": -0.418,
+     "totR": -202.3,
+     "perYear": 91.2,
+     "yearsPos": "0/6"
+    },
+    "short": {
+     "n": 303,
+     "win": 21.5,
+     "avgR": -0.565,
+     "totR": -171.1,
+     "perYear": 51.4,
+     "yearsPos": "0/4"
+    },
+    "slMedianPct": 0.42,
+    "fitsYourSL": {
+     "n": 758,
+     "win": 23.9,
+     "avgR": -0.483,
+     "totR": -366.3,
+     "perYear": 128.7,
+     "yearsPos": "0/6"
+    },
+    "grossAvgR": -0.176
+   },
+   "... chốt 50% ở 1R, phần còn lại 3R": {
+    "all": {
+     "n": 865,
+     "win": 42.7,
+     "avgR": -0.443,
+     "totR": -383.2,
+     "perYear": 146.9,
+     "yearsPos": "0/6"
+    },
+    "is": {
+     "n": 313,
+     "win": 39.9,
+     "avgR": -0.554,
+     "totR": -173.3,
+     "perYear": 160.9,
+     "yearsPos": "0/2"
+    },
+    "os": {
+     "n": 552,
+     "win": 44.2,
+     "avgR": -0.38,
+     "totR": -209.9,
+     "perYear": 140.5,
+     "yearsPos": "0/4"
+    },
+    "long": {
+     "n": 530,
+     "win": 42.8,
+     "avgR": -0.422,
+     "totR": -223.6,
+     "perYear": 99.8,
+     "yearsPos": "0/6"
+    },
+    "short": {
+     "n": 335,
+     "win": 42.4,
+     "avgR": -0.476,
+     "totR": -159.6,
+     "perYear": 56.9,
+     "yearsPos": "0/4"
+    },
+    "slMedianPct": 0.42,
+    "fitsYourSL": {
+     "n": 834,
+     "win": 42.3,
+     "avgR": -0.451,
+     "totR": -376.2,
+     "perYear": 141.6,
+     "yearsPos": "0/6"
+    },
+    "grossAvgR": -0.145
+   },
+   "Bỏ lọc W1 (chỉ D1 → H4 → H1 → M15), TP 2R": {
+    "all": {
+     "n": 986,
+     "win": 29.3,
+     "avgR": -0.472,
+     "totR": -465.4,
+     "perYear": 167.4,
+     "yearsPos": "0/6"
+    },
+    "is": {
+     "n": 352,
+     "win": 25.9,
+     "avgR": -0.567,
+     "totR": -199.6,
+     "perYear": 181.2,
+     "yearsPos": "0/2"
+    },
+    "os": {
+     "n": 634,
+     "win": 31.2,
+     "avgR": -0.419,
+     "totR": -265.8,
+     "perYear": 161.4,
+     "yearsPos": "0/4"
+    },
+    "long": {
+     "n": 559,
+     "win": 32.2,
+     "avgR": -0.4,
+     "totR": -223.8,
+     "perYear": 103.7,
+     "yearsPos": "0/6"
+    },
+    "short": {
+     "n": 427,
+     "win": 25.5,
+     "avgR": -0.566,
+     "totR": -241.6,
+     "perYear": 72.5,
+     "yearsPos": "0/6"
+    },
+    "slMedianPct": 0.41,
+    "fitsYourSL": {
+     "n": 955,
+     "win": 28.8,
+     "avgR": -0.482,
+     "totR": -460.4,
+     "perYear": 162.1,
+     "yearsPos": "0/6"
+    },
+    "grossAvgR": -0.17
+   },
+   "Bỏ lọc H1 hồi (W1+D1+H4 → M15 BOS), TP 2R": {
+    "all": {
+     "n": 1426,
+     "win": 33.3,
+     "avgR": -0.345,
+     "totR": -491.9,
+     "perYear": 242,
+     "yearsPos": "0/6"
+    },
+    "is": {
+     "n": 463,
+     "win": 25.7,
+     "avgR": -0.564,
+     "totR": -261,
+     "perYear": 237.2,
+     "yearsPos": "0/2"
+    },
+    "os": {
+     "n": 963,
+     "win": 37,
+     "avgR": -0.24,
+     "totR": -230.9,
+     "perYear": 244.8,
+     "yearsPos": "0/4"
+    },
+    "long": {
+     "n": 927,
+     "win": 36.1,
+     "avgR": -0.275,
+     "totR": -254.5,
+     "perYear": 173.9,
+     "yearsPos": "0/6"
+    },
+    "short": {
+     "n": 499,
+     "win": 28.1,
+     "avgR": -0.476,
+     "totR": -237.4,
+     "perYear": 84.7,
+     "yearsPos": "0/4"
+    },
+    "slMedianPct": 0.42,
+    "fitsYourSL": {
+     "n": 1380,
+     "win": 33,
+     "avgR": -0.353,
+     "totR": -486.7,
+     "perYear": 234.2,
+     "yearsPos": "1/6"
+    },
+    "grossAvgR": -0.048
+   },
+   "Không lọc gì, chỉ M15 BOS, TP 2R (đối chứng)": {
+    "all": {
+     "n": 2626,
+     "win": 30.5,
+     "avgR": -0.414,
+     "totR": -1087.3,
+     "perYear": 445.6,
+     "yearsPos": "0/6"
+    },
+    "is": {
+     "n": 888,
+     "win": 25.1,
+     "avgR": -0.573,
+     "totR": -508.6,
+     "perYear": 455,
+     "yearsPos": "0/2"
+    },
+    "os": {
+     "n": 1738,
+     "win": 33.2,
+     "avgR": -0.333,
+     "totR": -578.7,
+     "perYear": 441.5,
+     "yearsPos": "0/4"
+    },
+    "long": {
+     "n": 1356,
+     "win": 32.8,
+     "avgR": -0.356,
+     "totR": -483.3,
+     "perYear": 230.4,
+     "yearsPos": "1/6"
+    },
+    "short": {
+     "n": 1270,
+     "win": 28,
+     "avgR": -0.476,
+     "totR": -604,
+     "perYear": 215.5,
+     "yearsPos": "0/6"
+    },
+    "slMedianPct": 0.45,
+    "fitsYourSL": {
+     "n": 2538,
+     "win": 30.2,
+     "avgR": -0.425,
+     "totR": -1079.2,
+     "perYear": 430.7,
+     "yearsPos": "0/6"
+    },
+    "grossAvgR": -0.127
    }
   }
  }
