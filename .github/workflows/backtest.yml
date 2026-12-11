@@ -4,7 +4,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: [main]
-    paths: ['bot/backtest.mjs', 'bot/backtest2.mjs', '.github/workflows/backtest.yml']
+    paths: ['bot/backtest3.mjs', '.github/workflows/backtest.yml']
 
 permissions:
   contents: write
@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: 20
       - name: Chạy backtest
-        run: node bot/backtest2.mjs
+        run: node bot/backtest3.mjs
       - name: Lưu kết quả
         run: |
           git config user.name "signal-bot"
