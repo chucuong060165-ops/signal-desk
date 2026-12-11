@@ -260,7 +260,13 @@ http.createServer(async (req, res) => {
 }).listen(PORT, '127.0.0.1', () => log(`Web điều khiển: http://127.0.0.1:${PORT}`));
 
 // ---------- vòng chính ----------
-const ok = await preflight(); preflightOk = ok && MODE !== 'paper';
+let ok = false;
+try { ok = await preflight() } catch (e) {
+  log('Kiểm tra Binance lỗi', e.message); save();
+  const hint = e.code === -2015 ? '\n→ Key sai, hoặc key CHƯA tick "Enable Futures", hoặc đã giới hạn IP không khớp máy này.' : e.code === -2014 ? '\n→ Key bị dán thiếu/sai ký tự.' : e.code === -1021 ? '\n→ Đồng hồ máy lệch, bật Cài đặt ngày giờ tự động.' : /Futures|-2015|permission/i.test(e.message) ? '\n→ Có thể tài khoản chưa mở ví Futures.' : '';
+  await tg(`⚠️ Không kiểm tra được tài khoản Binance: ${e.message}${hint}\nBot vẫn chạy chế độ nháp.`);
+}
+preflightOk = ok && MODE !== 'paper';
 await tg(`🤖 Bot vào lệnh khởi động · ${effMode()} · ${st.enabled ? 'BẬT' : 'TẮT'}${MODE !== 'paper' ? ` (đã nối Binance ${MODE === 'live' ? 'thật' : 'testnet'}${st.paper ? ' — gõ /that để chạy thật' : ''})` : ''} · rủi ro ${RISK_U}U/lệnh × x${LEV} · tối đa ${MAX_POS} lệnh · dừng khi lỗ ${DAILY_LOSS_U}U/ngày${ok ? '' : '\n⚠️ Kiểm tra cấu hình thất bại — chỉ chạy chế độ theo dõi'}`);
 let lastSig = 0;
 for (;;) {
