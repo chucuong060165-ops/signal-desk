@@ -1,0 +1,545 @@
+{
+ "BTCUSDT": {
+  "A": {
+   "name": "Chạm vùng + đóng giữ vùng, TP 1R",
+   "taker": {
+    "n": 10084,
+    "perYear": 1423,
+    "win": 47.8,
+    "avgR": -0.241,
+    "yearsPos": "0/8"
+   },
+   "maker": {
+    "n": 10084,
+    "perYear": 1423,
+    "win": 47.9,
+    "avgR": -0.107,
+    "yearsPos": "0/8"
+   },
+   "gross": {
+    "n": 10084,
+    "perYear": 1423,
+    "win": 47.9,
+    "avgR": -0.04,
+    "yearsPos": "0/8"
+   },
+   "osTaker": {
+    "n": 5562,
+    "perYear": 1412,
+    "win": 47.7,
+    "avgR": -0.28,
+    "yearsPos": "0/4"
+   },
+   "osMaker": {
+    "n": 5562,
+    "perYear": 1412,
+    "win": 47.8,
+    "avgR": -0.121,
+    "yearsPos": "0/4"
+   },
+   "isMaker": {
+    "n": 4522,
+    "perYear": 1439,
+    "win": 48,
+    "avgR": -0.089,
+    "yearsPos": "0/4"
+   },
+   "slMedPct": 0.71
+  },
+  "B": {
+   "name": "+ nến từ chối (râu ≥ 50%), TP 1R",
+   "taker": {
+    "n": 0
+   },
+   "maker": {
+    "n": 0
+   },
+   "gross": {
+    "n": 0
+   },
+   "osTaker": {
+    "n": 0
+   },
+   "osMaker": {
+    "n": 0
+   },
+   "isMaker": {
+    "n": 0
+   },
+   "slMedPct": 0
+  },
+  "C": {
+   "name": "+ thị trường đi ngang (ADX H4 < 20), TP 1.5R",
+   "taker": {
+    "n": 0
+   },
+   "maker": {
+    "n": 0
+   },
+   "gross": {
+    "n": 0
+   },
+   "osTaker": {
+    "n": 0
+   },
+   "osMaker": {
+    "n": 0
+   },
+   "isMaker": {
+    "n": 0
+   },
+   "slMedPct": 0
+  },
+  "D": {
+   "name": "+ chỉ thuận D1 (mua hỗ trợ khi tăng, bán kháng cự khi giảm), TP 1.5R",
+   "taker": {
+    "n": 0
+   },
+   "maker": {
+    "n": 0
+   },
+   "gross": {
+    "n": 0
+   },
+   "osTaker": {
+    "n": 0
+   },
+   "osMaker": {
+    "n": 0
+   },
+   "isMaker": {
+    "n": 0
+   },
+   "slMedPct": 0
+  },
+  "E": {
+   "name": "Đi ngang + thuận D1, TP 1.5R",
+   "taker": {
+    "n": 0
+   },
+   "maker": {
+    "n": 0
+   },
+   "gross": {
+    "n": 0
+   },
+   "osTaker": {
+    "n": 0
+   },
+   "osMaker": {
+    "n": 0
+   },
+   "isMaker": {
+    "n": 0
+   },
+   "slMedPct": 0
+  },
+  "F": {
+   "name": "Đi ngang, TP = vùng đối diện (tối thiểu 1R)",
+   "taker": {
+    "n": 0
+   },
+   "maker": {
+    "n": 0
+   },
+   "gross": {
+    "n": 0
+   },
+   "osTaker": {
+    "n": 0
+   },
+   "osMaker": {
+    "n": 0
+   },
+   "isMaker": {
+    "n": 0
+   },
+   "slMedPct": 0
+  },
+  "G": {
+   "name": "Chỉ vùng H4 mạnh (≥2 lần chạm), thuận D1, TP 2R",
+   "taker": {
+    "n": 0
+   },
+   "maker": {
+    "n": 0
+   },
+   "gross": {
+    "n": 0
+   },
+   "osTaker": {
+    "n": 0
+   },
+   "osMaker": {
+    "n": 0
+   },
+   "isMaker": {
+    "n": 0
+   },
+   "slMedPct": 0
+  },
+  "touch": {}
+ },
+ "ETHUSDT": {
+  "A": {
+   "name": "Chạm vùng + đóng giữ vùng, TP 1R",
+   "taker": {
+    "n": 10715,
+    "perYear": 1512,
+    "win": 49.1,
+    "avgR": -0.17,
+    "yearsPos": "0/8"
+   },
+   "maker": {
+    "n": 10715,
+    "perYear": 1512,
+    "win": 49.1,
+    "avgR": -0.066,
+    "yearsPos": "0/8"
+   },
+   "gross": {
+    "n": 10715,
+    "perYear": 1512,
+    "win": 49.1,
+    "avgR": -0.015,
+    "yearsPos": "3/8"
+   },
+   "osTaker": {
+    "n": 5899,
+    "perYear": 1497,
+    "win": 48.7,
+    "avgR": -0.205,
+    "yearsPos": "0/4"
+   },
+   "osMaker": {
+    "n": 5899,
+    "perYear": 1497,
+    "win": 48.7,
+    "avgR": -0.083,
+    "yearsPos": "0/4"
+   },
+   "isMaker": {
+    "n": 4816,
+    "perYear": 1532,
+    "win": 49.6,
+    "avgR": -0.046,
+    "yearsPos": "0/4"
+   },
+   "slMedPct": 0.93
+  },
+  "B": {
+   "name": "+ nến từ chối (râu ≥ 50%), TP 1R",
+   "taker": {
+    "n": 0
+   },
+   "maker": {
+    "n": 0
+   },
+   "gross": {
+    "n": 0
+   },
+   "osTaker": {
+    "n": 0
+   },
+   "osMaker": {
+    "n": 0
+   },
+   "isMaker": {
+    "n": 0
+   },
+   "slMedPct": 0
+  },
+  "C": {
+   "name": "+ thị trường đi ngang (ADX H4 < 20), TP 1.5R",
+   "taker": {
+    "n": 0
+   },
+   "maker": {
+    "n": 0
+   },
+   "gross": {
+    "n": 0
+   },
+   "osTaker": {
+    "n": 0
+   },
+   "osMaker": {
+    "n": 0
+   },
+   "isMaker": {
+    "n": 0
+   },
+   "slMedPct": 0
+  },
+  "D": {
+   "name": "+ chỉ thuận D1 (mua hỗ trợ khi tăng, bán kháng cự khi giảm), TP 1.5R",
+   "taker": {
+    "n": 0
+   },
+   "maker": {
+    "n": 0
+   },
+   "gross": {
+    "n": 0
+   },
+   "osTaker": {
+    "n": 0
+   },
+   "osMaker": {
+    "n": 0
+   },
+   "isMaker": {
+    "n": 0
+   },
+   "slMedPct": 0
+  },
+  "E": {
+   "name": "Đi ngang + thuận D1, TP 1.5R",
+   "taker": {
+    "n": 0
+   },
+   "maker": {
+    "n": 0
+   },
+   "gross": {
+    "n": 0
+   },
+   "osTaker": {
+    "n": 0
+   },
+   "osMaker": {
+    "n": 0
+   },
+   "isMaker": {
+    "n": 0
+   },
+   "slMedPct": 0
+  },
+  "F": {
+   "name": "Đi ngang, TP = vùng đối diện (tối thiểu 1R)",
+   "taker": {
+    "n": 0
+   },
+   "maker": {
+    "n": 0
+   },
+   "gross": {
+    "n": 0
+   },
+   "osTaker": {
+    "n": 0
+   },
+   "osMaker": {
+    "n": 0
+   },
+   "isMaker": {
+    "n": 0
+   },
+   "slMedPct": 0
+  },
+  "G": {
+   "name": "Chỉ vùng H4 mạnh (≥2 lần chạm), thuận D1, TP 2R",
+   "taker": {
+    "n": 0
+   },
+   "maker": {
+    "n": 0
+   },
+   "gross": {
+    "n": 0
+   },
+   "osTaker": {
+    "n": 0
+   },
+   "osMaker": {
+    "n": 0
+   },
+   "isMaker": {
+    "n": 0
+   },
+   "slMedPct": 0
+  },
+  "touch": {}
+ },
+ "PAXGUSDT": {
+  "A": {
+   "name": "Chạm vùng + đóng giữ vùng, TP 1R",
+   "taker": {
+    "n": 7308,
+    "perYear": 1192,
+    "win": 47,
+    "avgR": -0.433,
+    "yearsPos": "0/7"
+   },
+   "maker": {
+    "n": 7308,
+    "perYear": 1192,
+    "win": 47.8,
+    "avgR": -0.168,
+    "yearsPos": "0/7"
+   },
+   "gross": {
+    "n": 7308,
+    "perYear": 1192,
+    "win": 47.9,
+    "avgR": -0.035,
+    "yearsPos": "0/7"
+   },
+   "osTaker": {
+    "n": 4489,
+    "perYear": 1139,
+    "win": 46.6,
+    "avgR": -0.452,
+    "yearsPos": "0/4"
+   },
+   "osMaker": {
+    "n": 4489,
+    "perYear": 1139,
+    "win": 47.2,
+    "avgR": -0.181,
+    "yearsPos": "0/4"
+   },
+   "isMaker": {
+    "n": 2819,
+    "perYear": 1289,
+    "win": 48.7,
+    "avgR": -0.148,
+    "yearsPos": "0/3"
+   },
+   "slMedPct": 0.32
+  },
+  "B": {
+   "name": "+ nến từ chối (râu ≥ 50%), TP 1R",
+   "taker": {
+    "n": 0
+   },
+   "maker": {
+    "n": 0
+   },
+   "gross": {
+    "n": 0
+   },
+   "osTaker": {
+    "n": 0
+   },
+   "osMaker": {
+    "n": 0
+   },
+   "isMaker": {
+    "n": 0
+   },
+   "slMedPct": 0
+  },
+  "C": {
+   "name": "+ thị trường đi ngang (ADX H4 < 20), TP 1.5R",
+   "taker": {
+    "n": 0
+   },
+   "maker": {
+    "n": 0
+   },
+   "gross": {
+    "n": 0
+   },
+   "osTaker": {
+    "n": 0
+   },
+   "osMaker": {
+    "n": 0
+   },
+   "isMaker": {
+    "n": 0
+   },
+   "slMedPct": 0
+  },
+  "D": {
+   "name": "+ chỉ thuận D1 (mua hỗ trợ khi tăng, bán kháng cự khi giảm), TP 1.5R",
+   "taker": {
+    "n": 0
+   },
+   "maker": {
+    "n": 0
+   },
+   "gross": {
+    "n": 0
+   },
+   "osTaker": {
+    "n": 0
+   },
+   "osMaker": {
+    "n": 0
+   },
+   "isMaker": {
+    "n": 0
+   },
+   "slMedPct": 0
+  },
+  "E": {
+   "name": "Đi ngang + thuận D1, TP 1.5R",
+   "taker": {
+    "n": 0
+   },
+   "maker": {
+    "n": 0
+   },
+   "gross": {
+    "n": 0
+   },
+   "osTaker": {
+    "n": 0
+   },
+   "osMaker": {
+    "n": 0
+   },
+   "isMaker": {
+    "n": 0
+   },
+   "slMedPct": 0
+  },
+  "F": {
+   "name": "Đi ngang, TP = vùng đối diện (tối thiểu 1R)",
+   "taker": {
+    "n": 0
+   },
+   "maker": {
+    "n": 0
+   },
+   "gross": {
+    "n": 0
+   },
+   "osTaker": {
+    "n": 0
+   },
+   "osMaker": {
+    "n": 0
+   },
+   "isMaker": {
+    "n": 0
+   },
+   "slMedPct": 0
+  },
+  "G": {
+   "name": "Chỉ vùng H4 mạnh (≥2 lần chạm), thuận D1, TP 2R",
+   "taker": {
+    "n": 0
+   },
+   "maker": {
+    "n": 0
+   },
+   "gross": {
+    "n": 0
+   },
+   "osTaker": {
+    "n": 0
+   },
+   "osMaker": {
+    "n": 0
+   },
+   "isMaker": {
+    "n": 0
+   },
+   "slMedPct": 0
+  },
+  "touch": {}
+ }
+}
