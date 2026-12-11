@@ -63,6 +63,10 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th{font-weigh
 .fld{display:grid;gap:4px;padding:8px 12px}.fld label{font-size:12px;color:var(--mut)}.fld input{background:var(--pn2);border:1px solid var(--ln);border-radius:8px;color:var(--tx);padding:8px 10px;font:inherit}
 .legend{display:flex;gap:10px;font-size:11px;color:var(--mut);margin-left:auto}.legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
 .bnav{display:none}
+.ctl{display:grid;gap:8px;padding:10px 12px}.sw{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--pn2)}
+.sw b{font-size:13px}.sw small{display:block;color:var(--mut);font-size:11px;font-weight:400}.sw .tg{margin-left:auto;width:42px;height:24px;border-radius:99px;background:#2b3240;position:relative;flex:none;transition:.2s}
+.sw .tg::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}.sw.on .tg{background:var(--up)}.sw.on .tg::after{left:21px}
+.sw.dis{opacity:.55}.mode{font-size:10px;font-weight:800;padding:1px 6px;border-radius:5px;margin-left:6px;background:#f0b90b22;color:var(--warn)}.mode.live{background:#f6465d22;color:var(--dn)}
 /* ---- điện thoại ---- */
 @media (max-width:980px){
   .wrap{grid-template-columns:1fr;padding:10px 10px 90px}
@@ -104,6 +108,11 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th{font-weigh
   <aside class="side">
     <section class="view" data-v="orders" id="vOrders">
       <div class="pn"><div class="ph"><h2>Phiếu lệnh</h2><span class="sp"></span><span class="mut" style="font-size:12px" id="upd"></span></div>
+        <div class="ctl">
+          <div class="sw" id="swPaper"><div><b>Tự duyệt (lệnh giấy)</b><small>Tự vào mọi lệnh đạt chuẩn bằng tài khoản giấy để bot học liên tục</small></div><span class="tg"></span></div>
+          <div class="sw dis" id="swLive"><div><b>Bot trade trên sàn<span class="mode" id="exMode">—</span></b><small id="exInfo">Đang tìm bot vào lệnh trên máy này…</small></div><span class="tg"></span></div>
+          <button class="btn" id="exClose" hidden style="color:var(--dn)">Đóng tất cả vị thế + tắt bot</button>
+        </div>
         <div id="tickets"></div></div>
     </section>
     <section class="view" data-v="pnl">
@@ -179,7 +188,7 @@ $('syms').onclick=e=>{const b=e.target.closest('button');if(!b)return;setSym(b.d
 function setSym(s){sym=s;LS.set('sd2_sym',s);[...$('syms').children].forEach(x=>x.classList.toggle('on',x.dataset.s===s));focusId=null;pills();loadChart();renderTickets()}
 
 // ================= dữ liệu bot =================
-async function loadData(){
+let loadData=async function(){
   const get=async f=>{try{const r=await fetch(f+'?'+Date.now(),{cache:'no-store'});return r.ok?r.json():null}catch{return null}};
   const [s,st,rv]=await Promise.all([get('signals.json'),get('status.json'),get('reviews.json')]);
   if(Array.isArray(s))SIG=s.filter(x=>x.kind);if(st)STATUS=st;if(Array.isArray(rv))REV=rv;
@@ -261,6 +270,23 @@ $('setBtn').onclick=()=>{$('sCap').value=cfg.cap;$('sRisk').value=cfg.risk;$('sL
 $('setClose').onclick=()=>{cfg={cap:+$('sCap').value||20,risk:+$('sRisk').value||2,lev:+$('sLev').value||100};LS.set('sd2_cfg',cfg);$('setModal').classList.remove('on');renderTickets();renderPnl();toast('Đã lưu cài đặt')};
 $('setModal').onclick=e=>{if(e.target.id==='setModal')$('setClose').click()};
 
+// ================= Tự duyệt (giấy) =================
+let autoPaper=LS.get('sd2_auto',false);
+function applyAuto(){if(!autoPaper)return;let ch=0;for(const t of SIG){if(t.demo||mine[t.id]||(t.verdict||'').startsWith('BỎ')||!t.verdict)continue;if(t.t<LS.get('sd2_autoFrom',0))continue;mine[t.id]='in';ch=1}if(ch){LS.set('sd2_mine',mine);renderTickets();renderPnl()}}
+function swPaperUI(){$('swPaper').classList.toggle('on',autoPaper)}
+$('swPaper').onclick=()=>{autoPaper=!autoPaper;LS.set('sd2_auto',autoPaper);if(autoPaper)LS.set('sd2_autoFrom',Date.now()/1000-86400);swPaperUI();applyAuto();toast(autoPaper?'Bật tự duyệt: mọi lệnh đạt chuẩn được ghi là đã vào (giấy)':'Tắt tự duyệt')};
+swPaperUI();
+// ================= Bot trade trên sàn (bot vào lệnh chạy trên máy bạn) =================
+const EX='http://127.0.0.1:8787';let EXS=null;
+async function exPoll(){try{const r=await fetch(EX+'/status',{signal:AbortSignal.timeout(2500)});EXS=await r.json()}catch{EXS=null}
+  const sw=$('swLive');sw.classList.toggle('dis',!EXS);sw.classList.toggle('on',!!EXS?.enabled);$('exClose').hidden=!EXS;
+  if(!EXS){$('exMode').textContent='chưa chạy';$('exInfo').innerHTML='Mở bot vào lệnh trên máy này để bật/tắt ở đây. Trên điện thoại: gõ <b>/bat</b> · <b>/tat</b> · <b>/trangthai</b> trong Telegram.';return}
+  $('exMode').textContent=EXS.mode.toUpperCase();$('exMode').classList.toggle('live',EXS.mode==='live');
+  $('exInfo').textContent=`${EXS.enabled?'Đang BẬT':'Đang TẮT'} · rủi ro ${EXS.riskU}U × x${EXS.lev} · đang mở ${EXS.open.length} lệnh · hôm nay ${EXS.today>=0?'+':''}${EXS.today.toFixed(2)}U`}
+$('swLive').onclick=async()=>{if(!EXS)return toast('Bot vào lệnh chưa chạy trên máy này');if(!EXS.enabled&&EXS.mode==='live'&&!confirm('Bật bot vào lệnh bằng TIỀN THẬT?'))return;try{await fetch(EX+(EXS.enabled?'/disable':'/enable'),{method:'POST'});toast(EXS.enabled?'Đã tắt':'Đã bật')}catch{toast('Không kết nối được bot')}exPoll()};
+$('exClose').onclick=async()=>{if(!confirm('Đóng TẤT CẢ vị thế của bot và tắt bot?'))return;try{await fetch(EX+'/closeall',{method:'POST'});toast('Đã gửi lệnh đóng tất cả')}catch{toast('Không kết nối được bot')}exPoll()};
+exPoll();setInterval(exPoll,15000);
+const _ld=loadData;loadData=async()=>{await _ld();applyAuto()};
 setSym(sym);loadData();setInterval(loadData,60000);
 </script>
 </body>

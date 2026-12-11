@@ -1,1 +1,6 @@
 node_modules/
+executor/.env
+executor/executor-state.json
+bot/executor-state.json
+bot/.env
+.env

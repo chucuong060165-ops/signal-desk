@@ -198,10 +198,37 @@ async function confirmShock(s, sh, m15) {
 const t0 = Date.now(); let lastSignal = 0, lastNews = 0, lastGit = Date.now(), first = true;
 const codeHash = () => { try { return execSync('git rev-parse HEAD:bot HEAD:.github').toString().trim() } catch { return '' } };
 const code0 = codeHash();
+// ===== BOT CANH LỖI: theo dõi mọi bộ phận, tự sửa được thì sửa, không thì báo (mỗi lỗi tối đa 1 lần/giờ) =====
+const H = { fail: {}, sent: {} };
+async function health(key, okNow, msg) {
+  if (okNow) { if ((H.fail[key] || 0) >= 3 && H.sent[key]) await tg(`✅ Đã ổn lại: ${msg}`); H.fail[key] = 0; return }
+  H.fail[key] = (H.fail[key] || 0) + 1;
+  if (H.fail[key] >= 3 && Date.now() - (H.sent[key] || 0) > 3600e3) { H.sent[key] = Date.now(); await tg(`⚠️ <b>Bot canh lỗi</b>: ${msg} (lỗi ${H.fail[key]} lần liên tiếp)`) }
+}
+async function selfCheck() {
+  // 1) dữ liệu giá Binance
+  const k = await get('https://data-api.binance.vision/api/v3/ticker/price?symbol=BTCUSDT');
+  await health('price', !!k?.price, 'không lấy được giá từ Binance');
+  // 2) file tín hiệu hợp lệ + lệnh đang mở vẫn được quản lý
+  try {
+    const sg = JSON.parse(fs.readFileSync('signals.json', 'utf8'));
+    const stuck = sg.filter(t => t.kind === 'trend' && !t.done && t.lastT && Date.now() / 1000 - t.lastT > ({ H4: 3, D1: 2 }[t.tf] || 3) * ({ H4: 14400, D1: 86400 }[t.tf] || 14400));
+    await health('manage', !stuck.length, `lệnh ${stuck.map(t => t.id).join(', ')} không được cập nhật trailing — kiểm tra signal.mjs`);
+  } catch (e) { await health('sigfile', false, 'signals.json hỏng: ' + e.message) }
+  // 3) status.json mới
+  try { const s2 = JSON.parse(fs.readFileSync('status.json', 'utf8')); await health('status', Date.now() / 1000 - s2.updated < 30 * 60, `status.json cũ ${Math.round((Date.now() / 1000 - s2.updated) / 60)} phút`) } catch { }
+}
+let gitFails = 0;
 function commit() {
   try {
     execSync('git add -A && (git diff --cached --quiet || git commit -qm "Bot cập nhật") && git pull -q --rebase -X theirs && git push -q', { stdio: 'inherit' });
-  } catch (e) { console.log('git lỗi', e.message) }
+    gitFails = 0;
+  } catch (e) {
+    console.log('git lỗi', e.message); gitFails++;
+    // tự sửa: huỷ rebase dở dang, lấy bản mới nhất rồi đẩy lại
+    try { execSync('git rebase --abort || true; git fetch -q origin main && git rebase -X theirs origin/main && git push -q', { stdio: 'inherit' }); gitFails = 0 } catch { }
+    if (gitFails >= 3) health('git', false, 'không đẩy được dữ liệu lên GitHub — web có thể không cập nhật');
+  }
 }
 while (Date.now() - t0 < LOOP_MIN * 60e3) {
   const now = new Date();
@@ -212,7 +239,11 @@ while (Date.now() - t0 < LOOP_MIN * 60e3) {
     // bot tín hiệu: phút 2,12,22,32,42,52
     if (now.getUTCMinutes() % 10 === 2 && Date.now() - lastSignal > 5 * 60e3) {
       lastSignal = Date.now();
-      spawnSync('node', ['bot/signal.mjs'], { stdio: 'inherit', timeout: 120e3 });
+      const r = spawnSync('node', ['bot/signal.mjs'], { stdio: ['ignore', 'inherit', 'pipe'], timeout: 120e3 });
+      const errTxt = (r.stderr || '').toString().slice(-300);
+      if (errTxt) console.log(errTxt);
+      await health('signal', r.status === 0, `bot tín hiệu lỗi (mã ${r.status}): <code>${esc(errTxt.split('\n').filter(Boolean).slice(-2).join(' | '))}</code>`);
+      await selfCheck();
     }
   } catch (e) { console.log('Lỗi vòng lặp', e) }
   save();
