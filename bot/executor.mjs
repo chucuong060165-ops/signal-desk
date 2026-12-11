@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 // ---------- đọc .env ----------
 const envFile = [path.join(process.cwd(), '.env'), path.join(DIR, '..', 'executor', '.env'), path.join(DIR, '.env'), path.join(DIR, '..', '.env')].find(f => fs.existsSync(f));
-if (envFile) for (const line of fs.readFileSync(envFile, 'utf8').split(/\r?\n/)) { const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/); if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '') }
+if (envFile) for (const line of fs.readFileSync(envFile, 'utf8').split(/\r?\n/)) { const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/); if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/\s+#.*$/, '').trim().replace(/^["']|["']$/g, '') }
 const E = process.env;
 const MODE = (E.MODE || 'paper').toLowerCase();
 const BASE = MODE === 'live' ? 'https://fapi.binance.com' : (E.TESTNET_URL || 'https://demo-fapi.binance.com');
