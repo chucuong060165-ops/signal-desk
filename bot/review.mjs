@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 // Tổng kết tuần/tháng: rút bài học từ KẾT QUẢ THẬT của bot và đề xuất chỉnh sửa.
 // Mọi kết luận đều kèm số lệnh; dưới 10 lệnh chỉ ghi "chưa đủ dữ liệu".
 const EXP = { 'dow-H4': 0.16, 'trend-H4': 0.16, 'trend-H6': 0.14, 'trend-D1': 0.22, 'smc-H1': 0.12, 'smc-M30': 0.08, 'sweep-H4': 0 };
@@ -18,6 +19,15 @@ export function buildReview(saved, sinceSec, label, uPerR) {
   const out = [`📒 <b>Tổng kết ${label}</b>`];
   const S = stat(take);
   out.push(`\n<b>Lệnh nên vào</b> (bỏ lệnh SL rộng và lệnh ⛔): ${S.n ? `${S.n} lệnh · thắng ${S.wr}% · ${f2(S.r)}R ≈ ${f2(S.r * uPerR)}U` : 'không có lệnh nào đóng'}`);
+
+  // 0. Bạn duyệt có tốt hơn bot không? (so lệnh bạn duyệt / bỏ qua / không kịp duyệt)
+  let AP = {}; try { AP = JSON.parse(fs.readFileSync('control.json', 'utf8')).approvals || {} } catch { }
+  if (Object.keys(AP).length) {
+    const yes = P.filter(t => AP[t.id]?.act === 'ok'), no = P.filter(t => AP[t.id]?.act === 'no'), none = P.filter(t => !AP[t.id] && !String(t.verdict || '').startsWith('BỎ'));
+    out.push(`\n<b>Duyệt tay</b>\n${line('✅ Lệnh bạn duyệt', stat(yes))}\n${line('❌ Lệnh bạn bỏ', stat(no))}\n${line('⌛ Không kịp duyệt', stat(none))}`);
+    const sy = stat(yes), sn = stat(no);
+    if (sy.n + sn.n >= 10) out.push(sy.avg >= sn.avg ? '→ Bạn lọc tốt: lệnh duyệt hơn lệnh bỏ ' + f2(sy.avg - sn.avg) + 'R/lệnh.' : '→ Lệnh bạn BỎ lại tốt hơn lệnh bạn duyệt ' + f2(sn.avg - sy.avg) + 'R/lệnh — cân nhắc duyệt theo bot nhiều hơn.');
+  }
 
   // 1. Từng chiến lược so với backtest (dùng toàn bộ lịch sử để đủ mẫu)
   const rows = [];

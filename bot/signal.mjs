@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 let chartPNG = null; try { ({ chartPNG } = await import('./chart.mjs')) } catch (e) { console.log('Không tải được thư viện vẽ ảnh:', e.message) }
 
+import { ticketKb, EXPMIN, expired, checkBtn, WEB } from './hub.mjs';
 const API = 'https://data-api.binance.vision/api/v3/klines';
 // ETH hạng A (đã backtest): vùng H4 + nến từ chối, hoặc vùng H1 + nến từ chối + thuận D1 → chốt 1.5R, gồng 3R khi BOS.
 // BTC chưa đạt chuẩn ở 1–1.5R nên mặc định không gửi (đặt biến SEND_BTC=1 để nhận tín hiệu hạng C).
@@ -46,11 +47,12 @@ function zones(c, tf) {
 const NM = s => s === 'PAXGUSDT' ? 'VÀNG' : String(s).replace('USDT', '');
 const fmt = x => x >= 1000 ? x.toFixed(1) : x.toFixed(2);
 const vn = t => new Date((t + 7 * 3600) * 1000).toISOString().slice(5, 16).replace('T', ' ');
+const vnHM = t => new Date((t + 7 * 3600) * 1000).toISOString().slice(11, 16);
 
-async function tg(text) {
-  if (!TG_TOKEN || !TG_CHAT) { console.log('(Chưa cài Telegram)\n' + text); return }
-  const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: TG_CHAT, text, parse_mode: 'HTML', disable_web_page_preview: true }) });
-  if (!r.ok) console.log('Lỗi Telegram', r.status, await r.text());
+async function tg(text, kb) {
+  if (!TG_TOKEN || !TG_CHAT) { console.log('(Chưa cài Telegram)\n' + text); return null }
+  const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: TG_CHAT, text, parse_mode: 'HTML', disable_web_page_preview: true, ...(kb ? { reply_markup: { inline_keyboard: kb } } : {}) }) });
+  const j = await r.json().catch(() => ({})); if (!j.ok) console.log('Lỗi Telegram', r.status, j.description); return j.result || null;
 }
 
 // Theo dõi lệnh đang chạy: báo BOS, chạm TP, chạm SL (mỗi sự kiện báo 1 lần)
@@ -95,11 +97,31 @@ async function trend55(s, raw, tf, ok = () => true) {
   if (saved.some(t => t.s === s && t.kind === 'trend' && (t.tf || 'H4') === N && !t.done)) return;
   if (saved.some(t => t.s === s && t.kind === 'trend' && (t.tf || 'H4') === N && x.t - t.t < 6 * sec)) return;
   let hi = -1e18, lo = 1e18; for (let q = i - P.n; q < i; q++) { hi = Math.max(hi, c[q].h); lo = Math.min(lo, c[q].l) }
-  const d = x.c > hi && x.c > e200[i] ? 1 : x.c < lo && x.c < e200[i] ? -1 : 0; if (!d || !ok(d)) return;
+  const d = x.c > hi && x.c > e200[i] ? 1 : x.c < lo && x.c < e200[i] ? -1 : 0;
+  if (!d || !ok(d)) {
+    // ⏳ BÁO TRƯỚC: nến đang chạy tiến sát mốc phá vỡ → lần đóng nến tới có thể ra phiếu lệnh
+    const f = raw.at(-1), left = f.t + sec - Date.now() / 1000;
+    let h2 = -1e18, l2 = 1e18; for (let q = i - P.n + 1; q <= i; q++) { h2 = Math.max(h2, c[q].h); l2 = Math.min(l2, c[q].l) }
+    for (const dd of [1, -1]) {
+      const lv = dd > 0 ? h2 : l2, gap = (lv - f.c) * dd / A[i];
+      if (gap > 0.35 || gap < -1.5 || left < 300) continue;
+      if (dd > 0 ? f.c < e200[i] : f.c > e200[i]) continue;
+      if (!ok(dd)) continue;
+      const b = BIAS[s] || {}; if ((b.D1 || 0) * dd < 0 && (b.H4 || 0) * dd < 0) continue;
+      if (sec >= 14400 && left > sec * 0.6) continue;
+      if (saved.some(t => t.s === s && t.kind && !t.done && !t.demo && (t.side === 'LONG') === (dd > 0))) continue;
+      const key = `${s}-${tf}-${f.t}-${dd}`; if (PRE[key]) continue; PRE[key] = Date.now();
+      await tg(`⏳ <b>Sắp có setup</b> · ${dd > 0 ? 'LONG' : 'SHORT'} <b>${NM(s)}</b> ${N} (xu hướng)
+Nếu nến ${N} đóng lúc <b>${vnHM(f.t + sec)}</b> ${dd > 0 ? 'trên' : 'dưới'} <code>${fmt(lv)}</code> → bot gửi phiếu lệnh để bạn duyệt.
+Giá hiện tại <code>${fmt(f.c)}</code> · ${gap > 0 ? 'còn cách mốc ' + fmt(Math.abs(lv - f.c)) : 'đã vượt mốc, chờ nến đóng'}
+SL dự kiến ~${fmt(P.k * A[i])} giá (${(P.k * A[i] / f.c * 100).toFixed(2)}%)`, [[{ text: '🔍 Xem chart trên web', url: `${WEB}?s=${s}&tf=${tf}` }]]);
+    }
+    return;
+  }
   const TP1R = +(process.env.TP1_R || 1), entry = x.c, risk = P.k * A[i], sl = entry - d * risk, tp1 = entry + d * TP1R * risk;
   const qty = (CAP * RISK / 100) / risk, val = qty * entry, lev = Math.max(1, Math.ceil(val / MARGIN));
   const id = `${s}-trend-${tf}-${x.t}`; if (saved.some(t => t.id === id)) return;
-  saved.push({ id, kind: 'trend', g: 'T', s, side: d > 0 ? 'LONG' : 'SHORT', tf: N, entry, sl, tp1, tp2: entry + d * 3 * risk, rr: 1, sc: 4, qty, t: x.t + sec, lastT: x.t, stop: sl, best: entry, risk, trail: P.tr, why: [], oppose: false,
+  saved.push({ id, kind: 'trend', g: 'T', s, side: d > 0 ? 'LONG' : 'SHORT', tf: N, entry, sl, tp1, tp2: entry + d * 3 * risk, rr: 1, sc: 4, qty, t: x.t + sec, lastT: x.t, stop: sl, best: entry, risk, trail: P.tr, lvl: d > 0 ? hi : lo, n: P.n, ema: e200[i], atr: A[i], why: [], oppose: false,
     log: `Nến ${N} đóng ${d > 0 ? 'trên đỉnh' : 'dưới đáy'} ${P.n} nến (${fmt(d > 0 ? hi : lo)}), ${d > 0 ? 'trên' : 'dưới'} EMA200. SL ${P.k}×ATR, chốt 50% ở 1R, gồng trailing ${P.tr}×ATR.` });
   await tgChart(c, { sym: s, entry, sl, tp1, tp2: entry + d * 3 * risk, d, zone: [d > 0 ? hi : lo, d > 0 ? hi : lo], title: `${s} · ${N} · ${d > 0 ? 'LONG' : 'SHORT'}`, sub: 'Phá vỡ xu hướng 55 nến + EMA200' }, `🚀 <b>${NM(s)} ${d > 0 ? 'LONG' : 'SHORT'}</b> · Phá vỡ xu hướng ${N}
 Nến ${N} đóng ${vn(x.t + sec)} (giờ VN)
@@ -141,7 +163,7 @@ async function smc(s, raw, tf, ok = () => true, grade = () => '') {
     const entry = x.c, sl = ext - d * 0.2 * a, risk = Math.abs(entry - sl); if (risk < 0.3 * a || risk > 6 * a) continue;
     const id = `${s}-smc-${tf}-${x.t}`; if (saved.some(t => t.id === id)) continue;
     const tp1 = entry + d * risk, qty = (CAP * RISK / 100) / risk, val = qty * entry, lev = Math.max(1, Math.ceil(val / MARGIN));
-    saved.push({ id, kind: 'smc', g: 'SMC', s, side: d > 0 ? 'LONG' : 'SHORT', tf: N, entry, sl, tp1, tp2: entry + d * 2 * risk, rr: 1, sc: gq === 'A' ? 5 : 4, qty, t: x.t + sec, why: gq === 'A' ? ['Thuận cả H4 và D1'] : [], lastT: x.t, stop: sl, oppose: false,
+    saved.push({ id, kind: 'smc', g: 'SMC', s, side: d > 0 ? 'LONG' : 'SHORT', tf: N, entry, sl, tp1, tp2: entry + d * 2 * risk, rr: 1, sc: gq === 'A' ? 5 : 4, qty, t: x.t + sec, why: gq === 'A' ? ['Thuận cả H4 và D1'] : [], lastT: x.t, stop: sl, oppose: false, zone: [ext, last.p], lvl: lh.p, atr: a,
       log: `SMC ${N}: giá quét ${d > 0 ? 'đáy' : 'đỉnh'} swing ${fmt(last.p)} (xuống tới ${fmt(ext)}), rồi ${N} đóng ${d > 0 ? 'vượt đỉnh' : 'thủng đáy'} swing ${fmt(lh.p)} = CHoCH. SL ngoài điểm quét. Chốt 50% ở 1R, SL về entry, giữ phần còn lại tối đa 72h.` });
     await tgChart(c, { sym: s, grade: gq === 'A' ? 'A' : 'B', entry, sl, tp1, tp2: entry + d * 2 * risk, d, zone: [ext, last.p], title: `${s} · ${N} · ${d > 0 ? 'LONG' : 'SHORT'}`, sub: 'SMC: quét thanh khoản + CHoCH' + (gq === 'A' ? ' · thuận H4 + D1' : '') }, `🎯 <b>${NM(s)} ${d > 0 ? 'LONG' : 'SHORT'}</b> · SMC quét thanh khoản + CHoCH (${N})${gq === 'A' ? ' · ⭐ thuận H4 + D1' : ''}
 Nến ${N} đóng ${vn(x.t + sec)} (giờ VN)
@@ -207,15 +229,19 @@ SL   ${fmt(o.sl)}  ${(z.slPct * 100).toFixed(2)}%
 TP1  ${fmt(o.tp1)}  chốt 50%
 TP2  ${tp2}</code>
 💰 Ký quỹ <b>${z.margin.toFixed(2)}U × x${z.LEV}</b> → chạm SL mất ${z.risk}U
-📌 ${escH(why)}`;
-  if (!chartPNG || !TG_TOKEN || !TG_CHAT) return tg(cap);
+📌 ${escH(why)}
+⏳ ${t && expired(t) ? '<i>Phát hiện trễ (nến đóng đã lâu) — chỉ để tham khảo, không duyệt</i>' : t?.kind === 'dow' ? 'Duyệt trước khi giá về vùng (lệnh chờ)' : `Duyệt trước <b>${vnHM(t.t + (EXPMIN[t.tf] || 60) * 60)}</b> — bấm 🔍 xem chart rồi quyết`}`;
+  const kb = !t ? null : expired(t) ? (t.expN = 1, [checkBtn(t.id)]) : ticketKb(t.id);
+  if (!chartPNG || !TG_TOKEN || !TG_CHAT) { const m = await tg(cap, kb); if (t && m) t.msg = m.message_id; return }
   try {
     const png = chartPNG(c, o), fd = new FormData();
     fd.append('chat_id', TG_CHAT); fd.append('parse_mode', 'HTML'); fd.append('caption', cap.slice(0, 1020));
+    if (kb) fd.append('reply_markup', JSON.stringify({ inline_keyboard: kb }));
     fd.append('photo', new Blob([png], { type: 'image/png' }), 'lenh.png');
     const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendPhoto`, { method: 'POST', body: fd });
-    if (!r.ok) throw new Error(await r.text());
-  } catch (e) { console.log('Gửi ảnh lỗi, gửi chữ:', e.message); await tg(cap) }
+    const j = await r.json(); if (!j.ok) throw new Error(j.description);
+    if (t) t.msg = j.result.message_id;
+  } catch (e) { console.log('Gửi ảnh lỗi, gửi chữ:', e.message); const m = await tg(cap, kb); if (t && m) t.msg = m.message_id }
 }
 // ===== Chiến lược Dow + Supply/Demand (đã backtest 7 năm 2019–2026, BTC+ETH) =====
 // H4 xu hướng Dow (đỉnh sau cao hơn, đáy sau cao hơn). Khi H4 đóng phá đỉnh swing (BOS) => vùng demand = 50% của nhịp từ đáy (HL) lên đỉnh.
@@ -249,7 +275,7 @@ async function dowSD(s, h4, h1) {
     const zbot = d > 0 ? ll.p : hh.p - (hh.p - ll.p) * 0.5, ztop = d > 0 ? ll.p + (hh.p - ll.p) * 0.5 : hh.p;
     const entry = d > 0 ? ztop : zbot, sl = d > 0 ? ll.p - 0.3 * A[k] : hh.p + 0.3 * A[k], risk = Math.abs(entry - sl), tp1 = entry + d * 3 * risk;
     const qty = (CAP * RISK / 100) / risk, val = qty * entry, lev = Math.max(1, Math.ceil(val / MARGIN));
-    saved.push({ id, kind: 'dow', g: 'DOW', s, side: d > 0 ? 'LONG' : 'SHORT', tf: 'H4', entry, sl, tp1, tp2: tp1, rr: 3, sc: 4, qty, t: x.t + 14400, zbot, ztop, filled: 0, why: [], oppose: false,
+    saved.push({ id, kind: 'dow', g: 'DOW', s, side: d > 0 ? 'LONG' : 'SHORT', tf: 'H4', entry, sl, tp1, tp2: tp1, rr: 3, sc: 4, qty, t: x.t + 14400, zbot, ztop, zone: [zbot, ztop], lvl: d > 0 ? hh.p : ll.p, atr: A[k], filled: 0, why: [], oppose: false,
       log: `Dow: H4 ${d > 0 ? 'đỉnh sau cao hơn, đáy sau cao hơn' : 'đỉnh sau thấp hơn, đáy sau thấp hơn'}, vừa đóng ${d > 0 ? 'phá đỉnh' : 'thủng đáy'} swing ${fmt(d > 0 ? hh.p : ll.p)} (BOS). Vùng ${d > 0 ? 'demand' : 'supply'} = 50% nhịp ${d > 0 ? 'từ đáy ' + fmt(ll.p) : 'từ đỉnh ' + fmt(hh.p)}. Đặt lệnh chờ, SL ngoài ${d > 0 ? 'đáy' : 'đỉnh'} swing, TP 3R.` });
     await tgChart(c, { sym: s, entry, sl, tp1, tp2: tp1, d, zone: [zbot, ztop], title: `${s} · H4 · LỆNH CHỜ ${d > 0 ? 'LONG' : 'SHORT'}`, sub: 'Dow + Supply/Demand (BOS → hồi về vùng)' }, `📐 <b>${NM(s)} LỆNH CHỜ ${d > 0 ? 'LONG' : 'SHORT'}</b> · Dow + Supply/Demand H4
 Nến H4 đóng ${vn(x.t + 14400)} (giờ VN)
@@ -312,6 +338,7 @@ Chốt 50%: <code>${fmt(tp1)}</code> (1R), SL về entry · Phần còn lại: <
   }
 }
 const saved = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : [];
+const PRE = (() => { try { const p = JSON.parse(fs.readFileSync('pre-state.json', 'utf8')); for (const k in p) if (Date.now() - p[k] > 3 * 86400e3) delete p[k]; return p } catch { return {} } })();
 // lệnh có SL rộng hơn giới hạn (kể cả lệnh cũ) không tính vào thống kê "lệnh nên vào"
 for (const t of saved) if (t.kind && !t.demo && !t.wide && Math.abs(t.entry - t.sl) > SLCAP[t.s]) t.wide = 1;
 const eb = await kl('ETHBTC', '4h', 300).catch(() => null), ethbtc = eb ? trend(eb) : '';
@@ -380,6 +407,16 @@ ${Q.why} · Râu ${(wick * 100).toFixed(0)}% · H4 ${tr4} · D1 ${trD}
 <i>Tín hiệu tham khảo, bạn tự quyết định vào lệnh.</i>`);
   }
 }
+// phiếu quá hạn mà chưa duyệt → đổi nút thành "Hết hạn" để không bấm nhầm
+{
+  let CT = {}; try { CT = JSON.parse(fs.readFileSync('control.json', 'utf8')) } catch { }
+  for (const t of saved) {
+    if (!t.msg || t.expN || CT.approvals?.[t.id]) continue;
+    const why = expired(t); if (!why) continue; t.expN = 1;
+    if (TG_TOKEN) await fetch(`https://api.telegram.org/bot${TG_TOKEN}/editMessageReplyMarkup`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: TG_CHAT, message_id: t.msg, reply_markup: { inline_keyboard: [[{ text: '⌛ Hết hạn duyệt', callback_data: 'x' }], checkBtn(t.id)] } }) }).catch(() => { });
+  }
+}
+fs.writeFileSync('pre-state.json', JSON.stringify(PRE));
 fs.writeFileSync(FILE, JSON.stringify(saved.slice(-300), null, 1));
 for (const [k, v] of Object.entries(STATUS.coins)) { const b = v.bias; v.regime = b.D1 < 0 && b.H4 < 0 ? 'short' : b.D1 > 0 && b.H4 > 0 ? 'long' : 'both' }
 STATUS.news = REDNEWS.filter(e => e.ms > Date.now() - 3600e3).slice(0, 8);

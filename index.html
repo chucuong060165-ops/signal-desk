@@ -66,7 +66,12 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th{font-weigh
 .ctl{display:grid;gap:8px;padding:10px 12px}.sw{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--pn2)}
 .sw b{font-size:13px}.sw small{display:block;color:var(--mut);font-size:11px;font-weight:400}.sw .tg{margin-left:auto;width:42px;height:24px;border-radius:99px;background:#2b3240;position:relative;flex:none;transition:.2s}
 .sw .tg::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}.sw.on .tg{background:var(--up)}.sw.on .tg::after{left:21px}
-.sw.dis{opacity:.55}.mode{font-size:10px;font-weight:800;padding:1px 6px;border-radius:5px;margin-left:6px;background:#f0b90b22;color:var(--warn)}.mode.live{background:#f6465d22;color:var(--dn)}
+.sw.dis{opacity:.55}.sw.on.live .tg{background:var(--dn)}
+.ap{margin:0 12px 10px;padding:7px 10px;border-radius:9px;font-size:12px;font-weight:600;background:var(--pn2)}.ap.ok{background:#20c58a1f;color:var(--up)}.ap.no{background:#f6465d1a;color:var(--dn)}.ap.exp{color:var(--mut)}.ap.wait{background:#f0b90b14;color:var(--warn)}
+a.btn{text-decoration:none;color:inherit;display:block}.btn.g{background:var(--up);border-color:var(--up);color:#0b0e13}.btn.r{color:var(--dn)}
+#ta{margin-top:12px}#ta .bd{padding:10px 12px;display:grid;gap:10px;font-size:13px}.chk{display:grid;gap:4px;align-content:start}.chk div{display:flex;gap:8px}.chk i{font-style:normal;flex:none;width:18px}
+.verd{padding:10px 12px;border-radius:10px;font-weight:700}.verd.ok{background:#20c58a1f;color:var(--up)}.verd.no{background:#f6465d1f;color:var(--dn)}.verd.w{background:#f0b90b1a;color:var(--warn)}
+.ta2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media (max-width:980px){.ta2{grid-template-columns:1fr}}.mode{font-size:10px;font-weight:800;padding:1px 6px;border-radius:5px;margin-left:6px;background:#f0b90b22;color:var(--warn)}.mode.live{background:#f6465d22;color:var(--dn)}
 /* ---- điện thoại ---- */
 @media (max-width:980px){
   .wrap{grid-template-columns:1fr;padding:10px 10px 90px}
@@ -99,6 +104,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th{font-weigh
         <div class="legend"><span><i style="background:#f0b90b"></i>Entry</span><span><i style="background:var(--dn)"></i>SL</span><span><i style="background:var(--up)"></i>TP</span></div></div>
       <div id="chart"></div>
     </div>
+    <div class="pn" id="ta" hidden></div>
     <div class="pn" style="margin-top:12px" id="lowerPn">
       <div class="ph"><div class="tabs" id="lowTabs"><button data-t="open" class="on">Đang chạy</button><button data-t="hist">Lịch sử</button><button data-t="rv">Tổng kết</button></div></div>
       <div id="lowBody"></div>
@@ -109,16 +115,14 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th{font-weigh
     <section class="view" data-v="orders" id="vOrders">
       <div class="pn"><div class="ph"><h2>Phiếu lệnh</h2><span class="sp"></span><span class="mut" style="font-size:12px" id="upd"></span></div>
         <div class="ctl">
-          <div class="sw" id="swPaper"><div><b>Tự duyệt (lệnh giấy)</b><small>Tự vào mọi lệnh đạt chuẩn bằng tài khoản giấy để bot học liên tục</small></div><span class="tg"></span></div>
-          <div class="sw dis" id="swLive"><div><b>Bot trade trên sàn<span class="mode" id="exMode">—</span></b><small id="exInfo">Đang tìm bot vào lệnh trên máy này…</small></div><span class="tg"></span></div>
-          <div class="sw" id="exModeRow" hidden><div><b>Chế độ lệnh</b><small id="exModeTxt">Nháp: không đặt lệnh trên sàn</small></div>
-            <div class="tabs" id="exSeg" style="margin-left:auto"><button data-m="paper">Nháp</button><button data-m="live">Thật</button></div></div>
-          <button class="btn" id="exClose" hidden style="color:var(--dn)">Đóng tất cả vị thế + tắt bot</button>
+          <div class="sw" id="swLive"><div><b>Bot trade trên sàn<span class="mode" id="exMode">NHÁP</span></b><small id="exInfo">Tắt = lệnh duyệt chỉ chạy nháp (mô phỏng). Bật = lệnh duyệt đặt thật trên Binance.</small></div><span class="tg"></span></div>
+          <div class="mut" style="font-size:11px;padding:0 4px" id="exMac"></div>
+          <button class="btn r" id="exClose">🛑 Đóng tất cả vị thế của bot</button>
         </div>
         <div id="tickets"></div></div>
     </section>
     <section class="view" data-v="pnl">
-      <div class="pn"><div class="ph"><h2>Lãi / lỗ</h2><span class="sp"></span><div class="tabs" id="pnlMode"><button data-m="bot" class="on">Lệnh bot</button><button data-m="me">Tôi vào</button></div></div>
+      <div class="pn"><div class="ph"><h2>Lãi / lỗ</h2><span class="sp"></span><div class="tabs" id="pnlMode"><button data-m="bot" class="on">Mọi lệnh bot</button><button data-m="me">Lệnh tôi duyệt</button></div></div>
         <div class="kpis" id="kpis"></div>
         <div class="calnav"><button class="ic" id="mPrev">‹</button><b class="num" id="mLbl"></b><button class="ic" id="mNext">›</button><span class="sp"></span><span class="mut" style="font-size:11px">Chạm ô để nhập số thật</span></div>
         <div class="cal" id="cal" style="margin-top:8px"></div></div>
@@ -158,10 +162,14 @@ const vnDay=s=>new Date(s*1000+7*3600e3).toISOString().slice(0,10);
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
 let cfg=Object.assign({cap:20,risk:2,lev:100},LS.get('sd2_cfg',{}));
 let sym=LS.get('sd2_sym','BTCUSDT'),tf=LS.get('sd2_tf','1h');
-let SIG=[],STATUS=null,REV=[],mine=LS.get('sd2_mine',{});// mine[id]='in'|'skip'
+let SIG=[],STATUS=null,REV=[],CTRL={live:false,approvals:{}},checkId=null,curPx=null;
+const EXPMIN={M30:20,H1:45,H4:120,H6:150,D1:360},TFOF={M30:'30m',H1:'1h',H4:'4h',H6:'6h',D1:'1d'};
+const BOT=()=>CTRL.bot||'LouisChuTradebot',tgLink=p=>`https://t.me/${BOT()}?start=${p}`;
+const APR=id=>CTRL.approvals?.[id];
+function expiredWhy(t){if(t.kind==='dow')return t.done?'lệnh chờ đã huỷ':t.filled?'lệnh chờ đã khớp':'';if(t.done)return'lệnh đã đóng';const m=EXPMIN[t.tf]||60;return Date.now()/1000-t.t>m*60?'hết hạn duyệt':''}
 
 // ================= biểu đồ =================
-const TFS=[['15m','M15'],['1h','H1'],['4h','H4'],['6h','H6'],['1d','D1'],['1w','W1']];
+const TFS=[['15m','M15'],['30m','M30'],['1h','H1'],['4h','H4'],['6h','H6'],['1d','D1'],['1w','W1']];
 $('tfs').innerHTML=TFS.map(([v,l])=>`<button data-tf="${v}" class="${v===tf?'on':''}">${l}</button>`).join('');
 const chart=LightweightCharts.createChart($('chart'),{layout:{background:{color:'transparent'},textColor:'#8a93a3',fontSize:11},grid:{vertLines:{color:'#ffffff08'},horzLines:{color:'#ffffff08'}},
   rightPriceScale:{borderColor:'#232a35'},timeScale:{borderColor:'#232a35',timeVisible:true,secondsVisible:false},crosshair:{mode:0},localization:{timeFormatter:t=>vnT(t)}});
@@ -177,36 +185,37 @@ async function loadChart(){
     ws.onmessage=e=>{const k=JSON.parse(e.data).k;const b={time:k.t/1000,open:+k.o,high:+k.h,low:+k.l,close:+k.c};cs.update(b);setPx(b.close)};ws.onerror=()=>{}}
 }
 setInterval(()=>{if(sym==='BTCDOMUSDT')loadChart()},30000);
-function setPx(p){$('px').textContent=fmt(p);const c=STATUS?.coins?.[sym];if(c){$('ch').innerHTML=`<span class="${c.ch24>=0?'up':'dn'}">${c.ch24>=0?'+':''}${c.ch24.toFixed(2)}%</span>`}else $('ch').textContent='';document.title=`${fmt(p)} ${NAME[sym]} · Signal Desk`}
+function setPx(p){curPx=p;if(checkId)updVerdict();$('px').textContent=fmt(p);const c=STATUS?.coins?.[sym];if(c){$('ch').innerHTML=`<span class="${c.ch24>=0?'up':'dn'}">${c.ch24>=0?'+':''}${c.ch24.toFixed(2)}%</span>`}else $('ch').textContent='';document.title=`${fmt(p)} ${NAME[sym]} · Signal Desk`}
 function drawPlan(){lines.forEach(l=>cs.removePriceLine(l));lines=[];
   const t=SIG.find(x=>x.id===focusId&&x.s===sym)||active().find(x=>x.s===sym);if(!t)return;
   const add=(p,c,title,st=0)=>lines.push(cs.createPriceLine({price:p,color:c,lineWidth:st?1:2,lineStyle:st,axisLabelVisible:true,title}));
   add(t.entry,'#f0b90b','Entry');add(t.stop??t.sl,'#f6465d','SL');add(t.tp1,'#20c58a','TP1',2);if(t.tp2&&t.kind!=='trend')add(t.tp2,'#20c58a','TP2',2)}
-function markers(){const sec={'15m':900,'1h':3600,'4h':14400,'6h':21600,'1d':86400,'1w':604800}[tf];
+function markers(){const sec={'15m':900,'30m':1800,'1h':3600,'4h':14400,'6h':21600,'1d':86400,'1w':604800}[tf];
   const m=SIG.filter(t=>t.s===sym&&!t.demo&&t.t>=lastBars[0]?.time).map(t=>({time:Math.floor((t.t-1)/sec)*sec,position:t.side==='LONG'?'belowBar':'aboveBar',color:t.side==='LONG'?'#20c58a':'#f6465d',shape:t.side==='LONG'?'arrowUp':'arrowDown',text:t.done&&t.R!=null?(t.R>0?'+':'')+t.R+'R':''})).sort((a,b)=>a.time-b.time);
   cs.setMarkers(m)}
 $('tfs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tf=b.dataset.tf;LS.set('sd2_tf',tf);[...$('tfs').children].forEach(x=>x.classList.toggle('on',x===b));loadChart()};
 $('syms').onclick=e=>{const b=e.target.closest('button');if(!b)return;setSym(b.dataset.s)};
-function setSym(s){sym=s;LS.set('sd2_sym',s);[...$('syms').children].forEach(x=>x.classList.toggle('on',x.dataset.s===s));focusId=null;pills();loadChart();renderTickets()}
+function setSym(s){if(checkId){const t=SIG.find(x=>x.id===checkId);if(!t||t.s!==s)closeCheck()}sym=s;LS.set('sd2_sym',s);[...$('syms').children].forEach(x=>x.classList.toggle('on',x.dataset.s===s));focusId=null;pills();loadChart();renderTickets()}
 
 // ================= dữ liệu bot =================
 let loadData=async function(){
   const get=async f=>{try{const r=await fetch(f+'?'+Date.now(),{cache:'no-store'});return r.ok?r.json():null}catch{return null}};
-  const [s,st,rv]=await Promise.all([get('signals.json'),get('status.json'),get('reviews.json')]);
+  const [s,st,rv,ct]=await Promise.all([get('signals.json'),get('status.json'),get('reviews.json'),get('control.json')]);
+  if(ct)CTRL=Object.assign({live:false,approvals:{}},ct);swUI();
   if(Array.isArray(s))SIG=s.filter(x=>x.kind);if(st)STATUS=st;if(Array.isArray(rv))REV=rv;
   $('upd').textContent=STATUS?`cập nhật ${Math.max(0,Math.round((Date.now()/1000-STATUS.updated)/60))}′ trước`:'';
-  pills();renderTickets();renderLow();renderPnl();renderNews();drawPlan();markers();if(lastBars.length)setPx(lastBars.at(-1).close);
+  pills();renderTickets();renderLow();renderPnl();renderNews();drawPlan();markers();if(lastBars.length)setPx(lastBars.at(-1).close);if(checkId)renderTA();
 }
 function pills(){const c=STATUS?.coins?.[sym];if(!c){$('pills').innerHTML='';return}
   const p=(k,v)=>`<span class="pill ${v>0?'up':v<0?'dn':''}">${k} ${v>0?'↑':v<0?'↓':'→'}</span>`;
   const rg={short:['dn','Chỉ SHORT'],long:['up','Chỉ LONG'],both:['w','Chọn lọc 2 chiều']}[c.regime]||['',''];
   $('pills').innerHTML=p('W1',c.bias.W1)+p('D1',c.bias.D1)+p('H4',c.bias.H4)+`<span class="pill ${rg[0]}">${rg[1]}</span>`}
-const active=()=>SIG.filter(t=>!t.demo&&!t.done&&!(t.kind==='dow'&&!t.filled&&t.done)&&mine[t.id]!=='skip'&&!(t.verdict||'').startsWith('BỎ')&&Date.now()/1000-t.t<4*86400).sort((a,b)=>b.t-a.t);
+const active=()=>SIG.filter(t=>!t.demo&&!t.done&&APR(t.id)?.act!=='no'&&!(t.verdict||'').startsWith('BỎ')&&(APR(t.id)?.act==='ok'||!expiredWhy(t))).sort((a,b)=>b.t-a.t);
 function sizeOf(t){const sl=t.stop??t.sl,slPct=Math.abs(t.entry-t.sl)/t.entry;const notional=cfg.risk/(slPct+0.001);const margin=notional/cfg.lev;return{slPct,notional,margin,qty:notional/t.entry,winU:cfg.risk*1}}
 function vdTag(v){if(!v)return'';const c=v.startsWith('VÀO ĐỦ')?'ok':v.startsWith('BỎ')?'no':'half';return `<span class="vd ${c}">${esc(v.split(' — ')[0])}</span>`}
 function ticketHTML(t){const L=t.side==='LONG',z=sizeOf(t),d=L?1:-1,r=Math.abs(t.entry-t.sl);
   const half=(t.verdict||'').startsWith('VÀO ½'),mg=half?z.margin/2:z.margin,risk=half?cfg.risk/2:cfg.risk;
-  const tgt=t.kind==='trend'?'Trailing 3×ATR':`${fmt(t.tp2)} <small>${t.kind==='dow'?'3R':'2R'}</small>`;
+  const tgt=t.kind==='trend'?`Trailing ${t.trail||3}×ATR`:`${fmt(t.tp2)} <small>${t.kind==='dow'?'3R':'2R'}</small>`;
   return `<div class="tk ${L?'L':'S'}" data-id="${t.id}">
   <div class="hd"><span class="side-b">${L?'LONG':'SHORT'}</span>${NAME[t.s]}<span class="meta">${t.tf||''} · ${KIND[t.kind]||t.kind}</span>${vdTag(t.verdict)}</div>
   <div class="rows">
@@ -217,9 +226,16 @@ function ticketHTML(t){const L=t.side==='LONG',z=sizeOf(t),d=L?1:-1,r=Math.abs(t
   </div>
   <div class="sz"><div><span>Ký quỹ</span><b class="num">${mg.toFixed(2)}U × x${cfg.lev}</b></div><div><span>Giá trị lệnh</span><b class="num">${(mg*cfg.lev).toFixed(0)}U</b></div>
     <div><span>Chạm SL mất</span><b class="num dn">−${risk.toFixed(2)}U</b></div><div><span>Chốt 50% lãi</span><b class="num up">+${(risk/2).toFixed(2)}U</b></div></div>
-  <div class="act"><button class="btn" data-a="chart">Xem chart</button><button class="btn p" data-a="in">${mine[t.id]==='in'?'✓ Đã vào':'Đã vào lệnh'}</button><button class="btn" data-a="skip">Bỏ qua</button></div>
+  ${apHTML(t)}
   ${t.log?`<details class="why"><summary>Lý do · ${vnT(t.t)}</summary>${esc(t.log)}${t.verdict&&t.verdict.includes('—')?'<br>'+esc(t.verdict):''}</details>`:''}
 </div>`}
+function apHTML(t){const a=APR(t.id),ex=expiredWhy(t);
+  const chk=`<button class="btn p" data-a="check">🔍 Check kỹ thuật</button>`;
+  if(a?.act==='ok')return `<div class="ap ok">✅ Đã duyệt ${vnT(a.t).slice(6)} · ${a.live?'lệnh THẬT':'lệnh nháp'}</div><div class="act" style="grid-template-columns:1fr">${chk}</div>`;
+  if(ex)return `<div class="ap exp">⌛ ${ex}</div><div class="act" style="grid-template-columns:1fr">${chk}</div>`;
+  const left=t.kind==='dow'?'tới khi giá về vùng':`trước ${vnT(t.t+(EXPMIN[t.tf]||60)*60).slice(6)}`;
+  return `<div class="ap wait">⏳ Chờ bạn duyệt ${left} · bot sàn: ${CTRL.live?'<b class="dn">THẬT</b>':'nháp'}</div>
+  <div class="act">${chk}<a class="btn g" href="${tgLink('ok_'+t.id)}" target="_blank">✅ Duyệt</a><a class="btn" href="${tgLink('no_'+t.id)}" target="_blank">❌ Bỏ</a></div>`}
 function renderTickets(){const a=active();const here=a.filter(t=>t.s===sym),other=a.filter(t=>t.s!==sym);
   $('bdg').hidden=!a.length;$('bdg').textContent=a.length;
   let h='';if(here.length)h+=`<div style="display:grid;gap:10px;padding:10px">${here.map(ticketHTML).join('')}</div>`;
@@ -228,8 +244,7 @@ function renderTickets(){const a=active();const here=a.filter(t=>t.s===sym),othe
   $('tickets').innerHTML=h}
 $('tickets').onclick=e=>{const go=e.target.closest('[data-go]');if(go){const t=SIG.find(x=>x.id===go.dataset.go);focusId=t.id;setSym(t.s);return}
   const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('.tk').dataset.id;
-  if(b.dataset.a==='chart'){focusId=id;drawPlan();show('chart');window.scrollTo({top:0,behavior:'smooth'})}
-  else{mine[id]=b.dataset.a;LS.set('sd2_mine',mine);toast(b.dataset.a==='in'?'Đã ghi: bạn vào lệnh này':'Đã bỏ qua');renderTickets();renderPnl()}};
+  if(b.dataset.a==='check')openCheck(id)};
 
 // ================= khung dưới: đang chạy / lịch sử / tổng kết =================
 let low='open';
@@ -238,7 +253,7 @@ function renderLow(){let h='';
   if(low==='open'){const a=SIG.filter(t=>!t.demo&&!t.done&&(t.kind!=='dow'||t.filled));
     h=a.length?`<div style="overflow-x:auto"><table class="t"><tr><th>Coin</th><th>Lệnh</th><th>Vào</th><th>SL hiện tại</th><th>Chiến lược</th><th>Từ</th></tr>${a.map(t=>`<tr><td>${NAME[t.s]}</td><td><span class="tag ${t.side==='LONG'?'L':'S'}">${t.side}</span></td><td class="num">${fmt(t.entry)}</td><td class="num">${fmt(t.stop??t.sl)}${t.half?' <span class="up">·½ đã chốt</span>':''}</td><td>${KIND[t.kind]} ${t.tf||''}</td><td class="num mut">${vnT(t.t)}</td></tr>`).join('')}</table></div>`:'<div class="empty">Không có lệnh đang chạy</div>'}
   else if(low==='hist'){const a=SIG.filter(t=>!t.demo&&t.done&&t.R!=null).sort((a,b)=>(b.closeT||b.t)-(a.closeT||a.t)).slice(0,60);
-    h=a.length?`<div style="overflow-x:auto"><table class="t"><tr><th>Đóng</th><th>Coin</th><th>Lệnh</th><th>Chiến lược</th><th>Kết quả</th><th></th></tr>${a.map(t=>`<tr><td class="num mut">${vnT(t.closeT||t.t)}</td><td>${NAME[t.s]}</td><td><span class="tag ${t.side==='LONG'?'L':'S'}">${t.side}</span></td><td>${KIND[t.kind]} ${t.tf||''}</td><td class="num ${t.R>0?'up':t.R<0?'dn':''}"><b>${t.R>0?'+':''}${t.R}R</b></td><td class="mut" style="font-size:11px">${t.wide?'SL rộng':''}${mine[t.id]==='in'?' · bạn vào':''}</td></tr>`).join('')}</table></div>`:'<div class="empty">Chưa có lệnh đóng</div>'}
+    h=a.length?`<div style="overflow-x:auto"><table class="t"><tr><th>Đóng</th><th>Coin</th><th>Lệnh</th><th>Chiến lược</th><th>Kết quả</th><th></th></tr>${a.map(t=>`<tr><td class="num mut">${vnT(t.closeT||t.t)}</td><td>${NAME[t.s]}</td><td><span class="tag ${t.side==='LONG'?'L':'S'}">${t.side}</span></td><td>${KIND[t.kind]} ${t.tf||''}</td><td class="num ${t.R>0?'up':t.R<0?'dn':''}"><b>${t.R>0?'+':''}${t.R}R</b></td><td class="mut" style="font-size:11px">${t.wide?'SL rộng':''}${APR(t.id)?.act==='ok'?' · bạn duyệt':''}</td></tr>`).join('')}</table></div>`:'<div class="empty">Chưa có lệnh đóng</div>'}
   else{h=REV.length?REV.slice().reverse().slice(0,8).map(r=>`<div class="rv"><b>${r.key[0]==='M'?'Tháng':'Tuần'} ${esc(r.label)}</b>\n${esc(r.text.split('\n').slice(1).join('\n').trim())}</div>`).join(''):'<div class="empty">Tổng kết tuần gửi lúc 20h Chủ nhật</div>'}
   $('lowBody').innerHTML=h}
 
@@ -247,7 +262,7 @@ let pnlMode=LS.get('sd2_pnlm','bot'),mon=(()=>{const d=new Date(Date.now()+7*360
 $('pnlMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;pnlMode=b.dataset.m;LS.set('sd2_pnlm',pnlMode);renderPnl()};
 $('mPrev').onclick=()=>{const d=new Date(mon);mon=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-1,1);renderPnl()};
 $('mNext').onclick=()=>{const d=new Date(mon);mon=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1);renderPnl()};
-function pnlTrades(){return SIG.filter(t=>!t.demo&&t.done&&t.R!=null&&(pnlMode==='me'?mine[t.id]==='in':true))}
+function pnlTrades(){return SIG.filter(t=>!t.demo&&t.done&&t.R!=null&&(pnlMode==='me'?APR(t.id)?.act==='ok':true))}
 function uOf(t){const half=(t.verdict||'').startsWith('VÀO ½');return t.R*(half?cfg.risk/2:cfg.risk)}
 function renderPnl(){[...$('pnlMode').children].forEach(x=>x.classList.toggle('on',x.dataset.m===pnlMode));
   const man=LS.get('sd_pnl',{}),tr=pnlTrades(),by={};for(const t of tr){const k=vnDay(t.closeT||t.t);(by[k]??={u:0,n:0,w:0}).u+=uOf(t);by[k].n++;if(t.R>0)by[k].w++}
@@ -272,28 +287,72 @@ $('setBtn').onclick=()=>{$('sCap').value=cfg.cap;$('sRisk').value=cfg.risk;$('sL
 $('setClose').onclick=()=>{cfg={cap:+$('sCap').value||20,risk:+$('sRisk').value||2,lev:+$('sLev').value||100};LS.set('sd2_cfg',cfg);$('setModal').classList.remove('on');renderTickets();renderPnl();toast('Đã lưu cài đặt')};
 $('setModal').onclick=e=>{if(e.target.id==='setModal')$('setClose').click()};
 
-// ================= Tự duyệt (giấy) =================
-let autoPaper=LS.get('sd2_auto',false);
-function applyAuto(){if(!autoPaper)return;let ch=0;for(const t of SIG){if(t.demo||mine[t.id]||(t.verdict||'').startsWith('BỎ')||!t.verdict)continue;if(t.t<LS.get('sd2_autoFrom',0))continue;mine[t.id]='in';ch=1}if(ch){LS.set('sd2_mine',mine);renderTickets();renderPnl()}}
-function swPaperUI(){$('swPaper').classList.toggle('on',autoPaper)}
-$('swPaper').onclick=()=>{autoPaper=!autoPaper;LS.set('sd2_auto',autoPaper);if(autoPaper)LS.set('sd2_autoFrom',Date.now()/1000-86400);swPaperUI();applyAuto();toast(autoPaper?'Bật tự duyệt: mọi lệnh đạt chuẩn được ghi là đã vào (giấy)':'Tắt tự duyệt')};
-swPaperUI();
-// ================= Bot trade trên sàn (bot vào lệnh chạy trên máy bạn) =================
-const EX='http://127.0.0.1:8787';let EXS=null;
-async function exPoll(){try{const r=await fetch(EX+'/status',{signal:AbortSignal.timeout(2500)});EXS=await r.json()}catch{EXS=null}
-  const sw=$('swLive');sw.classList.toggle('dis',!EXS);sw.classList.toggle('on',!!EXS?.enabled);$('exClose').hidden=!EXS;$('exModeRow').hidden=!EXS;
-  if(EXS){[...$('exSeg').children].forEach(b=>b.classList.toggle('on',(b.dataset.m==='paper')===!!EXS.paper));$('exModeTxt').textContent=EXS.paper?'Nháp: bot vào lệnh giả theo giá thật, không đặt trên sàn':(EXS.mode==='live'?'THẬT: đặt lệnh trực tiếp trên Binance':'Testnet: sàn thử của Binance')}
-  if(!EXS){$('exMode').textContent='chưa chạy';$('exInfo').innerHTML='Mở bot vào lệnh trên máy này để bật/tắt ở đây. Trên điện thoại: gõ <b>/bat</b> · <b>/tat</b> · <b>/trangthai</b> trong Telegram.';return}
-  $('exMode').textContent=EXS.eff;$('exMode').classList.toggle('live',!EXS.paper&&EXS.mode==='live');
-  $('exInfo').textContent=`${EXS.enabled?'Đang BẬT':'Đang TẮT'} · rủi ro ${EXS.riskU}U × x${EXS.lev} · đang mở ${EXS.open.length} lệnh · hôm nay ${EXS.today>=0?'+':''}${EXS.today.toFixed(2)}U`}
-$('swLive').onclick=async()=>{if(!EXS)return toast('Bot vào lệnh chưa chạy trên máy này');if(!EXS.enabled&&!EXS.paper&&EXS.mode==='live'&&!confirm('Bật bot vào lệnh bằng TIỀN THẬT?'))return;try{await fetch(EX+(EXS.enabled?'/disable':'/enable'),{method:'POST'});toast(EXS.enabled?'Đã tắt':'Đã bật')}catch{toast('Không kết nối được bot')}exPoll()};
-$('exSeg').onclick=async e=>{const b=e.target.closest('button');if(!b||!EXS)return;const live=b.dataset.m==='live';if(live===!EXS.paper)return;
-  if(live){if(!EXS.canLive)return toast('Chưa nối được Binance — kiểm tra API key trong file .env');if(!confirm('Chuyển sang đặt lệnh THẬT trên Binance?'))return}
-  try{await fetch(EX+(live?'/live':'/paper'),{method:'POST'});toast(live?'Đã chuyển sang lệnh THẬT':'Đã chuyển sang lệnh nháp')}catch{toast('Không kết nối được bot')}exPoll()};
-$('exClose').onclick=async()=>{if(!confirm('Đóng TẤT CẢ vị thế của bot và tắt bot?'))return;try{await fetch(EX+'/closeall',{method:'POST'});toast('Đã gửi lệnh đóng tất cả')}catch{toast('Không kết nối được bot')}exPoll()};
-exPoll();setInterval(exPoll,15000);
-const _ld=loadData;loadData=async()=>{await _ld();applyAuto()};
-setSym(sym);loadData();setInterval(loadData,60000);
+// ================= Công tắc bot sàn (lưu ở control.json, đổi qua Telegram) =================
+function swUI(){const on=!!CTRL.live;$('swLive').classList.toggle('on',on);$('swLive').classList.toggle('live',on);
+  $('exMode').textContent=on?'THẬT':'NHÁP';$('exMode').classList.toggle('live',on);
+  $('exInfo').textContent=on?'BẬT: lệnh bạn duyệt sẽ đặt THẬT trên Binance (bot chạy trên máy Mac).':'TẮT: lệnh bạn duyệt chỉ chạy nháp — mô phỏng theo giá thật, ghi vào lịch lãi/lỗ.'}
+$('swLive').onclick=()=>{const on=!CTRL.live;
+  if(on&&!confirm('BẬT bot sàn chạy TIỀN THẬT?\n\nSẽ mở Telegram: bấm START rồi bấm "Xác nhận bật THẬT".'))return;
+  if(!on&&!confirm('Chuyển bot sàn về NHÁP?\n\nSẽ mở Telegram: bấm START để xác nhận.'))return;
+  window.open(tgLink(on?'live':'paper'),'_blank')};
+$('exClose').onclick=()=>{if(confirm('Đóng TẤT CẢ vị thế của bot?\n\nSẽ mở Telegram để xác nhận.'))window.open(tgLink('closeall'),'_blank')};
+// bot sàn chạy trên chính máy này (Mac)? — chỉ để báo tình trạng
+async function exPoll(){let x=null;try{const r=await fetch('http://127.0.0.1:8787/status',{signal:AbortSignal.timeout(2500)});x=await r.json()}catch{}
+  $('exMac').innerHTML=x?`🖥 Bot sàn trên máy này: <b class="up">đang chạy</b> · ${esc(x.eff)} · mở ${x.open.length} lệnh · hôm nay ${x.today>=0?'+':''}${x.today.toFixed(2)}U`:'🖥 Bot sàn chạy trên máy Mac — hỏi tình trạng: Telegram /menu → "Hỏi bot trên Mac"'}
+exPoll();setInterval(exPoll,20000);
+
+// ================= Check kỹ thuật =================
+const ema=(v,n)=>{const k=2/(n+1),r=[];let e=v[0];v.forEach(x=>{e=x*k+e*(1-k);r.push(e)});return r};
+const emaS=chart.addLineSeries({color:'#5b8cff',lineWidth:1,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
+let taLines=[];
+function openCheck(id){const t=SIG.find(x=>x.id===id);if(!t)return toast('Không tìm thấy phiếu');checkId=id;focusId=id;
+  if(sym!==t.s){sym=t.s;LS.set('sd2_sym',sym);[...$('syms').children].forEach(x=>x.classList.toggle('on',x.dataset.s===sym));pills()}
+  const want=TFOF[t.tf]||'1h';tf=want;[...$('tfs').children].forEach(x=>x.classList.toggle('on',x.dataset.tf===tf));
+  show('chart');loadChart().then(()=>{renderTA();chart.timeScale().scrollToRealTime()});renderTA();window.scrollTo({top:0,behavior:'smooth'})}
+function closeCheck(){checkId=null;$('ta').hidden=true;emaS.setData([]);taLines.forEach(l=>cs.removePriceLine(l));taLines=[];history.replaceState(null,'',location.pathname)}
+function drawTA(t){taLines.forEach(l=>cs.removePriceLine(l));taLines=[];
+  const add=(p,c,title,ls=2)=>p&&taLines.push(cs.createPriceLine({price:p,color:c,lineWidth:1,lineStyle:ls,axisLabelVisible:true,title}));
+  if(t.kind==='trend')add(t.lvl,'#f0b90b',`Mốc phá ${t.n||''} nến`);
+  if(t.kind==='smc')add(t.lvl,'#f0b90b','Đỉnh/đáy CHoCH');
+  if(t.zone){add(Math.min(...t.zone),'#8f6bff',t.kind==='dow'?'Vùng S/D':'Vùng quét',3);add(Math.max(...t.zone),'#8f6bff','',3)}
+  if(lastBars.length>200&&(t.kind==='trend'||t.kind==='smc')){const e=ema(lastBars.map(b=>b.close),200);emaS.setData(lastBars.map((b,i)=>({time:b.time,value:e[i]})).slice(200))}else emaS.setData([])}
+function verdictNow(t){const a=APR(t.id),d=t.side==='LONG'?1:-1,R=Math.abs(t.entry-t.sl),px=curPx;
+  if(a?.act==='ok')return['ok',`✅ Bạn đã duyệt lúc ${vnT(a.t).slice(6)} (${a.live?'THẬT':'nháp'})`];
+  if(a?.act==='no')return['no','❌ Bạn đã bỏ qua lệnh này'];
+  if((t.verdict||'').startsWith('BỎ'))return['no','⛔ Bot chấm BỎ — không nên vào'];
+  const ex=expiredWhy(t);if(ex)return['no','⌛ '+ex];
+  if(px==null||sym!==t.s)return['w','Đang lấy giá…'];
+  if((px-t.sl)*d<=0)return['no',`⛔ Giá ${fmt(px)} đã qua SL`];
+  const slip=(px-t.entry)*d/R;
+  if(t.kind==='dow')return['ok',`✅ Lệnh chờ: giá hiện ${fmt(px)}, còn cách vùng vào ${fmt(Math.abs(px-t.entry))}`];
+  if(slip>0.3)return['no',`⚠️ Giá ${fmt(px)} đã chạy ${slip.toFixed(2)}R khỏi điểm vào — vào bây giờ là đuổi giá, nên bỏ`];
+  return['ok',`✅ Còn vào được: giá ${fmt(px)} cách điểm vào ${slip>=0?slip.toFixed(2)+'R (thuận)':Math.abs(slip).toFixed(2)+'R (giá còn tốt hơn)'}`]}
+function updVerdict(){const t=SIG.find(x=>x.id===checkId),el=$('taV');if(!t||!el)return;const[c,txt]=verdictNow(t);el.className='verd '+c;el.textContent=txt}
+function renderTA(){const t=SIG.find(x=>x.id===checkId);if(!t){$('ta').hidden=true;return}$('ta').hidden=false;drawPlan();drawTA(t);
+  const L=t.side==='LONG',d=L?1:-1,b=STATUS?.coins?.[t.s]?.bias||{},z=sizeOf(t),half=(t.verdict||'').startsWith('VÀO ½'),risk=half?cfg.risk/2:cfg.risk;
+  const pro=[],con=[];
+  for(const k of['W1','D1','H4']){const v=(b[k]||0)*d;if(v>0)pro.push(`${k} thuận chiều ${L?'tăng ↑':'giảm ↓'}`);else if(v<0)con.push(`${k} đang ngược (${L?'giảm ↓':'tăng ↑'})`)}
+  if(t.kind==='trend'&&t.lvl)pro.push(`Nến ${t.tf} đóng ${L?'trên đỉnh':'dưới đáy'} ${t.n} nến (${fmt(t.lvl)}) và ${L?'trên':'dưới'} EMA200${t.ema?' ('+fmt(t.ema)+')':''}`);
+  if(t.kind==='smc')pro.push('Có cú quét thanh khoản rồi đảo cấu trúc (CHoCH)');
+  if(t.kind==='dow')pro.push('Xu hướng Dow rõ + đã phá cấu trúc (BOS), chờ hồi về vùng');
+  (t.verdict||'').split(' — ').slice(1).join('; ').split('; ').filter(Boolean).forEach(x=>con.push(x));
+  if(z.slPct>0.015)con.push(`SL rộng ${(z.slPct*100).toFixed(2)}% → ký quỹ nhỏ ${(half?z.margin/2:z.margin).toFixed(2)}U để vẫn chỉ mất ${risk}U`);else pro.push(`SL gọn ${(z.slPct*100).toFixed(2)}% (${fmt(Math.abs(t.entry-t.sl))} giá)`);
+  const nw=(STATUS?.news||[]).filter(e=>e.ms>Date.now()&&e.ms-Date.now()<3*3600e3);if(nw.length)con.push('Sắp có tin đỏ: '+nw.map(e=>e.title).join(', '));
+  const BT={trend:{H4:'7 năm: thắng ~45%, TB +0.3R/lệnh, lời 8/8 năm',D1:'7 năm: thắng ~54%, TB +0.2R/lệnh'},smc:{H1:'7 năm: thắng ~52%, TB +0.09R',M30:'2 năm: thắng ~52%, TB +0.08R'},dow:{H4:'7 năm: thắng ~38%, TB +0.16R (TP 3R)'}}[t.kind]?.[t.tf]||'';
+  $('ta').innerHTML=`<div class="ph"><h2>🔍 Check kỹ thuật · ${t.side} ${NAME[t.s]} ${t.tf} · ${KIND[t.kind]||t.kind}</h2><span class="sp"></span><button class="ic" id="taX">✕</button></div>
+  <div class="bd"><div class="verd" id="taV"></div>
+   <div class="ta2"><div class="chk"><b class="up">Điểm cộng</b>${pro.map(x=>`<div><i>✅</i>${esc(x)}</div>`).join('')||'<div class="mut">—</div>'}</div>
+   <div class="chk"><b class="dn">Điểm trừ / rủi ro</b>${con.map(x=>`<div><i>⚠️</i>${esc(x)}</div>`).join('')||'<div class="mut">Không có điểm trừ đáng kể</div>'}</div></div>
+   <div class="sz" style="margin:0"><div><span>Vào</span><b class="num">${fmt(t.entry)}</b></div><div><span>SL</span><b class="num dn">${fmt(t.stop??t.sl)}</b></div><div><span>TP1 (chốt 50%)</span><b class="num up">${fmt(t.tp1)}</b></div><div><span>Phần còn lại</span><b class="num up">${t.kind==='trend'?'trailing':fmt(t.tp2)}</b></div>
+    <div><span>Ký quỹ</span><b class="num">${(half?z.margin/2:z.margin).toFixed(2)}U × x${cfg.lev}</b></div><div><span>Chạm SL mất</span><b class="num dn">−${risk}U</b></div></div>
+   <div class="mut" style="font-size:12px">📌 ${esc(t.log||'')}${BT?'<br>📊 Backtest: '+BT:''}<br>🖍 Trên chart: vàng = mốc phá/CHoCH · tím = vùng · xanh dương = EMA200 · Entry/SL/TP</div>
+   ${apHTML(t).replace(/<button class="btn p" data-a="check">🔍 Check kỹ thuật<\/button>/,'').replace('<div class="act">','<div class="act" style="grid-template-columns:1fr 1fr;padding:0">').replace('class="ap ','style="margin:0" class="ap ')}</div>`;
+  $('taX').onclick=closeCheck;updVerdict();if(verdictNow(t)[0]==='no'){const g=$('ta').querySelector('.btn.g');if(g)g.remove()}}
+// mở từ Telegram: ?id=<phiếu> hoặc ?s=BTCUSDT&tf=4h
+const Q=new URLSearchParams(location.search);
+if(Q.get('s')){sym=Q.get('s');tf=Q.get('tf')||tf}
+setSym(sym);[...$('tfs').children].forEach(x=>x.classList.toggle('on',x.dataset.tf===tf));
+loadData().then(()=>{if(Q.get('id'))openCheck(Q.get('id'))});setInterval(loadData,60000);
 </script>
 </body>
 </html>

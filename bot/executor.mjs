@@ -1,17 +1,13 @@
 // ============================================================================
 //  SIGNAL DESK — BOT VÀO LỆNH (chạy trên máy của bạn: Mac / Windows / VPS châu Á)
 //  Đọc phiếu lệnh do bot GitHub tạo → vào lệnh trên Binance USDⓈ-M Futures.
-//  An toàn mặc định: MODE=paper (lệnh giấy) và trade đang TẮT. Bật bằng /bat trên Telegram
-//  hoặc nút trên web (khi web mở trên cùng máy).
+//  Quy trình: bot GitHub gửi phiếu lệnh lên Telegram (nút ✅ Duyệt / ❌ Bỏ) → bạn duyệt →
+//  bot GitHub ghi vào control.json → bot này đọc control.json mỗi ~15 giây và VÀO LỆNH ĐÃ DUYỆT.
+//  Công tắc NHÁP ⇄ THẬT cũng nằm trong control.json (đổi bằng Telegram /menu hoặc công tắc trên web).
+//  Bot này KHÔNG đọc tin Telegram (để không tranh tin với bot GitHub), chỉ gửi báo cáo.
 //
-//  Chế độ (MODE trong file .env):
-//    paper   – không gọi sàn, vào lệnh giấy theo giá thật (mặc định)
-//    testnet – sàn thử nghiệm của Binance (tiền ảo)
-//    live    – TIỀN THẬT
-//
-//  Lệnh Telegram (chỉ nhận từ TG_CHAT của bạn):
-//    /bat  bật vào lệnh   /tat  tắt vào lệnh mới   /dongtat  đóng hết vị thế + tắt
-//    /trangthai  xem trạng thái
+//  MODE trong .env: paper (không có key) · testnet · live (có key Binance thật).
+//  Dù MODE=live, bot vẫn chỉ đặt lệnh thật khi công tắc đang ở THẬT.
 // ============================================================================
 import fs from 'node:fs';
 import http from 'node:http';
@@ -32,11 +28,14 @@ const SYMBOLS = (E.SYMBOLS || 'BTCUSDT,ETHUSDT').split(',').map(s => s.trim());
 const MAX_AGE_MIN = +(E.MAX_AGE_MIN || 20), MAX_SLIP_R = +(E.MAX_SLIP_R || 0.3);
 const ONLY_FULL = E.ONLY_FULL === '1'; // chỉ vào lệnh 🟢 VÀO ĐỦ
 const RAW = E.SIGNAL_URL || 'https://raw.githubusercontent.com/chucuong060165-ops/signal-desk/main/';
+const REPO = E.REPO || 'chucuong060165-ops/signal-desk';
+const AUTO = E.AUTO === '1'; // 1 = tự vào mọi phiếu đạt chuẩn (không cần duyệt) — chỉ nên dùng khi NHÁP
+const APPROVE_MAX_MIN = +(E.APPROVE_MAX_MIN || 30); // duyệt quá lâu mà bot mới thấy (máy tắt) thì bỏ
 const TG_TOKEN = E.TG_TOKEN || '', TG_CHAT = String(E.TG_CHAT || '');
 const PORT = +(E.PORT || 8787);
 const STATE_F = path.join(fs.existsSync(path.join(DIR, '..', 'executor')) ? path.join(DIR, '..', 'executor') : process.cwd(), 'executor-state.json');
 const st = fs.existsSync(STATE_F) ? JSON.parse(fs.readFileSync(STATE_F, 'utf8')) : {};
-st.enabled ??= false; st.paper ??= true; st.trades ??= {}; st.seen ??= {}; st.tgOffset ??= 0; st.alerts ??= {}; st.log ??= [];
+st.enabled ??= true; st.paper ??= true; st.cmdDone ??= -1; st.trades ??= {}; st.seen ??= {}; st.tgOffset ??= 0; st.alerts ??= {}; st.log ??= [];
 const save = () => fs.writeFileSync(STATE_F, JSON.stringify(st, null, 1));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const now = () => Date.now();
@@ -210,37 +209,57 @@ async function manage(sig) {
 function todayLossU() { const d0 = new Date(); d0.setHours(0, 0, 0, 0); return Object.values(st.trades).filter(t => t.stage === 'closed' && t.closeT >= d0.getTime()).reduce((a, t) => a + (t.R || 0) * t.riskU, 0) }
 const openCount = () => Object.values(st.trades).filter(t => t.stage !== 'closed').length;
 
-// ---------- Telegram điều khiển ----------
-async function commands() {
-  if (!TG_TOKEN) return;
+// ---------- đọc control.json (công tắc + lệnh đã duyệt) ----------
+let CTRL = null, ctrlTag = '', ctrlOkAt = 0;
+async function readControl() {
+  // 1) API GitHub (không bị cache; trả 304 khi không đổi) 2) dự phòng: raw.githubusercontent
   try {
-    const j = await (await fetch(`https://api.telegram.org/bot${TG_TOKEN}/getUpdates?offset=${st.tgOffset}&timeout=0`, { signal: AbortSignal.timeout(8000) })).json();
-    if (!j.ok) { log('TG getUpdates lỗi:', j.error_code, j.description); return }
-    for (const u of j.result || []) {
-      st.tgOffset = u.update_id + 1; const m = u.message; if (!m) continue; if (String(m.chat.id) !== TG_CHAT) { log('Bỏ tin từ chat lạ', m.chat.id); continue }
-      const c = (m.text || '').trim().toLowerCase();
-      if (c.startsWith('/bat')) await setEnabled(true, 'Telegram');
-      else if (c.startsWith('/tat')) await setEnabled(false, 'Telegram');
-      else if (c.startsWith('/dongtat')) await closeAll('Telegram');
-      else if (c.startsWith('/trangthai')) await tg(statusText());
-      else if (c.startsWith('/nhap')) await setPaper(true, 'Telegram');
-      else if (c === '/that ok' || c === '/thatok') await setPaper(false, 'Telegram');
-      else if (c.startsWith('/that')) await tg('⚠️ Chuyển sang đặt lệnh <b>THẬT</b> trên Binance? Gõ <code>/that ok</code> để xác nhận.');
-    }
-    save();
-  } catch (e) { log('getUpdates', e.message) }
+    const r = await fetch(`https://api.github.com/repos/${REPO}/contents/control.json?ref=main`, { headers: { Accept: 'application/vnd.github.raw+json', 'User-Agent': 'signal-desk-executor', ...(ctrlTag ? { 'If-None-Match': ctrlTag } : {}) }, signal: AbortSignal.timeout(10000) });
+    if (r.status === 304 && CTRL) { ctrlOkAt = now(); return CTRL }
+    if (r.ok) { ctrlTag = r.headers.get('etag') || ''; CTRL = await r.json(); ctrlOkAt = now(); return CTRL }
+  } catch { }
+  try { const j = await (await fetch(RAW + 'control.json?' + now(), { signal: AbortSignal.timeout(10000) })).json(); CTRL = j; ctrlOkAt = now(); return CTRL } catch { }
+  return CTRL;
 }
-async function setEnabled(v, by) { st.enabled = v; save(); await tg(v ? `🟢 <b>BẬT</b> bot vào lệnh (${effMode()}) — ${by}` : `⚪ <b>TẮT</b> vào lệnh mới — lệnh đang mở vẫn được quản lý (${by})`) }
-async function setPaper(v, by) {
-  if (!v && MODE === 'paper') return tg('⚠️ Chưa có API key Binance trong file .env (MODE=paper) nên chưa thể chạy thật.');
-  if (!v && !preflightOk) return tg('⚠️ Kiểm tra tài khoản Binance chưa đạt (xem tin báo lỗi lúc khởi động) — chưa thể chạy thật.');
-  st.paper = v; save();
-  await tg(v ? `📝 Chuyển sang <b>LỆNH NHÁP</b> — không đặt lệnh trên sàn (${by})` : `🔴 Chuyển sang <b>LỆNH ${MODE === 'live' ? 'THẬT' : 'TESTNET'}</b> trên Binance — lệnh mới sẽ đặt trực tiếp trên sàn (${by}). Lệnh nháp đang mở vẫn là nháp.`);
+async function applyControl(sig) {
+  const c = await readControl(); if (!c) return;
+  // công tắc NHÁP ⇄ THẬT
+  const wantPaper = !c.live;
+  if (wantPaper !== !!st.paper) {
+    if (!wantPaper && MODE === 'paper') await alertOnce('nolive', 'Công tắc đang ở THẬT nhưng file .env chưa có MODE=live + API key → bot vẫn chạy NHÁP.', 60);
+    else if (!wantPaper && !preflightOk) await alertOnce('nolive2', 'Công tắc đang ở THẬT nhưng kiểm tra tài khoản Binance chưa đạt → bot vẫn chạy NHÁP. Xem tin lỗi lúc khởi động, sửa xong chạy lại bot.', 60);
+    else { st.paper = wantPaper; save(); await tg(wantPaper ? '📝 Bot sàn đã về <b>NHÁP</b> — lệnh duyệt mới chỉ mô phỏng.' : `🔴 Bot sàn đã chuyển <b>THẬT</b> — lệnh duyệt mới sẽ đặt trên Binance ${MODE === 'live' ? '' : '(testnet)'} · rủi ro ${RISK_U}U/lệnh × x${LEV}`) }
+  }
+  // lệnh điều khiển
+  const cmds = c.cmds || [];
+  if (st.cmdDone < 0) { st.cmdDone = Math.max(0, ...cmds.map(x => x.id)); save() } // lần đầu: bỏ qua lệnh cũ
+  for (const x of cmds) {
+    if (x.id <= st.cmdDone) continue; st.cmdDone = x.id; save();
+    if (x.cmd === 'closeall') await closeAll('Telegram');
+    else if (x.cmd === 'status') await tg(statusText());
+  }
+  // lệnh đã duyệt
+  const ap = c.approvals || {};
+  for (const [id, a] of Object.entries(ap)) {
+    if (a.act !== 'ok' || st.seen[id] || st.trades[id]) continue;
+    const t = sig.find(x => x.id === id);
+    if (!t) { if (now() / 1000 - a.t > 1800) st.seen[id] = 'missing'; continue } // phiếu chưa kịp lên GitHub thì chờ
+    st.seen[id] = 'approved';
+    if (now() / 1000 - a.t > APPROVE_MAX_MIN * 60 && t.kind !== 'dow') { await skip(t, `duyệt lúc ${new Date(a.t * 1000).toLocaleTimeString('vi-VN')} nhưng bot sàn mới thấy (máy tắt?) — quá ${APPROVE_MAX_MIN} phút nên không đuổi giá`); continue }
+    await enter(t, 'bạn duyệt');
+  }
 }
-async function closeAll(by) { st.enabled = false; for (const tr of Object.values(st.trades)) if (tr.stage !== 'closed') await closeNow(tr, 'đóng tất cả'); save(); await tg(`🛑 Đã đóng tất cả và TẮT bot (${by})`) }
+async function enter(t, by) {
+  if (!SYMBOLS.includes(t.s)) return skip(t, `${NM(t.s)} không có trong SYMBOLS của file .env`);
+  if (st.pauseDay === new Date().toDateString()) return skip(t, `đã chạm giới hạn lỗ ${DAILY_LOSS_U}U hôm nay — nghỉ tới mai`);
+  if (openCount() >= MAX_POS) return skip(t, `đã có ${MAX_POS} lệnh mở`);
+  if (Object.values(st.trades).some(x => x.stage !== 'closed' && x.s === t.s)) return skip(t, 'đã có lệnh cùng coin');
+  try { await openTrade(t) } catch (e) { st.seen[t.id] = 'err'; await tg(`🚨 Vào lệnh ${NM(t.s)} lỗi: ${e.message}`) }
+}
+async function closeAll(by) { for (const tr of Object.values(st.trades)) if (tr.stage !== 'closed') await closeNow(tr, 'đóng tất cả'); save(); await tg(`🛑 Đã đóng tất cả vị thế của bot (${by})`) }
 function statusText() {
   const o = Object.values(st.trades).filter(t => t.stage !== 'closed'), c = Object.values(st.trades).filter(t => t.stage === 'closed' && t.R != null), w = c.filter(t => t.R > 0).length;
-  return `🤖 <b>Bot vào lệnh</b> · ${effMode()} · ${st.enabled ? '🟢 BẬT' : '⚪ TẮT'}\nĐang mở: ${o.length ? o.map(t => `${t.d > 0 ? 'LONG' : 'SHORT'} ${NM(t.s)} @ ${fmt(t.entry)} SL ${fmt(t.sl)}${t.half ? ' (½ đã chốt)' : ''}`).join('; ') : 'không có'}\nĐã đóng: ${c.length} lệnh · thắng ${c.length ? Math.round(100 * w / c.length) : 0}% · ${c.reduce((a, t) => a + t.R, 0).toFixed(2)}R\nHôm nay: ${todayLossU().toFixed(2)}U · giới hạn lỗ/ngày −${DAILY_LOSS_U}U · rủi ro/lệnh ${RISK_U}U × x${LEV}\nLệnh: /bat /tat · /nhap (nháp) · /that (thật) · /dongtat · /trangthai`;
+  return `🤖 <b>Bot sàn trên máy bạn</b> · ${effMode()}${st.pauseDay === new Date().toDateString() ? ' · ⏸ nghỉ hết hôm nay (chạm giới hạn lỗ)' : ''} · nối Binance: ${preflightOk ? '✅' : MODE === 'paper' ? 'không (MODE=paper)' : '❌'}\nĐang mở: ${o.length ? o.map(t => `${t.d > 0 ? 'LONG' : 'SHORT'} ${NM(t.s)} @ ${fmt(t.entry)} SL ${fmt(t.sl)}${t.half ? ' (½ đã chốt)' : ''}`).join('; ') : 'không có'}\nĐã đóng: ${c.length} lệnh · thắng ${c.length ? Math.round(100 * w / c.length) : 0}% · ${c.reduce((a, t) => a + t.R, 0).toFixed(2)}R\nHôm nay: ${todayLossU().toFixed(2)}U · giới hạn lỗ/ngày −${DAILY_LOSS_U}U · rủi ro/lệnh ${RISK_U}U × x${LEV}\nĐiều khiển: /menu trên Telegram hoặc công tắc trên web`;
 }
 
 // ---------- web điều khiển (chỉ trên máy này) ----------
@@ -249,13 +268,8 @@ http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204); return res.end() }
   const u = req.url.split('?')[0];
   try {
-    if (u === '/enable' && req.method === 'POST') await setEnabled(true, 'web');
-    else if (u === '/disable' && req.method === 'POST') await setEnabled(false, 'web');
-    else if (u === '/closeall' && req.method === 'POST') await closeAll('web');
-    else if (u === '/paper' && req.method === 'POST') await setPaper(true, 'web');
-    else if (u === '/live' && req.method === 'POST') await setPaper(false, 'web');
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ mode: MODE, paper: st.paper || MODE === 'paper', eff: effMode(), canLive: MODE !== 'paper' && preflightOk, enabled: st.enabled, riskU: RISK_U, lev: LEV, open: Object.values(st.trades).filter(t => t.stage !== 'closed'), closed: Object.values(st.trades).filter(t => t.stage === 'closed').slice(-50), today: todayLossU(), log: st.log.slice(-30) }));
+    res.end(JSON.stringify({ mode: MODE, paper: st.paper || MODE === 'paper', eff: effMode(), canLive: MODE !== 'paper' && preflightOk, enabled: true, ctrlAge: ctrlOkAt ? Math.round((now() - ctrlOkAt) / 1000) : null, riskU: RISK_U, lev: LEV, open: Object.values(st.trades).filter(t => t.stage !== 'closed'), closed: Object.values(st.trades).filter(t => t.stage === 'closed').slice(-50), today: todayLossU(), log: st.log.slice(-30) }));
   } catch (e) { res.writeHead(500); res.end(String(e.message)) }
 }).listen(PORT, '127.0.0.1', () => log(`Web điều khiển: http://127.0.0.1:${PORT}`));
 
@@ -267,29 +281,24 @@ try { ok = await preflight() } catch (e) {
   await tg(`⚠️ Không kiểm tra được tài khoản Binance: ${e.message}${hint}\nBot vẫn chạy chế độ nháp.`);
 }
 preflightOk = ok && MODE !== 'paper';
-await tg(`🤖 Bot vào lệnh khởi động · ${effMode()} · ${st.enabled ? 'BẬT' : 'TẮT'}${MODE !== 'paper' ? ` (đã nối Binance ${MODE === 'live' ? 'thật' : 'testnet'}${st.paper ? ' — gõ /that để chạy thật' : ''})` : ''} · rủi ro ${RISK_U}U/lệnh × x${LEV} · tối đa ${MAX_POS} lệnh · dừng khi lỗ ${DAILY_LOSS_U}U/ngày${ok ? '' : '\n⚠️ Kiểm tra cấu hình thất bại — chỉ chạy chế độ theo dõi'}`);
+await tg(`🤖 Bot sàn khởi động · ${effMode()}${MODE !== 'paper' && ok ? ` · đã nối Binance ${MODE === 'live' ? 'thật' : 'testnet'}` : ''} · chỉ vào lệnh bạn bấm ✅ Duyệt${AUTO ? ' (+ tự vào mọi phiếu đạt chuẩn: AUTO=1)' : ''} · rủi ro ${RISK_U}U/lệnh × x${LEV} · tối đa ${MAX_POS} lệnh · dừng khi lỗ ${DAILY_LOSS_U}U/ngày${ok ? '' : '\n⚠️ Kiểm tra cấu hình thất bại — chỉ chạy chế độ theo dõi'}`);
 let lastSig = 0;
 for (;;) {
   try {
-    await commands();
     const sig = await (await fetch(RAW + 'signals.json?' + now(), { signal: AbortSignal.timeout(10000) })).json();
     const status = await (await fetch(RAW + 'status.json?' + now(), { signal: AbortSignal.timeout(10000) })).json().catch(() => null);
     lastSig = now();
     // canh hệ thống GitHub còn sống
     if (status?.updated && now() / 1000 - status.updated > 40 * 60) await alertOnce('stale', `Bot GitHub chưa cập nhật ${Math.round((now() / 1000 - status.updated) / 60)} phút — có thể đã dừng. Vào GitHub → Actions → Watcher 24-7 → Run workflow.`, 60);
     await manage(sig);
-    if (st.enabled && (ok || st.paper)) {
-      if (todayLossU() <= -DAILY_LOSS_U) { st.enabled = false; await tg(`🛑 Lỗ hôm nay ${todayLossU().toFixed(2)}U chạm giới hạn ${DAILY_LOSS_U}U → TỰ TẮT vào lệnh tới mai. Gõ /bat để bật lại.`) }
-      for (const t of sig) {
-        if (!t.kind || t.demo || t.done || st.seen[t.id] || st.trades[t.id]) continue;
-        if (!SYMBOLS.includes(t.s)) continue;
-        const v = t.verdict || '';
-        if (v.startsWith('BỎ') || (ONLY_FULL && !v.startsWith('VÀO ĐỦ')) || !v) { st.seen[t.id] = 'verdict'; continue }
-        if (now() / 1000 - t.t > MAX_AGE_MIN * 60 && t.kind !== 'dow') { st.seen[t.id] = 'old'; continue }
-        if (openCount() >= MAX_POS) { await skip(t, `đã có ${MAX_POS} lệnh mở`); continue }
-        if (Object.values(st.trades).some(x => x.stage !== 'closed' && x.s === t.s)) { await skip(t, 'đã có lệnh cùng coin'); continue }
-        try { await openTrade(t) } catch (e) { st.seen[t.id] = 'err'; await tg(`🚨 Vào lệnh ${NM(t.s)} lỗi: ${e.message}`) }
-      }
+    if (todayLossU() <= -DAILY_LOSS_U && st.pauseDay !== new Date().toDateString()) { st.pauseDay = new Date().toDateString(); await tg(`🛑 Lỗ hôm nay ${todayLossU().toFixed(2)}U chạm giới hạn ${DAILY_LOSS_U}U → không vào lệnh mới tới hết ngày (lệnh đang mở vẫn quản lý).`) }
+    await applyControl(sig);
+    if (AUTO && st.paper) for (const t of sig) {
+      if (!t.kind || t.demo || t.done || st.seen[t.id] || st.trades[t.id] || !SYMBOLS.includes(t.s)) continue;
+      const v = t.verdict || '';
+      if (v.startsWith('BỎ') || (ONLY_FULL && !v.startsWith('VÀO ĐỦ')) || !v) { st.seen[t.id] = 'verdict'; continue }
+      if (now() / 1000 - t.t > MAX_AGE_MIN * 60 && t.kind !== 'dow') { st.seen[t.id] = 'old'; continue }
+      st.seen[t.id] = 'auto'; await enter(t, 'tự động');
     }
     save();
   } catch (e) { log('Vòng lặp lỗi', e.message); await alertOnce('loop', `Bot vào lệnh gặp lỗi: ${e.message}`, 30) }

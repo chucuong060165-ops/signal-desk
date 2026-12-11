@@ -5,6 +5,7 @@
 // 4) Cứ 10 phút chạy bot tín hiệu (signal.mjs) như cũ
 import fs from 'node:fs';
 import { execSync, spawnSync } from 'node:child_process';
+import { pollHub } from './hub.mjs';
 
 const TG_TOKEN = process.env.TG_TOKEN, TG_CHAT = process.env.TG_CHAT;
 const LOOP_MIN = +(process.env.LOOP_MIN || 350);
@@ -252,6 +253,12 @@ while (Date.now() - t0 < LOOP_MIN * 60e3) {
     // có code mới thì thoát để lượt sau chạy code mới
     if (codeHash() !== code0) { console.log('Có code mới → khởi động lại'); break }
   }
-  await sleep(30e3 - (Date.now() % 30e3) + 2000);
+  // chờ tới lượt quét sau, trong lúc chờ đọc nút Duyệt/Bỏ trên Telegram mỗi 3 giây; có duyệt → đẩy lên GitHub ngay
+  const until = Date.now() + 30e3 - (Date.now() % 30e3) + 2000;
+  while (Date.now() < until) {
+    try { if (await pollHub()) { commit(); lastGit = Date.now() } } catch (e) { console.log('hub', e.message) }
+    await health('hub', true, 'đọc nút duyệt Telegram');
+    await sleep(3000);
+  }
 }
 save(); commit();
