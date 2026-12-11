@@ -111,6 +111,8 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th{font-weigh
         <div class="ctl">
           <div class="sw" id="swPaper"><div><b>Tự duyệt (lệnh giấy)</b><small>Tự vào mọi lệnh đạt chuẩn bằng tài khoản giấy để bot học liên tục</small></div><span class="tg"></span></div>
           <div class="sw dis" id="swLive"><div><b>Bot trade trên sàn<span class="mode" id="exMode">—</span></b><small id="exInfo">Đang tìm bot vào lệnh trên máy này…</small></div><span class="tg"></span></div>
+          <div class="sw" id="exModeRow" hidden><div><b>Chế độ lệnh</b><small id="exModeTxt">Nháp: không đặt lệnh trên sàn</small></div>
+            <div class="tabs" id="exSeg" style="margin-left:auto"><button data-m="paper">Nháp</button><button data-m="live">Thật</button></div></div>
           <button class="btn" id="exClose" hidden style="color:var(--dn)">Đóng tất cả vị thế + tắt bot</button>
         </div>
         <div id="tickets"></div></div>
@@ -279,11 +281,15 @@ swPaperUI();
 // ================= Bot trade trên sàn (bot vào lệnh chạy trên máy bạn) =================
 const EX='http://127.0.0.1:8787';let EXS=null;
 async function exPoll(){try{const r=await fetch(EX+'/status',{signal:AbortSignal.timeout(2500)});EXS=await r.json()}catch{EXS=null}
-  const sw=$('swLive');sw.classList.toggle('dis',!EXS);sw.classList.toggle('on',!!EXS?.enabled);$('exClose').hidden=!EXS;
+  const sw=$('swLive');sw.classList.toggle('dis',!EXS);sw.classList.toggle('on',!!EXS?.enabled);$('exClose').hidden=!EXS;$('exModeRow').hidden=!EXS;
+  if(EXS){[...$('exSeg').children].forEach(b=>b.classList.toggle('on',(b.dataset.m==='paper')===!!EXS.paper));$('exModeTxt').textContent=EXS.paper?'Nháp: bot vào lệnh giả theo giá thật, không đặt trên sàn':(EXS.mode==='live'?'THẬT: đặt lệnh trực tiếp trên Binance':'Testnet: sàn thử của Binance')}
   if(!EXS){$('exMode').textContent='chưa chạy';$('exInfo').innerHTML='Mở bot vào lệnh trên máy này để bật/tắt ở đây. Trên điện thoại: gõ <b>/bat</b> · <b>/tat</b> · <b>/trangthai</b> trong Telegram.';return}
-  $('exMode').textContent=EXS.mode.toUpperCase();$('exMode').classList.toggle('live',EXS.mode==='live');
+  $('exMode').textContent=EXS.eff;$('exMode').classList.toggle('live',!EXS.paper&&EXS.mode==='live');
   $('exInfo').textContent=`${EXS.enabled?'Đang BẬT':'Đang TẮT'} · rủi ro ${EXS.riskU}U × x${EXS.lev} · đang mở ${EXS.open.length} lệnh · hôm nay ${EXS.today>=0?'+':''}${EXS.today.toFixed(2)}U`}
-$('swLive').onclick=async()=>{if(!EXS)return toast('Bot vào lệnh chưa chạy trên máy này');if(!EXS.enabled&&EXS.mode==='live'&&!confirm('Bật bot vào lệnh bằng TIỀN THẬT?'))return;try{await fetch(EX+(EXS.enabled?'/disable':'/enable'),{method:'POST'});toast(EXS.enabled?'Đã tắt':'Đã bật')}catch{toast('Không kết nối được bot')}exPoll()};
+$('swLive').onclick=async()=>{if(!EXS)return toast('Bot vào lệnh chưa chạy trên máy này');if(!EXS.enabled&&!EXS.paper&&EXS.mode==='live'&&!confirm('Bật bot vào lệnh bằng TIỀN THẬT?'))return;try{await fetch(EX+(EXS.enabled?'/disable':'/enable'),{method:'POST'});toast(EXS.enabled?'Đã tắt':'Đã bật')}catch{toast('Không kết nối được bot')}exPoll()};
+$('exSeg').onclick=async e=>{const b=e.target.closest('button');if(!b||!EXS)return;const live=b.dataset.m==='live';if(live===!EXS.paper)return;
+  if(live){if(!EXS.canLive)return toast('Chưa nối được Binance — kiểm tra API key trong file .env');if(!confirm('Chuyển sang đặt lệnh THẬT trên Binance?'))return}
+  try{await fetch(EX+(live?'/live':'/paper'),{method:'POST'});toast(live?'Đã chuyển sang lệnh THẬT':'Đã chuyển sang lệnh nháp')}catch{toast('Không kết nối được bot')}exPoll()};
 $('exClose').onclick=async()=>{if(!confirm('Đóng TẤT CẢ vị thế của bot và tắt bot?'))return;try{await fetch(EX+'/closeall',{method:'POST'});toast('Đã gửi lệnh đóng tất cả')}catch{toast('Không kết nối được bot')}exPoll()};
 exPoll();setInterval(exPoll,15000);
 const _ld=loadData;loadData=async()=>{await _ld();applyAuto()};

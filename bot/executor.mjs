@@ -36,10 +36,12 @@ const TG_TOKEN = E.TG_TOKEN || '', TG_CHAT = String(E.TG_CHAT || '');
 const PORT = +(E.PORT || 8787);
 const STATE_F = path.join(fs.existsSync(path.join(DIR, '..', 'executor')) ? path.join(DIR, '..', 'executor') : process.cwd(), 'executor-state.json');
 const st = fs.existsSync(STATE_F) ? JSON.parse(fs.readFileSync(STATE_F, 'utf8')) : {};
-st.enabled ??= false; st.trades ??= {}; st.seen ??= {}; st.tgOffset ??= 0; st.alerts ??= {}; st.log ??= [];
+st.enabled ??= false; st.paper ??= true; st.trades ??= {}; st.seen ??= {}; st.tgOffset ??= 0; st.alerts ??= {}; st.log ??= [];
 const save = () => fs.writeFileSync(STATE_F, JSON.stringify(st, null, 1));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const now = () => Date.now();
+let preflightOk = false;
+const effMode = () => (MODE === 'paper' || st.paper) ? 'nháp' : (MODE === 'live' ? 'THẬT' : 'testnet');
 const NM = s => s === 'PAXGUSDT' ? 'VÀNG' : s.replace('USDT', '');
 const fmt = x => x >= 1000 ? x.toLocaleString('en-US', { maximumFractionDigits: 1 }) : (+x).toFixed(2);
 function log(...a) { const line = new Date().toISOString().slice(0, 19) + ' ' + a.join(' '); console.log(line); st.log.push(line); st.log = st.log.slice(-200) }
@@ -117,9 +119,9 @@ async function openTrade(t) {
   if ((d > 0 && px <= t.sl) || (d < 0 && px >= t.sl)) return skip(t, 'giá đã qua SL');
   const entry = t.kind === 'dow' ? t.entry : px, slPct = Math.abs(entry - t.sl) / entry;
   let qty = (riskU / (slPct + 0.001)) / entry;
-  if (MODE === 'paper') {
+  if (MODE === 'paper' || st.paper) {
     st.trades[t.id] = { id: t.id, s, d, qty, entry, sl: t.sl, tp1: t.tp1, stage: t.kind === 'dow' ? 'pending' : 'open', riskU, paper: 1, t: now(), kind: t.kind };
-    await tg(`📝 <b>Lệnh giấy</b> ${t.side} ${NM(s)} ${qty.toFixed(4)} @ ${fmt(entry)} · SL ${fmt(t.sl)} · TP1 ${fmt(t.tp1)} · rủi ro ${riskU}U`);
+    await tg(`📝 <b>Lệnh nháp</b> ${t.side} ${NM(s)} ${qty.toFixed(4)} @ ${fmt(entry)} · SL ${fmt(t.sl)} · TP1 ${fmt(t.tp1)} · rủi ro ${riskU}U`);
     return;
   }
   const f = filters[s]; qty = roundStep(qty, f.step);
@@ -138,7 +140,7 @@ async function openTrade(t) {
   const o = await bn('POST', '/fapi/v1/order', { symbol: s, side, type: 'MARKET', quantity: qty, newOrderRespType: 'RESULT' });
   tr.entry = +o.avgPrice || px; st.trades[t.id] = tr; save();
   await protect(tr, exit);
-  await tg(`✅ <b>Đã vào</b> ${t.side} ${NM(s)} ${qty} @ ${fmt(tr.entry)} · SL ${fmt(tr.sl)} · TP1 ${fmt(tr.tp1)} · rủi ro ~${riskU}U${MODE === 'testnet' ? ' (testnet)' : ''}`);
+  await tg(`✅ <b>Đã vào</b> ${t.side} ${NM(s)} ${qty} @ ${fmt(tr.entry)} · SL ${fmt(tr.sl)} · TP1 ${fmt(tr.tp1)} · rủi ro ~${riskU}U · ${effMode()}`);
 }
 async function protect(tr, exit) {
   try { tr.slAlgo = await placeStop(tr.s, exit, tr.sl, 'STOP_MARKET') } catch (e) {
@@ -221,15 +223,24 @@ async function commands() {
       else if (c.startsWith('/tat')) await setEnabled(false, 'Telegram');
       else if (c.startsWith('/dongtat')) await closeAll('Telegram');
       else if (c.startsWith('/trangthai')) await tg(statusText());
+      else if (c.startsWith('/nhap')) await setPaper(true, 'Telegram');
+      else if (c === '/that ok' || c === '/thatok') await setPaper(false, 'Telegram');
+      else if (c.startsWith('/that')) await tg('⚠️ Chuyển sang đặt lệnh <b>THẬT</b> trên Binance? Gõ <code>/that ok</code> để xác nhận.');
     }
     save();
   } catch (e) { log('getUpdates', e.message) }
 }
-async function setEnabled(v, by) { st.enabled = v; save(); await tg(v ? `🟢 <b>BẬT</b> bot vào lệnh (${MODE.toUpperCase()}) — ${by}` : `⚪ <b>TẮT</b> vào lệnh mới — lệnh đang mở vẫn được quản lý (${by})`) }
+async function setEnabled(v, by) { st.enabled = v; save(); await tg(v ? `🟢 <b>BẬT</b> bot vào lệnh (${effMode()}) — ${by}` : `⚪ <b>TẮT</b> vào lệnh mới — lệnh đang mở vẫn được quản lý (${by})`) }
+async function setPaper(v, by) {
+  if (!v && MODE === 'paper') return tg('⚠️ Chưa có API key Binance trong file .env (MODE=paper) nên chưa thể chạy thật.');
+  if (!v && !preflightOk) return tg('⚠️ Kiểm tra tài khoản Binance chưa đạt (xem tin báo lỗi lúc khởi động) — chưa thể chạy thật.');
+  st.paper = v; save();
+  await tg(v ? `📝 Chuyển sang <b>LỆNH NHÁP</b> — không đặt lệnh trên sàn (${by})` : `🔴 Chuyển sang <b>LỆNH ${MODE === 'live' ? 'THẬT' : 'TESTNET'}</b> trên Binance — lệnh mới sẽ đặt trực tiếp trên sàn (${by}). Lệnh nháp đang mở vẫn là nháp.`);
+}
 async function closeAll(by) { st.enabled = false; for (const tr of Object.values(st.trades)) if (tr.stage !== 'closed') await closeNow(tr, 'đóng tất cả'); save(); await tg(`🛑 Đã đóng tất cả và TẮT bot (${by})`) }
 function statusText() {
   const o = Object.values(st.trades).filter(t => t.stage !== 'closed'), c = Object.values(st.trades).filter(t => t.stage === 'closed' && t.R != null), w = c.filter(t => t.R > 0).length;
-  return `🤖 <b>Bot vào lệnh</b> · ${MODE.toUpperCase()} · ${st.enabled ? '🟢 BẬT' : '⚪ TẮT'}\nĐang mở: ${o.length ? o.map(t => `${t.d > 0 ? 'LONG' : 'SHORT'} ${NM(t.s)} @ ${fmt(t.entry)} SL ${fmt(t.sl)}${t.half ? ' (½ đã chốt)' : ''}`).join('; ') : 'không có'}\nĐã đóng: ${c.length} lệnh · thắng ${c.length ? Math.round(100 * w / c.length) : 0}% · ${c.reduce((a, t) => a + t.R, 0).toFixed(2)}R\nHôm nay: ${todayLossU().toFixed(2)}U · giới hạn lỗ/ngày −${DAILY_LOSS_U}U · rủi ro/lệnh ${RISK_U}U × x${LEV}`;
+  return `🤖 <b>Bot vào lệnh</b> · ${effMode()} · ${st.enabled ? '🟢 BẬT' : '⚪ TẮT'}\nĐang mở: ${o.length ? o.map(t => `${t.d > 0 ? 'LONG' : 'SHORT'} ${NM(t.s)} @ ${fmt(t.entry)} SL ${fmt(t.sl)}${t.half ? ' (½ đã chốt)' : ''}`).join('; ') : 'không có'}\nĐã đóng: ${c.length} lệnh · thắng ${c.length ? Math.round(100 * w / c.length) : 0}% · ${c.reduce((a, t) => a + t.R, 0).toFixed(2)}R\nHôm nay: ${todayLossU().toFixed(2)}U · giới hạn lỗ/ngày −${DAILY_LOSS_U}U · rủi ro/lệnh ${RISK_U}U × x${LEV}\nLệnh: /bat /tat · /nhap (nháp) · /that (thật) · /dongtat · /trangthai`;
 }
 
 // ---------- web điều khiển (chỉ trên máy này) ----------
@@ -241,14 +252,16 @@ http.createServer(async (req, res) => {
     if (u === '/enable' && req.method === 'POST') await setEnabled(true, 'web');
     else if (u === '/disable' && req.method === 'POST') await setEnabled(false, 'web');
     else if (u === '/closeall' && req.method === 'POST') await closeAll('web');
+    else if (u === '/paper' && req.method === 'POST') await setPaper(true, 'web');
+    else if (u === '/live' && req.method === 'POST') await setPaper(false, 'web');
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ mode: MODE, enabled: st.enabled, riskU: RISK_U, lev: LEV, open: Object.values(st.trades).filter(t => t.stage !== 'closed'), closed: Object.values(st.trades).filter(t => t.stage === 'closed').slice(-50), today: todayLossU(), log: st.log.slice(-30) }));
+    res.end(JSON.stringify({ mode: MODE, paper: st.paper || MODE === 'paper', eff: effMode(), canLive: MODE !== 'paper' && preflightOk, enabled: st.enabled, riskU: RISK_U, lev: LEV, open: Object.values(st.trades).filter(t => t.stage !== 'closed'), closed: Object.values(st.trades).filter(t => t.stage === 'closed').slice(-50), today: todayLossU(), log: st.log.slice(-30) }));
   } catch (e) { res.writeHead(500); res.end(String(e.message)) }
 }).listen(PORT, '127.0.0.1', () => log(`Web điều khiển: http://127.0.0.1:${PORT}`));
 
 // ---------- vòng chính ----------
-const ok = await preflight();
-await tg(`🤖 Bot vào lệnh khởi động · ${MODE.toUpperCase()} · ${st.enabled ? 'BẬT' : 'TẮT'} · rủi ro ${RISK_U}U/lệnh × x${LEV} · tối đa ${MAX_POS} lệnh · dừng khi lỗ ${DAILY_LOSS_U}U/ngày${ok ? '' : '\n⚠️ Kiểm tra cấu hình thất bại — chỉ chạy chế độ theo dõi'}`);
+const ok = await preflight(); preflightOk = ok && MODE !== 'paper';
+await tg(`🤖 Bot vào lệnh khởi động · ${effMode()} · ${st.enabled ? 'BẬT' : 'TẮT'}${MODE !== 'paper' ? ` (đã nối Binance ${MODE === 'live' ? 'thật' : 'testnet'}${st.paper ? ' — gõ /that để chạy thật' : ''})` : ''} · rủi ro ${RISK_U}U/lệnh × x${LEV} · tối đa ${MAX_POS} lệnh · dừng khi lỗ ${DAILY_LOSS_U}U/ngày${ok ? '' : '\n⚠️ Kiểm tra cấu hình thất bại — chỉ chạy chế độ theo dõi'}`);
 let lastSig = 0;
 for (;;) {
   try {
@@ -259,7 +272,7 @@ for (;;) {
     // canh hệ thống GitHub còn sống
     if (status?.updated && now() / 1000 - status.updated > 40 * 60) await alertOnce('stale', `Bot GitHub chưa cập nhật ${Math.round((now() / 1000 - status.updated) / 60)} phút — có thể đã dừng. Vào GitHub → Actions → Watcher 24-7 → Run workflow.`, 60);
     await manage(sig);
-    if (st.enabled && ok) {
+    if (st.enabled && (ok || st.paper)) {
       if (todayLossU() <= -DAILY_LOSS_U) { st.enabled = false; await tg(`🛑 Lỗ hôm nay ${todayLossU().toFixed(2)}U chạm giới hạn ${DAILY_LOSS_U}U → TỰ TẮT vào lệnh tới mai. Gõ /bat để bật lại.`) }
       for (const t of sig) {
         if (!t.kind || t.demo || t.done || st.seen[t.id] || st.trades[t.id]) continue;
