@@ -388,7 +388,7 @@
   "qty": 0.015051884992648824,
   "t": 1797240600,
   "why": [],
-  "lastT": 1797258600,
+  "lastT": 1797260400,
   "stop": 1492.0947446379876,
   "oppose": false,
   "zone": [
@@ -447,7 +447,7 @@
   "qty": 0.0007686473644059133,
   "t": 1797260400,
   "why": [],
-  "lastT": 1797258600,
+  "lastT": 1797260400,
   "stop": 47185.44468099804,
   "oppose": false,
   "zone": [
@@ -457,6 +457,9 @@
   "lvl": 46755,
   "atr": 255.27340499023109,
   "log": "SMC M30: giá quét đỉnh swing 47012.8 (xuống tới 47134.4), rồi M30 đóng thủng đáy swing 46755.0 = CHoCH. SL ngoài điểm quét. Chốt 50% ở 1R, SL về entry, giữ phần còn lại tối đa 72h.",
-  "verdict": "BỎ — đã có lệnh SHORT BTC đang chạy (trend D1) — không dồn rủi ro"
+  "verdict": "BỎ — đã có lệnh SHORT BTC đang chạy (trend D1) — không dồn rủi ro",
+  "done": 1,
+  "closeT": 1797260400,
+  "R": -1
  }
 ]
