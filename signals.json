@@ -388,7 +388,7 @@
   "qty": 0.015051884992648824,
   "t": 1797240600,
   "why": [],
-  "lastT": 1797282000,
+  "lastT": 1797283800,
   "stop": 1465.52,
   "oppose": false,
   "zone": [
@@ -419,8 +419,8 @@
   "why": [
    "Thuận cả H4 và D1"
   ],
-  "lastT": 1797278400,
-  "stop": 1492.7259602308775,
+  "lastT": 1797282000,
+  "stop": 1456.16,
   "oppose": false,
   "zone": [
    1490.31,
@@ -430,7 +430,8 @@
   "atr": 12.079801154387912,
   "log": "SMC H1: giá quét đỉnh swing 1489.3 (xuống tới 1490.3), rồi H1 đóng thủng đáy swing 1457.2 = CHoCH. SL ngoài điểm quét. Chốt 50% ở 1R, SL về entry, giữ phần còn lại tối đa 72h.",
   "verdict": "BỎ — đã có lệnh SHORT ETH đang chạy (trend D1, smc M30) — không dồn rủi ro",
-  "wide": 1
+  "wide": 1,
+  "half": 1
  },
  {
   "id": "BTCUSDT-smc-30m-1797258600",
