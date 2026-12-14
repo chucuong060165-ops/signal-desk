@@ -388,7 +388,7 @@
   "qty": 0.015051884992648824,
   "t": 1797240600,
   "why": [],
-  "lastT": 1797256800,
+  "lastT": 1797258600,
   "stop": 1492.0947446379876,
   "oppose": false,
   "zone": [
@@ -418,7 +418,7 @@
   "why": [
    "Thuận cả H4 và D1"
   ],
-  "lastT": 1797253200,
+  "lastT": 1797256800,
   "stop": 1492.7259602308775,
   "oppose": false,
   "zone": [
@@ -430,5 +430,33 @@
   "log": "SMC H1: giá quét đỉnh swing 1489.3 (xuống tới 1490.3), rồi H1 đóng thủng đáy swing 1457.2 = CHoCH. SL ngoài điểm quét. Chốt 50% ở 1R, SL về entry, giữ phần còn lại tối đa 72h.",
   "verdict": "BỎ — đã có lệnh SHORT ETH đang chạy (trend D1, smc M30) — không dồn rủi ro",
   "wide": 1
+ },
+ {
+  "id": "BTCUSDT-smc-30m-1797258600",
+  "kind": "smc",
+  "g": "SMC",
+  "s": "BTCUSDT",
+  "side": "SHORT",
+  "tf": "M30",
+  "entry": 46665.05,
+  "sl": 47185.44468099804,
+  "tp1": 46144.65531900196,
+  "tp2": 45624.26063800392,
+  "rr": 1,
+  "sc": 4,
+  "qty": 0.0007686473644059133,
+  "t": 1797260400,
+  "why": [],
+  "lastT": 1797258600,
+  "stop": 47185.44468099804,
+  "oppose": false,
+  "zone": [
+   47134.39,
+   47012.76
+  ],
+  "lvl": 46755,
+  "atr": 255.27340499023109,
+  "log": "SMC M30: giá quét đỉnh swing 47012.8 (xuống tới 47134.4), rồi M30 đóng thủng đáy swing 46755.0 = CHoCH. SL ngoài điểm quét. Chốt 50% ở 1R, SL về entry, giữ phần còn lại tối đa 72h.",
+  "verdict": "BỎ — đã có lệnh SHORT BTC đang chạy (trend D1) — không dồn rủi ro"
  }
 ]
