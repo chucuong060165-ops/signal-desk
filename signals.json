@@ -428,6 +428,7 @@
   "lvl": 1457.19,
   "atr": 12.079801154387912,
   "log": "SMC H1: giá quét đỉnh swing 1489.3 (xuống tới 1490.3), rồi H1 đóng thủng đáy swing 1457.2 = CHoCH. SL ngoài điểm quét. Chốt 50% ở 1R, SL về entry, giữ phần còn lại tối đa 72h.",
-  "verdict": "BỎ — đã có lệnh SHORT ETH đang chạy (trend D1, smc M30) — không dồn rủi ro"
+  "verdict": "BỎ — đã có lệnh SHORT ETH đang chạy (trend D1, smc M30) — không dồn rủi ro",
+  "wide": 1
  }
 ]
