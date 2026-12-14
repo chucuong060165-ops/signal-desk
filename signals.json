@@ -371,5 +371,33 @@
   "done": 1,
   "closeT": 1796799600,
   "R": -1
+ },
+ {
+  "id": "ETHUSDT-smc-30m-1797238800",
+  "kind": "smc",
+  "g": "SMC",
+  "s": "ETHUSDT",
+  "side": "SHORT",
+  "tf": "M30",
+  "entry": 1465.52,
+  "sl": 1492.0947446379876,
+  "tp1": 1438.9452553620124,
+  "tp2": 1412.3705107240248,
+  "rr": 1,
+  "sc": 4,
+  "qty": 0.015051884992648824,
+  "t": 1797240600,
+  "why": [],
+  "lastT": 1797238800,
+  "stop": 1492.0947446379876,
+  "oppose": false,
+  "zone": [
+   1490.31,
+   1489
+  ],
+  "lvl": 1467.92,
+  "atr": 8.923723189937872,
+  "log": "SMC M30: giá quét đỉnh swing 1489.0 (xuống tới 1490.3), rồi M30 đóng thủng đáy swing 1467.9 = CHoCH. SL ngoài điểm quét. Chốt 50% ở 1R, SL về entry, giữ phần còn lại tối đa 72h.",
+  "verdict": "BỎ — đã có lệnh SHORT ETH đang chạy (trend D1) — không dồn rủi ro"
  }
 ]
