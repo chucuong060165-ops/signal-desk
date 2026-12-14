@@ -388,7 +388,7 @@
   "qty": 0.015051884992648824,
   "t": 1797240600,
   "why": [],
-  "lastT": 1797242400,
+  "lastT": 1797244200,
   "stop": 1492.0947446379876,
   "oppose": false,
   "zone": [
@@ -399,5 +399,35 @@
   "atr": 8.923723189937872,
   "log": "SMC M30: giá quét đỉnh swing 1489.0 (xuống tới 1490.3), rồi M30 đóng thủng đáy swing 1467.9 = CHoCH. SL ngoài điểm quét. Chốt 50% ở 1R, SL về entry, giữ phần còn lại tối đa 72h.",
   "verdict": "BỎ — đã có lệnh SHORT ETH đang chạy (trend D1) — không dồn rủi ro"
+ },
+ {
+  "id": "ETHUSDT-smc-1h-1797242400",
+  "kind": "smc",
+  "g": "SMC",
+  "s": "ETHUSDT",
+  "side": "SHORT",
+  "tf": "H1",
+  "entry": 1456.16,
+  "sl": 1492.7259602308775,
+  "tp1": 1419.5940397691227,
+  "tp2": 1383.0280795382453,
+  "rr": 1,
+  "sc": 5,
+  "qty": 0.010939135673571833,
+  "t": 1797246000,
+  "why": [
+   "Thuận cả H4 và D1"
+  ],
+  "lastT": 1797242400,
+  "stop": 1492.7259602308775,
+  "oppose": false,
+  "zone": [
+   1490.31,
+   1489.35
+  ],
+  "lvl": 1457.19,
+  "atr": 12.079801154387912,
+  "log": "SMC H1: giá quét đỉnh swing 1489.3 (xuống tới 1490.3), rồi H1 đóng thủng đáy swing 1457.2 = CHoCH. SL ngoài điểm quét. Chốt 50% ở 1R, SL về entry, giữ phần còn lại tối đa 72h.",
+  "verdict": "BỎ — đã có lệnh SHORT ETH đang chạy (trend D1, smc M30) — không dồn rủi ro"
  }
 ]
