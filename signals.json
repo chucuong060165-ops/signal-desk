@@ -388,7 +388,7 @@
   "qty": 0.015051884992648824,
   "t": 1797240600,
   "why": [],
-  "lastT": 1797350400,
+  "lastT": 1797352200,
   "stop": 1465.52,
   "oppose": false,
   "zone": [
@@ -419,7 +419,7 @@
   "why": [
    "Thuận cả H4 và D1"
   ],
-  "lastT": 1797346800,
+  "lastT": 1797350400,
   "stop": 1456.16,
   "oppose": false,
   "zone": [
@@ -523,7 +523,7 @@
   "log": "Dow: H4 đỉnh sau thấp hơn, đáy sau thấp hơn, vừa đóng thủng đáy swing 45649.2 (BOS). Vùng supply = 50% nhịp từ đỉnh 48745.1. Đặt lệnh chờ, SL ngoài đỉnh swing, TP 3R.",
   "verdict": "BỎ — đã có lệnh SHORT BTC đang chạy (trend D1) — không dồn rủi ro",
   "wide": 1,
-  "lastT": 1797346800
+  "lastT": 1797350400
  },
  {
   "id": "BTCUSDT-trend-4h-1797307200",
