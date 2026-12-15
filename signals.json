@@ -388,7 +388,7 @@
   "qty": 0.015051884992648824,
   "t": 1797240600,
   "why": [],
-  "lastT": 1797318000,
+  "lastT": 1797319800,
   "stop": 1465.52,
   "oppose": false,
   "zone": [
@@ -419,7 +419,7 @@
   "why": [
    "Thuận cả H4 và D1"
   ],
-  "lastT": 1797314400,
+  "lastT": 1797318000,
   "stop": 1456.16,
   "oppose": false,
   "zone": [
@@ -479,9 +479,9 @@
   "sc": 4,
   "qty": 0.008315920415828269,
   "t": 1797292800,
-  "lastT": 1797292800,
+  "lastT": 1797307200,
   "stop": 1432.7005084222128,
-  "best": 1377.2,
+  "best": 1353.38,
   "risk": 48.100508422212926,
   "trail": 4,
   "lvl": 1402.65,
@@ -523,6 +523,35 @@
   "log": "Dow: H4 đỉnh sau thấp hơn, đáy sau thấp hơn, vừa đóng thủng đáy swing 45649.2 (BOS). Vùng supply = 50% nhịp từ đỉnh 48745.1. Đặt lệnh chờ, SL ngoài đỉnh swing, TP 3R.",
   "verdict": "BỎ — đã có lệnh SHORT BTC đang chạy (trend D1) — không dồn rủi ro",
   "wide": 1,
-  "lastT": 1797314400
+  "lastT": 1797318000
+ },
+ {
+  "id": "BTCUSDT-trend-4h-1797307200",
+  "kind": "trend",
+  "g": "T",
+  "s": "BTCUSDT",
+  "side": "SHORT",
+  "tf": "H4",
+  "entry": 44134.03,
+  "sl": 45555.12627206106,
+  "tp1": 42712.93372793894,
+  "tp2": 39870.741183816805,
+  "rr": 1,
+  "sc": 4,
+  "qty": 0.00028147283745939746,
+  "t": 1797321600,
+  "lastT": 1797307200,
+  "stop": 45555.12627206106,
+  "best": 44134.03,
+  "risk": 1421.0962720610657,
+  "trail": 4,
+  "lvl": 45055,
+  "n": 40,
+  "ema": 56611.437897619304,
+  "atr": 947.3975147073771,
+  "why": [],
+  "oppose": false,
+  "log": "Nến H4 đóng dưới đáy 40 nến (45055.0), dưới EMA200. SL 1.5×ATR, chốt 50% ở 1R, gồng trailing 4×ATR.",
+  "verdict": "BỎ — đã có lệnh SHORT BTC đang chạy (trend D1) — không dồn rủi ro"
  }
 ]
