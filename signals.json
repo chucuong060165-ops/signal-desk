@@ -521,6 +521,7 @@
   "why": [],
   "oppose": false,
   "log": "Dow: H4 đỉnh sau thấp hơn, đáy sau thấp hơn, vừa đóng thủng đáy swing 45649.2 (BOS). Vùng supply = 50% nhịp từ đỉnh 48745.1. Đặt lệnh chờ, SL ngoài đỉnh swing, TP 3R.",
-  "verdict": "BỎ — đã có lệnh SHORT BTC đang chạy (trend D1) — không dồn rủi ro"
+  "verdict": "BỎ — đã có lệnh SHORT BTC đang chạy (trend D1) — không dồn rủi ro",
+  "wide": 1
  }
 ]
