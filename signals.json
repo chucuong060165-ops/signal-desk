@@ -491,6 +491,7 @@
   "why": [],
   "oppose": false,
   "log": "Nến H4 đóng dưới đáy 40 nến (1402.7), dưới EMA200. SL 1.5×ATR, chốt 50% ở 1R, gồng trailing 4×ATR.",
-  "verdict": "BỎ — đã có lệnh SHORT ETH đang chạy (trend D1, smc M30, smc H1) — không dồn rủi ro"
+  "verdict": "BỎ — đã có lệnh SHORT ETH đang chạy (trend D1, smc M30, smc H1) — không dồn rủi ro",
+  "wide": 1
  }
 ]
