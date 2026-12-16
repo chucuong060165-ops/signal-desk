@@ -586,6 +586,7 @@
   "why": [],
   "oppose": false,
   "log": "Nến H4 đóng dưới đáy 40 nến (43411.0), dưới EMA200. SL 1.5×ATR, chốt 50% ở 1R, gồng trailing 4×ATR.",
-  "verdict": "BỎ — đã có lệnh SHORT BTC đang chạy (trend D1) — không dồn rủi ro"
+  "verdict": "BỎ — đã có lệnh SHORT BTC đang chạy (trend D1) — không dồn rủi ro",
+  "wide": 1
  }
 ]
