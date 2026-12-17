@@ -388,7 +388,7 @@
   "qty": 0.015051884992648824,
   "t": 1797240600,
   "why": [],
-  "lastT": 1797476400,
+  "lastT": 1797478200,
   "stop": 1465.52,
   "oppose": false,
   "zone": [
@@ -419,7 +419,7 @@
   "why": [
    "Thuận cả H4 và D1"
   ],
-  "lastT": 1797472800,
+  "lastT": 1797476400,
   "stop": 1456.16,
   "oppose": false,
   "zone": [
@@ -493,7 +493,10 @@
   "log": "Nến H4 đóng dưới đáy 40 nến (1402.7), dưới EMA200. SL 1.5×ATR, chốt 50% ở 1R, gồng trailing 4×ATR.",
   "verdict": "BỎ — đã có lệnh SHORT ETH đang chạy (trend D1, smc M30, smc H1) — không dồn rủi ro",
   "wide": 1,
-  "half": 1
+  "half": 1,
+  "done": 1,
+  "closeT": 1797465600,
+  "R": 0.5
  },
  {
   "id": "BTCUSDT-dow-487-1797134400",
@@ -524,7 +527,7 @@
   "log": "Dow: H4 đỉnh sau thấp hơn, đáy sau thấp hơn, vừa đóng thủng đáy swing 45649.2 (BOS). Vùng supply = 50% nhịp từ đỉnh 48745.1. Đặt lệnh chờ, SL ngoài đỉnh swing, TP 3R.",
   "verdict": "BỎ — đã có lệnh SHORT BTC đang chạy (trend D1) — không dồn rủi ro",
   "wide": 1,
-  "lastT": 1797472800
+  "lastT": 1797476400
  },
  {
   "id": "BTCUSDT-trend-4h-1797307200",
@@ -587,6 +590,9 @@
   "oppose": false,
   "log": "Nến H4 đóng dưới đáy 40 nến (43411.0), dưới EMA200. SL 1.5×ATR, chốt 50% ở 1R, gồng trailing 4×ATR.",
   "verdict": "BỎ — đã có lệnh SHORT BTC đang chạy (trend D1) — không dồn rủi ro",
-  "wide": 1
+  "wide": 1,
+  "done": 1,
+  "closeT": 1797465600,
+  "R": -1
  }
 ]
