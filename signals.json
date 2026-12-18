@@ -627,6 +627,7 @@
   "lvl": 45100,
   "atr": 551.7054519711189,
   "log": "SMC H1: giá quét đáy swing 44343.2 (xuống tới 43817.8), rồi H1 đóng vượt đỉnh swing 45100.0 = CHoCH. SL ngoài điểm quét. Chốt 50% ở 1R, SL về entry, giữ phần còn lại tối đa 72h.",
-  "verdict": "BỎ — D1 và H4 đều đang giảm — chưa có tín hiệu hồi phục (backtest 7 năm: lệnh kiểu này lỗ)"
+  "verdict": "BỎ — D1 và H4 đều đang giảm — chưa có tín hiệu hồi phục (backtest 7 năm: lệnh kiểu này lỗ)",
+  "wide": 1
  }
 ]
