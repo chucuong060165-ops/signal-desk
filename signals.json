@@ -527,13 +527,14 @@
   ],
   "lvl": 45649.23,
   "atr": 901.2173235310217,
-  "filled": 0,
+  "filled": 1,
   "why": [],
   "oppose": false,
   "log": "Dow: H4 đỉnh sau thấp hơn, đáy sau thấp hơn, vừa đóng thủng đáy swing 45649.2 (BOS). Vùng supply = 50% nhịp từ đỉnh 48745.1. Đặt lệnh chờ, SL ngoài đỉnh swing, TP 3R.",
   "verdict": "BỎ — đã có lệnh SHORT BTC đang chạy (trend D1) — không dồn rủi ro",
   "wide": 1,
-  "lastT": 1797638400
+  "lastT": 1797642000,
+  "fillT": 1797642000
  },
  {
   "id": "BTCUSDT-trend-4h-1797307200",
@@ -617,8 +618,8 @@
   "qty": 0.00024050586699643617,
   "t": 1797609600,
   "why": [],
-  "lastT": 1797638400,
-  "stop": 43707.45890960578,
+  "lastT": 1797642000,
+  "stop": 45370.62,
   "oppose": false,
   "zone": [
    43817.8,
@@ -628,6 +629,7 @@
   "atr": 551.7054519711189,
   "log": "SMC H1: giá quét đáy swing 44343.2 (xuống tới 43817.8), rồi H1 đóng vượt đỉnh swing 45100.0 = CHoCH. SL ngoài điểm quét. Chốt 50% ở 1R, SL về entry, giữ phần còn lại tối đa 72h.",
   "verdict": "BỎ — D1 và H4 đều đang giảm — chưa có tín hiệu hồi phục (backtest 7 năm: lệnh kiểu này lỗ)",
-  "wide": 1
+  "wide": 1,
+  "half": 1
  }
 ]
